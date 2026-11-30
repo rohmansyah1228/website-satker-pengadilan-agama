@@ -27,7 +27,7 @@ class Purifier
             }
             $cfg->set('Cache.SerializerPath', $dir);
             $cfg->set('HTML.DefinitionID', 'satker-editor');
-            $cfg->set('HTML.DefinitionRev', 4);
+            $cfg->set('HTML.DefinitionRev', 5);
             $cfg->set('HTML.Doctype', 'XHTML 1.0 Transitional');
             $cfg->set('HTML.Allowed', implode(',', [
                 'h1[style|id]', 'h2[style|id]', 'h3[style|id]', 'h4[style|id]', 'h5[style|id]', 'h6[style|id]',
@@ -55,9 +55,13 @@ class Purifier
             $cfg->set('HTML.TargetNoreferrer', true);
             $cfg->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true]);
             $cfg->set('Attr.AllowedClasses', ['ql-align-center', 'ql-align-right', 'ql-align-justify', 'ql-indent-1', 'ql-indent-2', 'ql-indent-3']);
-            // iframe hanya dari layanan tepercaya (sematan bebas tersedia lewat blok "Sematkan")
+            // iframe hanya dari layanan tepercaya: YouTube, Google Drive/Docs/Maps, situs pemerintah (*.go.id, mis. aplikasi
+            // panggilan ghaib / SIPP / antrian milik satker) dan website ini sendiri. Wajib HTTPS (kecuali website ini).
+            // Sematan dari situs lain tersedia lewat blok "Sematkan".
+            $own = preg_quote(strtolower((string) parse_url(base_url(), PHP_URL_HOST)), '%');
             $cfg->set('HTML.SafeIframe', true);
-            $cfg->set('URI.SafeIframeRegexp', '%^https://(www\\.youtube(-nocookie)?\\.com/embed/|drive\\.google\\.com/|docs\\.google\\.com/|www\\.google\\.com/maps/embed)%');
+            $cfg->set('URI.SafeIframeRegexp', '%^(https://(www\\.youtube(-nocookie)?\\.com/embed/|drive\\.google\\.com/|docs\\.google\\.com/|www\\.google\\.com/maps/embed'
+                . '|([a-z0-9-]+\\.)+go\\.id(:\\d+)?(/|$))' . ($own !== '' ? '|https?://' . $own . '(:\\d+)?(/|$)' : '') . ')%i');
             $cfg->set('AutoFormat.RemoveEmpty', true);
             if ($def = $cfg->maybeGetRawHTMLDefinition()) {
                 $def->addAttribute('iframe', 'allowfullscreen', 'Bool');

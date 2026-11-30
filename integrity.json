@@ -1,6 +1,6 @@
 {
-    "build": 30,
-    "name": "2.0.3",
+    "build": 31,
+    "name": "2.0.4",
     "algo": "sha256-lf",
     "files": {
         ".env.example": "b7ad38f2a85335625cdd59a9c31174172d7918d159ccc70b6c7e946c98ea556f",
@@ -140,7 +140,7 @@
         "app/Libraries/MenuTree.php": "d4fef682a7be1096c08af778ca8302f4ec904e10c773387886ab6052c04083de",
         "app/Libraries/ModuleData.php": "ae1124f7a2fa55ecb076277c37fa5e4ee2d353dec4a076f9607c460cd8fff65b",
         "app/Libraries/PageBlocks.php": "be2db44fb90d7c2e47a4308b4b27b6ec7e2836ec7b9db804097c9f7957cb0889",
-        "app/Libraries/Purifier.php": "17c1969bcc9e053840c51a58b361cba12c4abe2903b374aabc94a1b301c47cd4",
+        "app/Libraries/Purifier.php": "70d9a25791d9079274ee198bc9e70a2dcb1600f18bedcd9a0ead16c28738464d",
         "app/Libraries/SecurityScan.php": "abd0b031b2eb65bea7a7d0ca4ae2b7763cf93c3093423b8ae76935ff0b4a781b",
         "app/Libraries/SippApi.php": "7788b5a0d3f534f1326cb875767cf28065b5d351e28ac6c969506ff0a7666d1b",
         "app/Libraries/SippSource.php": "0efea74f525319facdc1060b0fd57399a06a49db66bfb0706c3ef1a575cf4ba6",
