@@ -6,7 +6,7 @@ use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
-/** Mengganti penanda {{SITE_URL}}/ di isi halaman dengan alamat situs yang sedang dipakai. */
+/** Mengganti penanda {{SITE_URL}}/ di isi halaman dengan alamat situs yang sedang dipakai (dan tautan localhost lama). */
 class SiteUrls implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
@@ -17,6 +17,13 @@ class SiteUrls implements FilterInterface
     {
         $type = $response->getHeaderLine('Content-Type');
         $body = $response->getBody();
+        // tautan isi yang masih menunjuk ke localhost (dibuat saat website di XAMPP) → alamat situs sekarang
+        if (is_string($body) && str_contains($type, 'html') && ! is_local_host()) {
+            $fixed = content_fix_local_urls($body);
+            if ($fixed !== $body) {
+                $response->setBody($body = $fixed);
+            }
+        }
         if (is_string($body) && ($type === '' || str_contains($type, 'html') || str_contains($type, 'json')) && str_contains($body, '{{SITE_URL}}/')) {
             $base = rtrim(base_url(), '/') . '/';
             // dalam JSON garis miring bisa ditulis \/

@@ -1,9 +1,20 @@
 {
-  "build": 29,
-  "version": "2026-11-27",
+  "build": 30,
+  "version": "2026-11-30",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 30,
+      "name": "2.0.3",
+      "version": "2026-11-30",
+      "notes": "Perbaikan: tautan dan gambar di isi halaman/berita yang masih menunjuk ke localhost (dibuat saat website di XAMPP) otomatis diarahkan ke alamat website di hosting, dan diperbaiki permanen saat halaman disimpan ulang.",
+      "files": [
+        "app/Filters/SiteUrls.php",
+        "app/Helpers/site_helper.php",
+        "app/Libraries/Purifier.php"
+      ]
+    },
     {
       "build": 29,
       "name": "2.0.2",
@@ -519,5 +530,5 @@
       ]
     }
   ],
-  "name": "2.0.2"
+  "name": "2.0.3"
 }

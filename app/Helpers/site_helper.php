@@ -182,6 +182,62 @@ if (! function_exists('content_expand_urls')) {
     }
 }
 
+if (! function_exists('content_fix_local_urls')) {
+    /**
+     * Tautan/gambar di isi yang menunjuk ke komputer lokal (http://localhost/website-satker/…, 127.0.0.1, ::1 —
+     * biasanya dibuat saat website masih di XAMPP) diarahkan ke alamat situs yang sedang dipakai.
+     * Folder XAMPP di depan jalur (mis. /website-satker/ atau /public/) dibuang.
+     */
+    function content_fix_local_urls(string $html): string
+    {
+        if (stripos($html, 'localhost') === false && ! str_contains($html, '127.0.0.1') && ! str_contains($html, '[::1]')) {
+            return $html;
+        }
+        static $known = null;
+        if ($known === null) {
+            $known = array_merge(array_keys(config('SiteStructure')->sections ?? []), ['berita', 'cari', 'galeri-prestasi', 'galeri-video',
+                'pengumuman-badilag-ma', 'berkas', 'uploads', 'assets', 'api', trim((string) config('App')->adminPath ?? '', '/')]);
+            $known = array_values(array_filter(array_map('strtolower', $known)));
+        }
+        $base = rtrim(base_url(), '/') . '/';
+
+        return (string) preg_replace_callback(
+            '~(\b(?:href|src|data-src|poster)\s*=\s*)(["\'])\s*(?:https?:)?/*(?:https?:?/+)?(?:localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?(/[^"\'\s]*)?\2~i',
+            static function (array $m) use ($known, $base): string {
+                $port  = $m[3] ?? '';
+                $path  = $m[4] ?? '';
+                $rest  = '';
+                if (preg_match('~^([^?#]*)([?#].*)?$~', $path, $p)) {
+                    $path = $p[1];
+                    $rest = $p[2] ?? '';
+                }
+                $segs = array_values(array_filter(explode('/', $path), static fn ($x) => $x !== ''));
+                // XAMPP: http://localhost/<folder website>/… → buang <folder website> (dan /public/ sesudahnya).
+                // "php spark serve" (ada nomor port) tidak memakai folder, jadi jalurnya dipakai apa adanya.
+                if ($port === '' && $segs && ! in_array(strtolower($segs[0]), $known, true)) {
+                    array_shift($segs);
+                }
+                if ($segs && strtolower($segs[0]) === 'public') {
+                    array_shift($segs);
+                }
+
+                return $m[1] . $m[2] . $base . implode('/', $segs) . (str_ends_with($path, '/') && $segs ? '/' : '') . $rest . $m[2];
+            },
+            $html
+        );
+    }
+}
+
+if (! function_exists('is_local_host')) {
+    /** Website sedang dibuka dari komputer lokal (XAMPP)? */
+    function is_local_host(): bool
+    {
+        $h = strtolower((string) parse_url(base_url(), PHP_URL_HOST));
+
+        return $h === '' || in_array($h, ['localhost', '127.0.0.1', '::1', '[::1]'], true);
+    }
+}
+
 if (! function_exists('url_scheme_ok')) {
     /**
      * Tautan isian admin hanya boleh http(s), mailto:, tel:, jalur lokal "/…", "#…", "?…" atau token "{…}".

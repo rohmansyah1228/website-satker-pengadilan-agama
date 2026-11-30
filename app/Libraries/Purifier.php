@@ -66,6 +66,11 @@ class Purifier
         }
 
         // alamat situs sendiri → penanda {{SITE_URL}}/ (diganti alamat terkini saat tampil, lihat Filters\SiteUrls)
-        return content_collapse_urls($this->p->purify(content_expand_urls($html)));
+        $html = content_expand_urls($html);
+        if (! is_local_host()) {
+            $html = content_fix_local_urls($html); // tautan localhost dari masa XAMPP → alamat situs (lalu jadi penanda)
+        }
+
+        return content_collapse_urls($this->p->purify($html));
     }
 }
