@@ -10,7 +10,11 @@
         </div>
     </form>
     <?php if ($q !== ''): ?>
-        <p class="text-secondary" role="status"><?= number_format($total ?? count($results), 0, ',', '.') ?> hasil untuk "<strong><?= esc($q) ?></strong>"</p>
+        <p class="text-secondary" role="status"><?= ! empty($more) ? 'Lebih dari ' : '' ?><?= number_format($total ?? count($results), 0, ',', '.') ?> hasil untuk "<strong><?= esc($q) ?></strong>"</p>
+        <?php if (! empty($more)): ?>
+            <div class="alert alert-light border small"><i class="bi bi-info-circle text-pa-primary me-1" aria-hidden="true"></i>Ditampilkan 30 berita terbaru yang cocok.
+                <?php if (setting('news_archive', '1') === '1'): ?><a href="<?= site_url('berita') . '?' . http_build_query(['cari' => $q, 'tampilan' => 'daftar']) ?>" class="fw-semibold">Lihat semua berita dengan kata "<?= esc($q) ?>" di Arsip Berita →</a><?php endif ?></div>
+        <?php endif ?>
         <?php if (mb_strlen($q) < 3): ?><p class="text-secondary">Masukkan minimal 3 karakter.</p><?php endif ?>
         <div class="list-group">
             <?php foreach ($results as $r): ?>

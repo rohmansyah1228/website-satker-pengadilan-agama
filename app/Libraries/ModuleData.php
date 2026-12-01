@@ -48,7 +48,7 @@ class ModuleData
                 return ['items' => $db->table('jurisdictions')->orderBy('sort')->orderBy('name')->get()->getResultArray()];
 
             case 'jadwal':
-                $date = $rq->getGet('tanggal');
+                $date = get_str('tanggal');
                 $date = ($date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date)) ? $date : date('Y-m-d');
                 $rows = service('sippSource')->hearings($date);
 
@@ -97,6 +97,9 @@ class ModuleData
                 }
 
                 return ['rows' => $rows, 'sections' => $sections];
+
+            case 'agenda':
+                return self::agenda($param, $rq);
 
             case 'survei':
                 $docs = $param ? $this->load('documents', $param, $page) : ['groups' => []];
@@ -153,5 +156,33 @@ class ModuleData
         $sel    = array_values(array_filter(array_keys(complaint_kinds()), static fn ($k) => in_array($k, $chosen, true)));
 
         return $sel ?: [$module === 'hukdis' ? 'hukdis' : 'pengaduan'];
+    }
+
+    /** Agenda Kegiatan: per tahun (pilihan ?tahun=), opsional per bulan (?bulan=), dengan pilihan tampilan halaman. */
+    public static function agenda(string $param, $rq = null): array
+    {
+        $db  = db_connect();
+        $opt = Agenda::options($param);
+        $out = ['rows' => [], 'years' => [], 'year' => (int) date('Y'), 'month' => 0, 'opt' => $opt];
+        if (! $db->tableExists('agendas')) {
+            return $out;
+        }
+        $years = array_map('intval', array_column($db->query('SELECT DISTINCT YEAR(`date`) AS y FROM agendas WHERE is_active = 1 ORDER BY y DESC')->getResultArray(), 'y'));
+        $cur   = (int) date('Y');
+        $y     = $rq ? (int) $rq->getGet('tahun') : 0;
+        if (! in_array($y, $years, true)) {
+            $y = in_array($cur, $years, true) || ! $years ? $cur : $years[0];
+        }
+        $m = $rq ? (int) $rq->getGet('bulan') : 0;
+        $m = $m >= 1 && $m <= 12 ? $m : 0;
+        $from = sprintf('%04d-%02d-01', $y, $m ?: 1);
+        $to   = $m ? date('Y-m-t', strtotime($from)) : sprintf('%04d-12-31', $y);
+        // kegiatan beberapa hari ikut tampil bila rentangnya menyentuh periode ini
+        $dir  = $opt['urut'] === 'baru' ? 'DESC' : 'ASC';
+        $rows = $db->table('agendas')->where('is_active', 1)->where('date <=', $to)
+            ->where("COALESCE(date_end, `date`) >= " . $db->escape($from), null, false)
+            ->orderBy('date', $dir)->orderBy('time', $dir)->orderBy('id', $dir)->get()->getResultArray();
+
+        return ['rows' => $rows, 'years' => $years ?: [$cur], 'year' => $y, 'month' => $m, 'opt' => $opt];
     }
 }

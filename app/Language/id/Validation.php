@@ -3,6 +3,8 @@
 // Pesan validasi Bahasa Indonesia (locale app: id)
 return [
     'noRuleSets'            => 'Tidak ada aturan validasi yang ditentukan.',
+    'date_not_before'       => '{field} tidak boleh sebelum tanggal mulai.',
+    'year_between'          => 'Tahun pada {field} tidak masuk akal. Periksa kembali tanggalnya.',
     'ruleNotFound'          => '"{0}" bukan aturan validasi yang valid.',
     'groupNotFound'         => '"{0}" bukan kelompok aturan validasi.',
     'groupNotArray'         => 'Kelompok aturan "{0}" harus berupa array.',

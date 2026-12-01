@@ -54,6 +54,7 @@ class SiteStructure extends BaseConfig
         'survei'          => 'Indeks & Laporan Survei',
         'pengunjung'      => 'Statistik Kunjungan Website',
         'ecourt'          => 'Tautan e-Court & Direktori Putusan',
+        'agenda'          => 'Agenda Kegiatan',
     ];
 
     /**

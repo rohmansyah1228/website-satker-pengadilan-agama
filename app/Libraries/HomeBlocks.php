@@ -140,14 +140,14 @@ class HomeBlocks
                     $ghaib = $gq->orderBy('hearing_date')->get($lim)->getResultArray();
                 }
                 $rest    = max(0, $lim - count($ghaib));
-                $notices = $rest ? $db->table('posts')->where('status', 'published')->where('published_at <=', $now)
+                $notices = $rest ? hide_archived_posts($db->table('posts'))->where('status', 'published')->where('published_at <=', $now)
                     ->whereIn('category', ['pengumuman', 'serta-merta'])->orderBy('published_at', 'DESC')
                     ->get($rest)->getResultArray() : [];
 
                 return ['ghaib' => $ghaib, 'notices' => $notices];
 
             case 'news':
-                $q = $db->table('posts')->where('status', 'published')->where('published_at <=', $now);
+                $q = hide_archived_posts($db->table('posts'))->where('status', 'published')->where('published_at <=', $now);
                 if (! empty($s['category'])) {
                     $q->where('category', $s['category']);
                 } else {
@@ -177,6 +177,19 @@ class HomeBlocks
 
             case 'stats':
                 return ['stat' => $db->table('case_stats')->orderBy('year', 'DESC')->orderBy('month', 'DESC')->get(1)->getRowArray()];
+
+            case 'agenda':
+                if (! $db->tableExists('agendas')) {
+                    return ['items' => [], 'upcoming' => true];
+                }
+                $today = date('Y-m-d');
+                $items = $db->table('agendas')->where('is_active', 1)->where('COALESCE(date_end, `date`) >= ' . $db->escape($today), null, false)
+                    ->orderBy('date')->orderBy('time')->orderBy('id')->get($lim)->getResultArray();
+                if ($items || ($s['past'] ?? 'recent') === 'none') {
+                    return ['items' => $items, 'upcoming' => true];
+                }
+
+                return ['items' => $db->table('agendas')->where('is_active', 1)->orderBy('date', 'DESC')->orderBy('id', 'DESC')->get($lim)->getResultArray(), 'upcoming' => false];
 
             case 'achievements':
                 if (! $db->tableExists('achievements')) {

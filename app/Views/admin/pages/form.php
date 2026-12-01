@@ -136,6 +136,27 @@
                     </select>
                     <div class="form-text">Setiap pegawai punya halaman profil sendiri. Data diisi di <?php if (can(config('AdminResources')->resources['pegawai']['roles'] ?? [])): ?><a href="<?= admin_url('data/pegawai') ?>">Pejabat &amp; Pegawai</a><?php else: ?>menu Pejabat &amp; Pegawai (Operator Kesekretariatan)<?php endif ?>.</div>
                 </div>
+                <?php $agOpt = \App\Libraries\Agenda::options(($page['module'] ?? '') === 'agenda' ? (string) ($page['module_param'] ?? '') : ''); ?>
+                <fieldset class="mb-3" data-show-when="module=agenda">
+                    <legend class="form-label fw-semibold fs-6">Tampilan agenda</legend>
+                    <div class="mb-2">
+                        <?php foreach (['tabel' => 'Tabel (No, Tanggal, Kegiatan, …)', 'kartu' => 'Daftar kartu bertanggal'] as $v => $l): ?>
+                            <div class="form-check"><input class="form-check-input" type="radio" name="agenda_tampilan" id="agT_<?= $v ?>" value="<?= $v ?>"<?= $agOpt['tampilan'] === $v ? ' checked' : '' ?>><label class="form-check-label small" for="agT_<?= $v ?>"><?= $l ?></label></div>
+                        <?php endforeach ?>
+                    </div>
+                    <div class="small fw-semibold mb-1">Kolom yang tampil <span class="fw-normal text-secondary">(Tanggal &amp; Kegiatan selalu tampil)</span></div>
+                    <div class="border rounded p-2 mb-2">
+                        <?php foreach (\App\Libraries\Agenda::COLS as $code => [, $label]): ?>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" name="agenda_kolom[]" id="agK_<?= $code ?>" value="<?= $code ?>"<?= in_array($code, $agOpt['kolom'], true) ? ' checked' : '' ?>><label class="form-check-label small" for="agK_<?= $code ?>"><?= esc($label) ?></label></div>
+                        <?php endforeach ?>
+                    </div>
+                    <label for="agUrut" class="form-label small fw-semibold mb-1">Urutan</label>
+                    <select id="agUrut" name="agenda_urut" class="form-select form-select-sm">
+                        <option value="lama"<?= $agOpt['urut'] === 'lama' ? ' selected' : '' ?>>Tanggal awal tahun lebih dulu</option>
+                        <option value="baru"<?= $agOpt['urut'] === 'baru' ? ' selected' : '' ?>>Tanggal terbaru lebih dulu</option>
+                    </select>
+                    <div class="form-text">Isi agenda dikelola di <?php if (can(config('AdminResources')->resources['agenda']['roles'] ?? [])): ?><a href="<?= admin_url('data/agenda') ?>">Agenda Kegiatan</a><?php else: ?>menu Agenda Kegiatan<?php endif ?>. Pengunjung bisa memilih tahun &amp; bulan.</div>
+                </fieldset>
                 <?php $ckSel = in_array($page['module'] ?? '', ['pengaduan', 'hukdis'], true) ? \App\Libraries\ModuleData::complaintKinds($page['module'], (string) ($page['module_param'] ?? '')) : []; ?>
                 <fieldset class="mb-3" data-show-when="module=pengaduan,hukdis">
                     <legend class="form-label fw-semibold fs-6">Jenis data pengawasan yang ditampilkan</legend>

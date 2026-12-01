@@ -99,6 +99,9 @@ class OptionLists extends AdminController
         if (! $out) {
             return redirect()->back()->with('error', 'Minimal harus ada satu ' . $d['noun'] . '.');
         }
+        if (count($out) > 50) {
+            return redirect()->back()->with('error', 'Maksimal 50 ' . $d['noun'] . '.');
+        }
         $lockedGone = array_values(array_filter($d['locked'], static fn ($k) => ! isset($seen[$k])));
         if ($lockedGone) {
             return redirect()->back()->with('error', ucfirst($d['noun']) . ' bawaan "' . implode('", "', array_map(static fn ($k) => $items[$k] ?? $k, $lockedGone))

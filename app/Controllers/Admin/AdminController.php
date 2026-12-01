@@ -56,6 +56,7 @@ abstract class AdminController extends BaseController
         cache()->delete('site_alert');
         service('siteSettings')->flush();
         cache()->delete('visitor_summary');
+        \App\Controllers\Sitemap::flush();
     }
 
     /** Peran yang boleh mengelola sebuah bagian (section) halaman. */

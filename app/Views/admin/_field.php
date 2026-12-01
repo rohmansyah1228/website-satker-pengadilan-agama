@@ -113,6 +113,14 @@ $showWhen  = ! empty($f['show_when']) ? ' data-show-when="' . esc($f['show_when'
                         $dl = [];
                     }
                     $dl = array_values(array_unique(array_merge($dl, ['Zona Integritas', 'Aplikasi Pendukung'])));
+                } elseif (is_array($f['datalist'] ?? null) && count($f['datalist']) === 2) { // saran dari isian sebelumnya: [tabel, kolom]
+                    [$dlT, $dlC] = $f['datalist'];
+                    try {
+                        $dl = array_values(array_filter(array_column(db_connect()->table($dlT)->select($dlC)->distinct()->where("{$dlC} IS NOT NULL")
+                            ->where("{$dlC} !=", '')->orderBy($dlC)->get(200)->getResultArray(), $dlC)));
+                    } catch (\Throwable $e) {
+                        $dl = [];
+                    }
                 } ?>
                 <input type="text" id="<?= $id ?>" name="<?= $inputName ?>" value="<?= esc((string) $value, 'attr') ?>" class="form-control<?= ! empty($f['large']) ? ' form-control-lg' : '' ?><?= $invalid ?>"<?= $required ? ' required' : '' ?><?= $aria ?><?= $disabled ?><?= ! empty($f['slugSource']) ? ' data-slug-source' : '' ?><?= $dl ? ' list="' . $id . '_list" autocomplete="off"' : '' ?>>
                 <?php if ($dl): ?><datalist id="<?= $id ?>_list"><?php foreach ($dl as $o): ?><option value="<?= esc($o, 'attr') ?>"><?php endforeach ?></datalist><?php endif ?>

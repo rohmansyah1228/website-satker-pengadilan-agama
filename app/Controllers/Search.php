@@ -7,9 +7,10 @@ class Search extends BaseController
 {
     public function index(): string
     {
-        $q       = trim((string) $this->request->getGet('q'));
+        $q       = trim(get_str('q'));
         $q       = mb_substr(preg_replace('/\s+/', ' ', $q), 0, 100);
         $results = [];
+        $more    = false; // berita yang cocok lebih dari yang ditampilkan → tautan ke Arsip Berita
 
         if (mb_strlen($q) >= 3) {
             $db = $this->db;
@@ -30,10 +31,25 @@ class Search extends BaseController
             foreach ($db->table('posts')->where('status', 'published')->where('published_at <=', date('Y-m-d H:i:s'))
                 ->groupStart()->like('title', $q)->orLike('content', $q)->orLike('excerpt', $q)->groupEnd()
                 ->orderBy('published_at', 'DESC')->get(300)->getResultArray() as $p) {
-                if (! $visible($p['title'], (string) $p['excerpt'], (string) $p['content']) || count(array_filter($results, static fn ($r) => $r['type'] === 'Berita')) >= 30) {
+                if (! $visible($p['title'], (string) $p['excerpt'], (string) $p['content'])) {
                     continue;
                 }
+                if (count(array_filter($results, static fn ($r) => $r['type'] === 'Berita')) >= 30) {
+                    $more = true;
+
+                    break;
+                }
                 $results[] = ['type' => 'Berita', 'title' => $p['title'], 'url' => site_url('berita/' . $p['slug']), 'snippet' => tanggal_id($p['published_at']) . ' — ' . ($p['excerpt'] ?: plain_excerpt($p['content'], 150))];
+            }
+            // Agenda Kegiatan (bila halamannya dipasang): judul, tempat, yang menghadiri, penyelenggara
+            $agPage = \App\Libraries\Agenda::page();
+            if ($agPage && $db->tableExists('agendas')) {
+                foreach ($db->table('agendas')->where('is_active', 1)->groupStart()->like('title', $q)->orLike('place', $q)->orLike('attendees', $q)->orLike('organizer', $q)->groupEnd()
+                    ->orderBy('date', 'DESC')->get(10)->getResultArray() as $a) {
+                    $results[] = ['type' => 'Agenda', 'title' => $a['title'],
+                        'url' => site_url($agPage['section'] . '/' . $agPage['slug']) . '?' . http_build_query(['tahun' => (int) substr($a['date'], 0, 4), 'bulan' => (int) substr($a['date'], 5, 2)]),
+                        'snippet' => \App\Libraries\Agenda::dateLabel($a) . (trim((string) $a['place']) !== '' ? ' — ' . $a['place'] : '')];
+                }
             }
             // Dokumen: cari judul/jenis → arahkan ke halaman yang menampilkan jenis dokumen tsb.
             $pagesByDoc = [];
@@ -56,7 +72,7 @@ class Search extends BaseController
         $page    = min(max(1, (int) $this->request->getGet('page')), max(1, (int) ceil($total / $perPage)));
 
         return $this->render('site/search', [
-            'title' => 'Pencarian', 'q' => $q, 'total' => $total,
+            'title' => 'Pencarian', 'q' => $q, 'total' => $total, 'more' => $more,
             'results' => array_slice($results, ($page - 1) * $perPage, $perPage),
             'pager'   => $total > $perPage ? service('pager')->makeLinks($page, $perPage, $total, 'default_full') : '',
         ]);

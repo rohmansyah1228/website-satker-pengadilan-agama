@@ -35,7 +35,7 @@ abstract class BaseController extends Controller
         if ($alert === null) {
             $now  = date('Y-m-d H:i:s');
             $week = date('Y-m-d H:i:s', strtotime('-7 days'));
-            $base = fn () => $this->db->table('posts')->where(['category' => 'serta-merta', 'status' => 'published'])->where('published_at <=', $now);
+            $base = fn () => hide_archived_posts($this->db->table('posts'))->where(['category' => 'serta-merta', 'status' => 'published'])->where('published_at <=', $now);
             try {
                 $alert = $base()->groupStart()
                     ->groupStart()->where('expires_at', null)->where('published_at >=', $week)->groupEnd()

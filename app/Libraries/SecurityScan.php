@@ -370,6 +370,7 @@ class SecurityScan
             'shortcuts'     => [['title', 'description', 'url'], 'data/pintasan/{id}', 'Pintasan'],
             'greetings'     => [['title', 'link_url'], 'data/ucapan/{id}', 'Ucapan'],
             'achievements'  => [['title', 'issuer', 'description'], 'data/prestasi/{id}', 'Galeri Prestasi'],
+            'agendas'       => [['title', 'place', 'notes', 'link'], 'data/agenda/{id}', 'Agenda Kegiatan'],
             'videos'        => [['title', 'url', 'description'], 'data/video/{id}', 'Galeri Video'],
             'documents'     => [['title', 'external_url'], 'data/dokumen/{id}', 'Arsip Dokumen'],
             'settings'      => [['value'], 'pengaturan', 'Pengaturan'],

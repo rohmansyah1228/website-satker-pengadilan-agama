@@ -24,7 +24,7 @@ class HomeBlocks extends BaseConfig
     /** Ukuran awal (lebar kolom dari 12, tinggi baris) saat tampilan baru ditambahkan. */
     public array $sizes = [
         'slider' => [12, 1], 'shortcuts' => [12, 1], 'videos' => [12, 1], 'survey' => [12, 1], 'stats' => [12, 1],
-        'announcements' => [6, 1], 'feed' => [6, 1], 'news' => [6, 1], 'hearings' => [8, 1], 'documents' => [6, 1], 'greetings' => [12, 1], 'achievements' => [12, 1],
+        'announcements' => [6, 1], 'feed' => [6, 1], 'news' => [6, 1], 'hearings' => [8, 1], 'documents' => [6, 1], 'greetings' => [12, 1], 'achievements' => [12, 1], 'agenda' => [6, 1],
         'html' => [8, 1], 'image' => [4, 1], 'card' => [4, 1], 'search' => [4, 1], 'hours' => [4, 1],
     ];
 
@@ -148,6 +148,16 @@ class HomeBlocks extends BaseConfig
                     ]],
                     'caption' => ['Tampilkan keterangan di bawah piagam', 'checkbox', 'permit_empty', 'default' => 1],
                     'interval' => ['Ganti piagam setiap (bentuk slider)', 'select', 'required|in_list[0,3,4,5,6,7,8,10,12,15,20,30]', 'default' => '6', 'options' => ['3' => '3 detik', '4' => '4 detik', '5' => '5 detik', '6' => '6 detik (bawaan)', '7' => '7 detik', '8' => '8 detik', '10' => '10 detik', '12' => '12 detik', '15' => '15 detik', '20' => '20 detik', '30' => '30 detik', '0' => 'Tidak berganti otomatis (pengunjung menggeser sendiri)']],
+                ],
+            ],
+            'agenda' => [
+                'Agenda Kegiatan', 'bi-calendar-event', 'Agenda pimpinan & kegiatan satker yang akan datang (bila belum ada, agenda terakhir). Isi dikelola di Publikasi → Agenda Kegiatan.',
+                'top' => true, 'child' => true, 'fields' => [
+                    'limit' => $limit(5, 15),
+                    'past'  => ['Bila tidak ada agenda mendatang', 'select', 'required|in_list[recent,none]', 'default' => 'recent', 'options' => [
+                        'recent' => 'Tampilkan agenda terakhir',
+                        'none'   => 'Tulis "Belum ada agenda mendatang"',
+                    ]],
                 ],
             ],
             'stats' => [

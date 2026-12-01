@@ -53,6 +53,7 @@ class Site extends BaseController
             'blocks'          => (new \App\Libraries\PageBlocks())->decode($page),
             'moduleData'      => $page['module'] ? (new ModuleData())->load($page['module'], (string) $page['module_param'], $page) : [],
             'metaDescription' => $page['meta_description'] ?: plain_excerpt($page['content'], 155),
+            'ogImage'         => \App\Libraries\ShareImage::forPage($page),
         ];
 
         return $this->render('site/page', $data);

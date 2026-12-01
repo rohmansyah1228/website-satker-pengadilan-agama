@@ -10,6 +10,7 @@
     <a href="<?= admin_url("data/{$key}/baru") ?>" class="btn btn-pa-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah <?= esc($res['singular']) ?></a>
     </div>
 </div>
+<?php if (! empty($res['partial'])): ?><?= view($res['partial'], ['key' => $key, 'res' => $res]) ?><?php endif ?>
 <?php if (! empty($res['hint'])): ?><div class="alert alert-light border small"><i class="bi bi-info-circle text-pa-primary me-1" aria-hidden="true"></i><?= esc($res['hint']) ?></div><?php endif ?>
 
 <?php if (! empty($res['search']) || ! empty($res['filter'])): ?>
@@ -17,11 +18,11 @@
     <?php if (! empty($res['search'])): ?>
         <div class="col-md-5"><label class="visually-hidden" for="q">Cari</label><input type="search" id="q" name="q" value="<?= esc($q, 'attr') ?>" class="form-control" placeholder="Cari…"></div>
     <?php endif ?>
-    <?php foreach (($res['filter'] ?? []) as $col => $opts): $opts = is_array($opts) ? $opts : ($lookups[$col] ?? []); ?>
+    <?php foreach (($res['filter'] ?? []) as $col => $opts): $opts = is_array($opts) ? $opts : ($lookups[$col] ?? []); $fLabel = $res['filterLabels'][$col] ?? ($res['fields'][$col][0] ?? $col); ?>
         <div class="col-md-3">
-            <label class="visually-hidden" for="f_<?= $col ?>"><?= esc($fields[$col][0] ?? $col) ?></label>
+            <label class="visually-hidden" for="f_<?= $col ?>"><?= esc($fLabel) ?></label>
             <select id="f_<?= $col ?>" name="<?= $col ?>" class="form-select" data-autosubmit>
-                <option value="">Semua <?= esc(strtolower($fields[$col][0] ?? '')) ?></option>
+                <option value="">Semua <?= esc(mb_strtolower($fLabel)) ?></option>
                 <?php foreach ($opts as $k => $v): ?><option value="<?= esc((string) $k, 'attr') ?>"<?= (string) ($filterValues[$col] ?? '') === (string) $k ? ' selected' : '' ?>><?= esc($v) ?></option><?php endforeach ?>
             </select>
         </div>

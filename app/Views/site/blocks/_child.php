@@ -15,6 +15,10 @@ $more = [
     'stats'         => ['layanan-hukum/statistik-perkara', 'Selengkapnya'],
     'survey'        => ['layanan-publik/survei', 'Laporan survei'],
 ][$c['type']] ?? null;
+if ($c['type'] === 'agenda') {
+    $agPage = \App\Libraries\Agenda::page();
+    $more   = $agPage ? [$agPage['section'] . '/' . $agPage['slug'], 'Semua agenda'] : null;
+}
 if ($c['type'] === 'announcements') {
     // "Semua" mengikuti isi blok: hanya panggilan ghaib → halaman Panggilan Ghaib;
     // campuran → tautan "semua" untuk masing-masing ada di bawah daftar (lihat announcements.php)

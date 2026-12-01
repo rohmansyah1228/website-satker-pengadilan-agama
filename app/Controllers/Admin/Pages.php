@@ -101,7 +101,7 @@ class Pages extends AdminController
     public const MODULE_RESOURCES = [
         'documents' => 'dokumen', 'survei' => 'dokumen', 'pegawai' => 'pegawai', 'yurisdiksi' => 'wilayah',
         'jadwal' => 'jadwal-sidang', 'ghaib' => 'panggilan-ghaib', 'statistik' => 'statistik-perkara', 'lhkpn' => 'lhkpn',
-        'akses_informasi' => 'akses-informasi', 'pengaduan' => 'pengaduan', 'hukdis' => 'pengaduan',
+        'akses_informasi' => 'akses-informasi', 'pengaduan' => 'pengaduan', 'hukdis' => 'pengaduan', 'agenda' => 'agenda',
     ];
 
     /**
@@ -211,7 +211,8 @@ class Pages extends AdminController
             $data['module']       = $post['module'] ?? '';
             $data['module_param'] = $data['module'] === 'documents' || $data['module'] === 'survei' ? implode(',', (array) ($post['doc_codes'] ?? []))
                 : ($data['module'] === 'pegawai' && ($post['employee_view'] ?? '') === 'tabel' ? 'tabel'
-                : (in_array($data['module'], ['pengaduan', 'hukdis'], true) ? $this->complaintParam($post) : ''));
+                : (in_array($data['module'], ['pengaduan', 'hukdis'], true) ? $this->complaintParam($post)
+                : ($data['module'] === 'agenda' ? \App\Libraries\Agenda::paramFromPost($post) : '')));
 
             $dup = $this->db->table('pages')->where(['section' => $data['section'], 'slug' => $data['slug']]);
             if ($id) {

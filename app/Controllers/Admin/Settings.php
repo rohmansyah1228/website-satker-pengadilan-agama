@@ -15,6 +15,7 @@ class Settings extends AdminController
                 'site_tagline'     => ['Sub-judul', 'text', ''],
                 'court_level'      => ['Tingkat Pengadilan', 'select', 'Menyesuaikan kriteria SINOVA & teks (kecamatan / kab-kota, panggilan ghaib, SIPP banding).', ['pa' => 'Tingkat Pertama (PA / MS)', 'pta' => 'Tingkat Banding (PTA / MS Aceh)']],
                 'court_code'       => ['Kode Satker', 'text', 'Mis. PA.Smn'],
+                'timezone'         => ['Zona Waktu', 'select', 'Dipakai untuk tanggal "hari ini" (agenda, jadwal sidang, panggilan ghaib), jadwal terbit berita, dan catatan waktu di panel admin.', ['Asia/Jakarta' => 'WIB (Sumatra, Jawa, Kalimantan Barat & Tengah)', 'Asia/Makassar' => 'WITA (Kalimantan Selatan, Timur & Utara, Sulawesi, Bali, NTB, NTT)', 'Asia/Jayapura' => 'WIT (Maluku, Papua)']],
                 'logo'             => ['Logo (PNG/WebP)', 'image', 'Logo resmi Mahkamah Agung RI.'],
                 'meta_description' => ['Deskripsi Situs (SEO)', 'textarea', ''],
                 'footer_note'      => ['Catatan Kaki', 'text', ''],
@@ -85,6 +86,10 @@ class Settings extends AdminController
             ]],
             'tampilan' => ['Tampilan', [
                 'image_zoom' => ['Foto dapat diklik untuk dilihat besar', 'select', 'Foto di slider Beranda, berita, halaman, dan galeri bisa diklik pengunjung untuk dilihat dalam ukuran besar (layar penuh; tombol panah untuk foto berikutnya, Esc untuk menutup). Foto yang sudah bertaut ke halaman lain tetap membuka tautannya.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
+                'news_archive' => ['Arsip Berita', 'select', 'Di halaman Berita & Publikasi pengunjung dapat memilih Tahun, Bulan, mencari judul, dan beralih ke tampilan Daftar (Judul – Tanggal – Dilihat). Berita lama otomatis masuk arsip. Untuk menu "Arsip Berita", buat menu tautan ke /berita?tampilan=daftar di Menu Navigasi.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
+                'news_archive_button' => ['Tombol Arsipkan pada berita', 'select', 'Bila Ya, di menu Berita & Publikasi ada tombol Arsipkan. Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya (mis. pengumuman lowongan yang sudah lewat). Bila Tidak, semua berita tampil seperti biasa.', ['0' => 'Tidak', '1' => 'Ya']],
+                'news_show_views' => ['Tampilkan jumlah dilihat', 'select', 'Jumlah dilihat tampil di halaman berita/pengumuman/artikel (mis. "1.234 kali dilihat") dan di kartu daftar berita. Kunjungan mesin pencari (bot) dan admin yang sedang masuk tidak dihitung.', ['1' => 'Ya', '0' => 'Tidak']],
+                'news_popular' => ['Kotak Berita Terpopuler', 'select', 'Menampilkan 5 berita yang paling banyak dibaca di samping daftar Berita & Publikasi.', ['0' => 'Tidak', '1' => 'Ya']],
             ]],
             'keamanan' => ['Keamanan', [
                 'cloudflare'  => ['Cloudflare', 'select', 'Otomatis: bila domain dilewatkan Cloudflare, IP asli pengunjung dibaca dari Cloudflare (hanya dari jaringan resmi Cloudflare) agar hitungan pengunjung, kunci login, dan log aktivitas tetap benar. Tanpa Cloudflare pilihan ini tidak berpengaruh. Pilih Nonaktif bila satker tidak memakai Cloudflare.', ['1' => 'Otomatis (dikenali bila memakai Cloudflare)', '0' => 'Nonaktif (tidak memakai Cloudflare)']],
@@ -112,7 +117,7 @@ class Settings extends AdminController
         }
 
         $values = service('siteSettings')->all();
-        $values += ['cloudflare' => '1', 'image_zoom' => '1', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
+        $values += ['timezone' => 'Asia/Jakarta', 'cloudflare' => '1', 'image_zoom' => '1', 'news_archive' => '1', 'news_show_views' => '1', 'news_archive_button' => '0', 'news_popular' => '0', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
         if (trim((string) ($values['lhkpn_jabatan'] ?? '')) === '') {
             $values['lhkpn_jabatan'] = \App\Libraries\LhkpnOrder::defaultText();
         }

@@ -9,6 +9,21 @@
         del(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } }
     };
 
+    // ---------- Gambar yang berkasnya hilang (mis. sesudah pindah hosting): ganti bidang abu-abu berikon, bukan teks alt berantakan ----------
+    const BROKEN_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e9ecef"/>'
+        + '<g fill="none" stroke="#adb5bd" stroke-width="10" stroke-linejoin="round"><rect x="245" y="130" width="110" height="90" rx="8"/>'
+        + '<path d="M250 205l35-35 25 25 15-15 25 25"/></g><circle cx="328" cy="155" r="9" fill="#adb5bd"/></svg>');
+    const markBroken = (img) => {
+        if (!img || img.tagName !== 'IMG' || img.dataset.broken || !img.getAttribute('src') || img.src === BROKEN_IMG) return;
+        img.dataset.broken = '1';
+        img.classList.add('img-broken');
+        img.removeAttribute('srcset');
+        img.src = BROKEN_IMG;
+    };
+    document.addEventListener('error', (e) => markBroken(e.target), true);
+    document.querySelectorAll('img').forEach((img) => { if (img.complete && !img.naturalWidth) markBroken(img); });
+
     // ---------- Aksesibilitas: ukuran teks & kontras tinggi (dipertahankan antar halaman) ----------
     const root = document.documentElement;
     let fontSize = parseInt(store.get('a11y-font') || '16', 10);
@@ -341,7 +356,7 @@
         const main = document.getElementById('main-content');
         const SKIP = 'header, nav, footer, .modal, .no-zoom, [data-no-zoom], .btn, .bi, .navbar, .accordion-button';
         // foto yang layak diperbesar: di konten utama, bukan ikon/logo kecil
-        const zoomable = (img) => img && main && main.contains(img) && !img.closest(SKIP)
+        const zoomable = (img) => img && main && main.contains(img) && !img.closest(SKIP) && !img.dataset.broken
             && (img.naturalWidth || img.width) >= 200 && (img.naturalHeight || img.height) >= 120;
         const fullSrc = (img) => {
             const a = img.closest('a[href]');
@@ -406,9 +421,12 @@
         };
         const open = (img) => {
             if (!modal) build();
-            // kelompok: foto lain di wadah yang sama (slider, isi berita/halaman, galeri) agar bisa digeser
-            const box = img.closest('.carousel, article, .post-content, .page-content, .gallery, .row, section') || main;
-            group = [...box.querySelectorAll('img')].filter((x) => zoomable(x) && !linkedAway(x));
+            // kelompok: foto lain di wadah yang sama (slider, satu kotak Beranda, isi berita/halaman, galeri) agar bisa digeser;
+            // wadah terdekat yang dipakai, jadi foto di kotak Beranda lain tidak ikut
+            const box = img.closest('.carousel, .home-widget, .home-block, article, .post-content, .page-content, .gallery, .row, section') || main;
+            // foto di slide yang belum tampil belum dimuat (ukurannya masih 0) — tetap ikut bila di dalam slider
+            const pending = (x) => x.closest('.carousel-item') && main.contains(x) && !x.closest(SKIP) && !x.naturalWidth;
+            group = [...box.querySelectorAll('img')].filter((x) => (zoomable(x) || pending(x)) && !linkedAway(x));
             if (!group.includes(img)) group = [img];
             show(group.indexOf(img));
             modal.show();

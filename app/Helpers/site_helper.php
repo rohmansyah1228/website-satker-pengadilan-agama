@@ -433,3 +433,58 @@ if (! function_exists('complaint_kinds')) {
         return option_list('complaint_kinds', ['pengaduan' => 'Rekapitulasi Pengaduan', 'hukdis' => 'Hukuman Disiplin Hasil Pengawasan'], 10, ['pengaduan', 'hukdis']);
     }
 }
+
+if (! function_exists('news_archiving')) {
+    /** Tombol "Arsipkan" berita aktif (Pengaturan → Tampilan) dan kolomnya sudah ada di database. */
+    function news_archiving(): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try {
+                $ok = setting('news_archive_button', '0') === '1' && db_connect()->fieldExists('is_archived', 'posts');
+            } catch (\Throwable) {
+                $ok = false;
+            }
+        }
+
+        return $ok;
+    }
+}
+
+if (! function_exists('hide_archived_posts')) {
+    /** Sembunyikan berita yang diarsipkan dari daftar utama (Beranda, daftar Berita, berita terkait) bila fitur Arsipkan aktif. */
+    function hide_archived_posts($builder, string $alias = '')
+    {
+        if (news_archiving()) {
+            $builder->where(($alias !== '' ? $alias . '.' : '') . 'is_archived', 0);
+        }
+
+        return $builder;
+    }
+}
+
+if (! function_exists('show_views')) {
+    /** Jumlah dilihat ditampilkan di berita & daftar berita (Pengaturan → Tampilan). */
+    function show_views(): bool
+    {
+        return setting('news_show_views', '1') === '1';
+    }
+}
+
+if (! function_exists('views_label')) {
+    /** "1.234 kali dilihat". */
+    function views_label($n): string
+    {
+        return number_format((int) $n, 0, ',', '.') . ' kali dilihat';
+    }
+}
+
+if (! function_exists('get_str')) {
+    /** Parameter alamat (?nama=...) sebagai teks; bentuk daftar (?nama[]=...) dari bot/pemindai dianggap kosong, bukan galat. */
+    function get_str(string $key): string
+    {
+        $v = service('request')->getGet($key);
+
+        return is_scalar($v) ? (string) $v : '';
+    }
+}

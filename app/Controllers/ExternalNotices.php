@@ -11,7 +11,7 @@ class ExternalNotices extends BaseController
     {
         $feed    = new AnnouncementFeed();
         $sources = $feed->sources();
-        $source  = (string) $this->request->getGet('sumber');
+        $source  = get_str('sumber');
         if (! isset($sources[$source])) {
             $source = '';
         }

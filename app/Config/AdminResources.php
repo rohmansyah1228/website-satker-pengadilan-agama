@@ -25,14 +25,16 @@ class AdminResources extends BaseConfig
             $months[$m] = bulan_id($m);
         }
 
+        $archiving = news_archiving();
         $this->resources = [
             // ------------------------------------------------ PUBLIKASI
             'berita' => [
                 'table' => 'posts', 'title' => 'Berita & Publikasi', 'singular' => 'Publikasi', 'icon' => 'bi-newspaper',
                 'group' => 'Publikasi', 'roles' => ['humas'], 'order' => ['published_at', 'DESC'],
                 'list'  => ['title' => 'Judul', 'category' => 'Kategori', 'status' => 'Status', 'published_at' => 'Tanggal Terbit', 'views' => 'Dibaca'],
-                'search' => ['title', 'content'], 'filter' => ['category' => $s->postCategories],
+                'search' => ['title', 'content'], 'filter' => ['category' => $s->postCategories] + ($archiving ? ['is_archived' => ['0' => 'Tidak diarsipkan', '1' => 'Diarsipkan']] : []),
                 'slug'  => ['field' => 'slug', 'from' => 'title'], 'view' => 'berita/{slug}',
+                'rowPartial' => $archiving ? 'admin/post_archive_btn' : null, 'filterLabels' => ['is_archived' => 'Status arsip'],
                 'hint'  => 'Berita berorientasi pada pelayanan masyarakat dan inovasi, bukan sekadar liputan seremonial (Bab III huruf D). Kategori "Informasi Serta Merta" tampil sebagai pita pengumuman di atas semua halaman sampai waktu di "Tampilkan pita sampai" (bila kosong: 7 hari sejak terbit).',
                 'fields' => [
                     'title'        => ['Judul', 'text', 'required|max_length[255]'],
@@ -46,7 +48,7 @@ class AdminResources extends BaseConfig
                     'expires_at'   => ['Tampilkan pita sampai', 'datetime', 'permit_empty', 'show_when' => 'category=serta-merta',
                         'help' => 'Pita kuning "Informasi Serta Merta" di atas semua halaman hilang otomatis setelah waktu ini (mis. Sabtu 24.00). Kosongkan = 7 hari sejak terbit. Beritanya tetap ada di daftar berita.'],
                     'status'       => ['Status', 'select', 'required|in_list[published,draft]', 'options' => ['published' => 'Terbit', 'draft' => 'Draft']],
-                ],
+                ] + ($archiving ? ['is_archived' => ['Arsipkan', 'checkbox', 'permit_empty', 'help' => 'Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya.']] : []),
             ],
             'slider' => [
                 'table' => 'sliders', 'title' => 'Slider Beranda', 'singular' => 'Slide', 'icon' => 'bi-images',
@@ -136,6 +138,27 @@ class AdminResources extends BaseConfig
                     'description' => ['Keterangan (opsional)', 'textarea', 'permit_empty|max_length[2000]'],
                     'sort'        => ['Urutan', 'number', 'permit_empty|integer', 'help' => 'Hanya dipakai bila tanggalnya sama.'],
                     'is_active'   => ['Tampilkan', 'checkbox', 'permit_empty'],
+                ],
+            ],
+
+            'agenda' => [
+                'table' => 'agendas', 'title' => 'Agenda Kegiatan', 'singular' => 'Agenda', 'icon' => 'bi-calendar-event',
+                'group' => 'Publikasi', 'roles' => ['humas', 'kesekretariatan'], 'order' => ['date', 'DESC', 'id', 'DESC'], 'timestamps' => true,
+                'list'  => ['date' => 'Tanggal', 'time' => 'Jam', 'title' => 'Kegiatan', 'place' => 'Tempat', 'attendees' => 'Yang Menghadiri', 'is_active' => 'Tampil'],
+                'search' => ['title', 'place', 'attendees', 'organizer'],
+                'partial' => 'admin/agenda_notice',
+                'hint'  => 'Agenda pimpinan & kegiatan satker. Cukup isi Tanggal dan Kegiatan; isian lain boleh dikosongkan. Kolom yang tampil dan bentuk tampilannya (tabel / kartu) diatur di halaman Agenda Kegiatan (Halaman → Ubah Halaman).',
+                'fields' => [
+                    'date'      => ['Tanggal', 'date', 'required|valid_date[Y-m-d]|year_between[2000,5]'],
+                    'date_end'  => ['Sampai Tanggal (opsional)', 'date', 'permit_empty|valid_date[Y-m-d]|date_not_before[date]|year_between[2000,5]', 'help' => 'Isi bila kegiatan lebih dari satu hari, mis. Bimtek 3–5 Desember.'],
+                    'time'      => ['Jam (opsional)', 'text', 'permit_empty|max_length[60]', 'help' => 'Bebas, mis. 09.00 WIB, 08.00 – selesai, Pagi.', 'datalist' => ['agendas', 'time']],
+                    'title'     => ['Kegiatan', 'text', 'required|max_length[255]', 'help' => 'mis. Rapat Koordinasi Pimpinan PTA Bandar Lampung.'],
+                    'place'     => ['Tempat (opsional)', 'text', 'permit_empty|max_length[255]', 'help' => 'mis. Ruang Sidang Utama, Zoom Meeting, Aula PTA.', 'datalist' => ['agendas', 'place']],
+                    'attendees' => ['Yang Menghadiri / Memimpin (opsional)', 'text', 'permit_empty|max_length[255]', 'help' => 'mis. Ketua, Panitera, Sekretaris.', 'datalist' => ['agendas', 'attendees']],
+                    'organizer' => ['Penyelenggara (opsional)', 'text', 'permit_empty|max_length[255]', 'help' => 'mis. PTA Bandar Lampung, Ditjen Badilag, Pemkab.', 'datalist' => ['agendas', 'organizer']],
+                    'notes'     => ['Keterangan (opsional)', 'textarea', 'permit_empty|max_length[2000]'],
+                    'link'      => ['Tautan Berita / Dokumentasi (opsional)', 'url', 'permit_empty|max_length[500]', 'help' => 'Alamat berita kegiatan ini di website (mis. /berita/judul-berita) atau tautan lain (foto, video, undangan).'],
+                    'is_active' => ['Tampilkan di website', 'checkbox', 'permit_empty'],
                 ],
             ],
 
@@ -383,6 +406,10 @@ class AdminResources extends BaseConfig
                 'main'  => ['' => ['initials', 'violation', 'description'], 'Penanganan' => ['status', 'penalty']],
                 'side'  => ['Klasifikasi' => ['kind', 'year']],
                 'intro' => 'Gunakan inisial (bukan nama lengkap) untuk melindungi privasi pihak yang dilaporkan.',
+            ],
+            'agenda' => [
+                'main'  => ['' => ['title', 'time', 'place', 'attendees', 'organizer', 'notes', 'link']],
+                'side'  => ['Waktu' => ['date', 'date_end'], 'Tampilan' => ['is_active']],
             ],
             'akses-informasi' => [
                 'main'  => ['Permohonan Informasi' => ['received', 'avg_days', 'granted_full', 'granted_partial', 'rejected', 'reject_reasons']],

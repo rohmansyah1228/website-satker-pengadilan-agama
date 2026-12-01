@@ -38,6 +38,22 @@ Events::on('pre_system', static function (): void {
     }
 });
 
+// Zona waktu satker (Pengaturan → Identitas): WIB / WITA / WIT. Dipakai untuk "hari ini", jadwal terbit berita, log, dll.
+Events::on('pre_system', static function (): void {
+    if (! is_file(ROOTPATH . '.env')) {
+        return;
+    }
+    try {
+        $tz = function_exists('setting') ? setting('timezone', '') : '';
+        if (in_array($tz, ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'], true) && $tz !== date_default_timezone_get()) {
+            date_default_timezone_set($tz);
+            config('App')->appTimezone = $tz;
+        }
+    } catch (\Throwable) {
+        // database belum siap (mis. saat instalasi): pakai bawaan (WIB)
+    }
+});
+
 Events::on('pre_system', static function (): void {
     if (ENVIRONMENT !== 'testing') {
         $value = ini_get('zlib.output_compression');

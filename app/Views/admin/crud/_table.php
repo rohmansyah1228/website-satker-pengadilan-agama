@@ -37,6 +37,7 @@ $render = static function (string $col, array $row) use ($fields, $lookups) {
                         <?php endif ?>
                     <?php endforeach ?>
                     <td class="text-end text-nowrap">
+                        <?php if (! empty($res['rowPartial'])): ?><?= view($res['rowPartial'], ['row' => $row, 'key' => $key, 'back' => $back]) ?><?php endif ?>
                         <?php if (! empty($res['view']) && ($row['status'] ?? 'published') === 'published' && ($row['is_active'] ?? 1)): ?>
                             <a href="<?= site_url(str_replace(['{slug}', '{id}'], [$row['slug'] ?? '', $row['id']], $res['view'])) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="Lihat"><i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">Lihat</span></a>
                         <?php endif ?>

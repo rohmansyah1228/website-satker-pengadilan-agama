@@ -70,8 +70,12 @@ class Security extends BaseConfig
      * --------------------------------------------------------------------------
      *
      * Regenerate CSRF Token on every submission.
+     *
+     * false: token tetap selama sesi login. Bila true, admin yang membuka dua tab (mis. Tambah Agenda & Tambah Berita)
+     * kehilangan isian tab kedua karena token tab itu sudah tidak berlaku setelah tab pertama disimpan.
+     * Token tetap disamarkan per halaman (tokenRandomize) dan diperiksa pada setiap kiriman.
      */
-    public bool $regenerate = true;
+    public bool $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------

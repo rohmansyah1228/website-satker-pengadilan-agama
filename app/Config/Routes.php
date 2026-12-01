@@ -101,6 +101,8 @@ $routes->group($admin, ['namespace' => 'App\Controllers\Admin'], static function
         $routes->post('keamanan/aman', 'Security::ignore');
 
         // Modul data generik (slider, dokumen, pegawai, dst.) — lihat app/Config/AdminResources.php
+        $routes->post('data/agenda/pasang', 'Agenda::install');
+        $routes->post('data/berita/(:num)/arsip', 'PostArchive::toggle/$1');
         $routes->get('data/pegawai/kelompok', 'OptionLists::index/pegawai');
         $routes->post('data/pegawai/kelompok', 'OptionLists::save/pegawai');
         $routes->get('data/pengaduan/jenis', 'OptionLists::index/pengaduan');
@@ -117,6 +119,8 @@ $routes->group($admin, ['namespace' => 'App\Controllers\Admin'], static function
 // ===================== SITUS PUBLIK =====================
 $routes->get('berkas/(:segment)', 'Files::show/$1');
 $routes->get('favicon.ico', 'Files::favicon');
+$routes->get('sitemap.xml', 'Sitemap::index');
+$routes->get('robots.txt', 'Sitemap::robots');
 
 $routes->group('', ['filter' => 'visitor'], static function ($routes) {
     $routes->get('/', 'Site::home');

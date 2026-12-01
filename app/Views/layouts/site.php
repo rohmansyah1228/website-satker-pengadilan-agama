@@ -12,9 +12,31 @@ $pageTitle = isset($title) && $title !== $siteName ? $title . ' — ' . $siteNam
     <title><?= esc($pageTitle) ?></title>
     <meta name="description" content="<?= esc($metaDescription ?? setting('meta_description')) ?>">
     <meta name="theme-color" content="#056e4f">
+    <?php
+    // pratinjau tautan (WhatsApp, Facebook, Telegram, X): judul, ringkasan, dan foto besar
+    $og = $ogImage ?? null;
+    if (is_string($og) && $og !== '') {
+        $og = ['url' => $og, 'width' => null, 'height' => null];
+    }
+    if (! is_array($og)) {
+        $og = \App\Libraries\ShareImage::logo();
+    }
+    $ogDesc = (string) ($metaDescription ?? setting('meta_description'));
+    ?>
+    <meta property="og:type" content="<?= esc($ogType ?? 'website') ?>">
+    <meta property="og:locale" content="id_ID">
     <meta property="og:title" content="<?= esc($title ?? $siteName) ?>">
     <meta property="og:site_name" content="<?= esc($siteName) ?>">
-    <?php if (! empty($ogImage)): ?><meta property="og:image" content="<?= esc($ogImage) ?>"><?php endif ?>
+    <meta property="og:url" content="<?= esc(current_url()) ?>">
+    <?php if ($ogDesc !== ''): ?><meta property="og:description" content="<?= esc($ogDesc) ?>"><?php endif ?>
+    <?php if ($og): ?>
+    <meta property="og:image" content="<?= esc($og['url']) ?>">
+    <?php if (str_starts_with($og['url'], 'https://')): ?><meta property="og:image:secure_url" content="<?= esc($og['url']) ?>"><?php endif ?>
+    <?php if (! empty($og['width']) && ! empty($og['height'])): ?><meta property="og:image:width" content="<?= (int) $og['width'] ?>"><meta property="og:image:height" content="<?= (int) $og['height'] ?>"><?php endif ?>
+    <meta property="og:image:alt" content="<?= esc($ogImageAlt ?? $title ?? $siteName) ?>">
+    <meta name="twitter:card" content="<?= ($ogImage ?? null) ? 'summary_large_image' : 'summary' ?>">
+    <?php endif ?>
+    <?php if (! empty($ogPublished)): ?><meta property="article:published_time" content="<?= esc(date('c', strtotime((string) $ogPublished))) ?>"><?php endif ?>
     <link rel="canonical" href="<?= esc(current_url()) ?>">
     <?= favicon_tags() ?>
     <link rel="stylesheet" href="<?= asset('assets/vendor/fonts/fonts.css') ?>">

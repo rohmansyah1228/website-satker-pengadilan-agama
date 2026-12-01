@@ -1,9 +1,67 @@
 {
-  "build": 37,
+  "build": 38,
   "version": "2026-12-01",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 38,
+      "name": "2.1.1",
+      "version": "2026-12-01",
+      "notes": "Fitur baru: Agenda Kegiatan (Publikasi → Agenda Kegiatan; halaman tabel/kartu dengan kolom pilihan, kotak Beranda). Arsip Berita: pilihan Tahun, Bulan, Cari, tampilan Daftar; tombol Arsipkan; kotak Berita Terpopuler; halaman berita terhubung ke arsipnya. Jumlah dilihat di berita, pengumuman, artikel, dll. (bot & admin tidak dihitung). Semua dapat diaktifkan/dinonaktifkan di Pengaturan → Tampilan. Perbaikan: isian formulir tab kedua tidak lagi hilang saat admin membuka dua tab; pesan formulir kedaluwarsa berbahasa Indonesia; alamat dengan parameter ganda (?cari[]=…) tidak lagi galat 500; galeri foto hanya berisi foto di kotak yang sama; filter menu data bernama jelas. Baru: Pengaturan → Identitas → Zona Waktu (WIB/WITA/WIT) agar \"hari ini\" dan jadwal terbit berita tepat untuk satker WITA/WIT. Pencarian kini juga menampilkan Agenda Kegiatan, dan bila hasil berita lebih dari 30 ada tautan ke arsip berita. Baru: sitemap.xml & robots.txt otomatis untuk Google (lihat Panduan → Pemasangan). Gambar yang berkasnya hilang tampil sebagai bidang abu-abu berikon, bukan teks berantakan. Tautan berita/halaman yang dibagikan ke WhatsApp/Facebook/Telegram kini menampilkan foto berita, judul, dan ringkasan (bukan logo).",
+      "files": [
+        "app/Config/AdminResources.php",
+        "app/Config/Events.php",
+        "app/Config/HomeBlocks.php",
+        "app/Config/Routes.php",
+        "app/Config/Security.php",
+        "app/Config/SiteStructure.php",
+        "app/Config/Validation.php",
+        "app/Controllers/Admin/AdminController.php",
+        "app/Controllers/Admin/Agenda.php",
+        "app/Controllers/Admin/OptionLists.php",
+        "app/Controllers/Admin/Pages.php",
+        "app/Controllers/Admin/PostArchive.php",
+        "app/Controllers/Admin/Settings.php",
+        "app/Controllers/BaseController.php",
+        "app/Controllers/ExternalNotices.php",
+        "app/Controllers/Posts.php",
+        "app/Controllers/Search.php",
+        "app/Controllers/Site.php",
+        "app/Controllers/Sitemap.php",
+        "app/Database/Migrations/2026-12-01-000022_Agenda.php",
+        "app/Database/Migrations/2026-12-01-000023_PostArchive.php",
+        "app/Helpers/site_helper.php",
+        "app/Language/en/Validation.php",
+        "app/Language/id/Security.php",
+        "app/Language/id/Validation.php",
+        "app/Libraries/Agenda.php",
+        "app/Libraries/HomeBlocks.php",
+        "app/Libraries/ModuleData.php",
+        "app/Libraries/SecurityScan.php",
+        "app/Libraries/ShareImage.php",
+        "app/Validation/SiteRules.php",
+        "app/Views/admin/_field.php",
+        "app/Views/admin/agenda_notice.php",
+        "app/Views/admin/crud/_table.php",
+        "app/Views/admin/crud/index.php",
+        "app/Views/admin/guide.php",
+        "app/Views/admin/pages/form.php",
+        "app/Views/admin/post_archive_btn.php",
+        "app/Views/layouts/site.php",
+        "app/Views/partials/post_card.php",
+        "app/Views/site/blocks/_child.php",
+        "app/Views/site/blocks/agenda.php",
+        "app/Views/site/modules/agenda.php",
+        "app/Views/site/post.php",
+        "app/Views/site/posts.php",
+        "app/Views/site/search.php",
+        "public/assets/js/site.js"
+      ],
+      "removed": [
+        "public/robots.txt"
+      ]
+    },
     {
       "build": 37,
       "name": "2.0.10",
@@ -616,5 +674,5 @@
       ]
     }
   ],
-  "name": "2.0.10"
+  "name": "2.1.1"
 }
