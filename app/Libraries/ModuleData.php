@@ -42,7 +42,7 @@ class ModuleData
                     $by[$r['grp']][] = $r;
                 }
 
-                return ['groups' => $by, 'labels' => config(SiteStructure::class)->employeeGroups];
+                return ['groups' => $by, 'labels' => employee_groups()];
 
             case 'yurisdiksi':
                 return ['items' => $db->table('jurisdictions')->orderBy('sort')->orderBy('name')->get()->getResultArray()];
@@ -87,8 +87,16 @@ class ModuleData
 
             case 'pengaduan':
             case 'hukdis':
-                return ['rows' => $db->table('complaints')->where('kind', $module === 'hukdis' ? 'hukdis' : 'pengaduan')
-                    ->orderBy('year', 'DESC')->orderBy('id', 'DESC')->get()->getResultArray()];
+                // jenis yang ditampilkan dipilih di Ubah Halaman (module_param); urutan mengikuti Kelola Jenis
+                $all  = complaint_kinds();
+                $sel  = self::complaintKinds($module, $param);
+                $rows = $db->table('complaints')->whereIn('kind', $sel)->orderBy('year', 'DESC')->orderBy('id', 'DESC')->get()->getResultArray();
+                $sections = [];
+                foreach ($sel as $k) {
+                    $sections[] = ['key' => $k, 'label' => $all[$k] ?? $k, 'rows' => array_values(array_filter($rows, static fn ($r) => $r['kind'] === $k))];
+                }
+
+                return ['rows' => $rows, 'sections' => $sections];
 
             case 'survei':
                 $docs = $param ? $this->load('documents', $param, $page) : ['groups' => []];
@@ -136,5 +144,14 @@ class ModuleData
         }
 
         return false;
+    }
+
+    /** Jenis data pengawasan untuk halaman modul pengaduan/hukdis: pilihan di halaman, atau jenis bawaan modul. */
+    public static function complaintKinds(string $module, string $param): array
+    {
+        $chosen = array_filter(explode(',', $param));
+        $sel    = array_values(array_filter(array_keys(complaint_kinds()), static fn ($k) => in_array($k, $chosen, true)));
+
+        return $sel ?: [$module === 'hukdis' ? 'hukdis' : 'pengaduan'];
     }
 }

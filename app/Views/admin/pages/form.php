@@ -136,6 +136,19 @@
                     </select>
                     <div class="form-text">Setiap pegawai punya halaman profil sendiri. Data diisi di <?php if (can(config('AdminResources')->resources['pegawai']['roles'] ?? [])): ?><a href="<?= admin_url('data/pegawai') ?>">Pejabat &amp; Pegawai</a><?php else: ?>menu Pejabat &amp; Pegawai (Operator Kesekretariatan)<?php endif ?>.</div>
                 </div>
+                <?php $ckSel = in_array($page['module'] ?? '', ['pengaduan', 'hukdis'], true) ? \App\Libraries\ModuleData::complaintKinds($page['module'], (string) ($page['module_param'] ?? '')) : []; ?>
+                <fieldset class="mb-3" data-show-when="module=pengaduan,hukdis">
+                    <legend class="form-label fw-semibold fs-6">Jenis data pengawasan yang ditampilkan</legend>
+                    <div class="border rounded p-2">
+                        <?php foreach (complaint_kinds() as $ck => $cl): ?>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="complaint_kinds[]" value="<?= esc($ck, 'attr') ?>" id="ck_<?= esc($ck, 'attr') ?>"<?= in_array($ck, $ckSel, true) ? ' checked' : '' ?>>
+                                <label class="form-check-label small" for="ck_<?= esc($ck, 'attr') ?>"><?= esc($cl) ?></label>
+                            </div>
+                        <?php endforeach ?>
+                    </div>
+                    <div class="form-text">Setiap jenis tampil sebagai tabel sendiri, urut sesuai <?php if (can(config('AdminResources')->resources['pengaduan']['roles'] ?? [])): ?><a href="<?= admin_url('data/pengaduan/jenis') ?>">Kelola Jenis</a><?php else: ?>Kelola Jenis<?php endif ?>. Bila tidak ada yang dicentang, memakai jenis bawaan halaman ini.</div>
+                </fieldset>
                 <fieldset class="mb-3" data-show-when="module=documents,survei">
                     <legend class="form-label fw-semibold fs-6">Jenis dokumen yang ditampilkan</legend>
                     <div class="border rounded p-2" style="max-height: 220px; overflow:auto">

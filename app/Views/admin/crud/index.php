@@ -5,7 +5,10 @@
         <h1 class="h3 font-display fw-bold text-pa-primary mb-0"><i class="bi <?= $res['icon'] ?> me-1" aria-hidden="true"></i><?= esc($res['title']) ?></h1>
         <p class="text-secondary small mb-0"><?= number_format($total, 0, ',', '.') ?> data<?= $activeCount !== null ? " · {$activeCount} dari {$res['max']} aktif" : '' ?></p>
     </div>
+    <div class="d-flex flex-wrap gap-2">
+    <?php foreach (($res['tools'] ?? []) as $t): ?><a href="<?= admin_url($t['url']) ?>" class="btn btn-outline-secondary"><i class="bi <?= esc($t['icon'], 'attr') ?>" aria-hidden="true"></i> <?= esc($t['label']) ?></a><?php endforeach ?>
     <a href="<?= admin_url("data/{$key}/baru") ?>" class="btn btn-pa-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah <?= esc($res['singular']) ?></a>
+    </div>
 </div>
 <?php if (! empty($res['hint'])): ?><div class="alert alert-light border small"><i class="bi bi-info-circle text-pa-primary me-1" aria-hidden="true"></i><?= esc($res['hint']) ?></div><?php endif ?>
 

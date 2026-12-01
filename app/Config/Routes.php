@@ -101,6 +101,10 @@ $routes->group($admin, ['namespace' => 'App\Controllers\Admin'], static function
         $routes->post('keamanan/aman', 'Security::ignore');
 
         // Modul data generik (slider, dokumen, pegawai, dst.) — lihat app/Config/AdminResources.php
+        $routes->get('data/pegawai/kelompok', 'OptionLists::index/pegawai');
+        $routes->post('data/pegawai/kelompok', 'OptionLists::save/pegawai');
+        $routes->get('data/pengaduan/jenis', 'OptionLists::index/pengaduan');
+        $routes->post('data/pengaduan/jenis', 'OptionLists::save/pengaduan');
         $routes->get('data/(:segment)', 'Crud::index/$1');
         $routes->get('data/(:segment)/baru', 'Crud::create/$1');
         $routes->post('data/(:segment)/baru', 'Crud::store/$1');

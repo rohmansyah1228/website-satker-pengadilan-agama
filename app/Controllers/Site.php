@@ -72,7 +72,7 @@ class Site extends BaseController
             'title'           => $title,
             'page'            => $page,
             'emp'             => $emp,
-            'groupLabel'      => config('SiteStructure')->employeeGroups[$emp['grp']] ?? '',
+            'groupLabel'      => employee_groups()[$emp['grp']] ?? '',
             'metaDescription' => plain_excerpt($emp['name'] . ', ' . $emp['position'] . ' ' . setting('site_name') . '. ' . (string) $emp['bio'], 155),
         ]);
     }
@@ -105,8 +105,9 @@ class Site extends BaseController
             if ($r) {
                 return redirect()->to(site_url(ltrim($r['new_path'], '/')), 301);
             }
-            // alamat berita website lama (Joomla, mis. /berita/berita-terkini/3064-judul.html) → berita hasil impor
-            if (preg_match('#/(\d+)-[^/]+\.html?$#i', $path, $m)) {
+            // alamat berita website lama (Joomla, mis. /berita/berita-terkini/3064-judul.html, atau tanpa .html
+            // seperti /publikasi/arsip-berita/875-judul) → berita hasil impor
+            if (preg_match('#/(\d+)-[^/.]+(?:\.html?)?$#i', $path, $m)) {
                 $post = db_connect()->table('posts')->select('slug')->where('source_ref', 'joomla:' . (int) $m[1])->get()->getRowArray();
                 if ($post) {
                     return redirect()->to(site_url('berita/' . $post['slug']), 301);

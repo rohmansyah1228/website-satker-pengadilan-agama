@@ -382,3 +382,54 @@ if (! function_exists('footer_links')) {
     }
 }
 
+
+if (! function_exists('option_list')) {
+    /**
+     * Daftar pilihan yang dapat diatur admin (kunci => nama, sesuai urutan), disimpan di pengaturan $setting sebagai JSON.
+     * Kunci di $locked selalu ada (bila terhapus dari pengaturan, ditambahkan kembali dengan nama bawaan).
+     */
+    function option_list(string $setting, array $default, int $maxKey = 20, array $locked = []): array
+    {
+        $raw = '';
+        try {
+            $raw = setting($setting);
+        } catch (\Throwable) {
+            // database belum siap (mis. saat instalasi) → bawaan
+        }
+        $out = [];
+        foreach ((array) json_decode($raw, true) as $g) {
+            $k = is_array($g) ? (string) ($g['key'] ?? '') : '';
+            $l = is_array($g) ? trim((string) ($g['label'] ?? '')) : '';
+            if (preg_match('/^[a-z0-9-]{1,' . $maxKey . '}$/', $k) && $l !== '' && ! isset($out[$k])) {
+                $out[$k] = $l;
+            }
+        }
+        if (! $out) {
+            return $default;
+        }
+        foreach ($locked as $k) {
+            $out[$k] ??= $default[$k] ?? $k;
+        }
+
+        return $out;
+    }
+}
+
+if (! function_exists('employee_groups')) {
+    /** Kelompok pegawai (kunci => nama) sesuai urutan tampil; diatur di Pejabat & Pegawai → Kelola Kelompok. */
+    function employee_groups(): array
+    {
+        return option_list('employee_groups', config(\Config\SiteStructure::class)->employeeGroups, 20);
+    }
+}
+
+if (! function_exists('complaint_kinds')) {
+    /**
+     * Jenis data pengawasan (kunci => nama); diatur di Pengaduan & Hukuman Disiplin → Kelola Jenis.
+     * "pengaduan" dan "hukdis" wajib (kriteria SK B4.2/B4.3) sehingga tidak dapat dihapus.
+     */
+    function complaint_kinds(): array
+    {
+        return option_list('complaint_kinds', ['pengaduan' => 'Rekapitulasi Pengaduan', 'hukdis' => 'Hukuman Disiplin Hasil Pengawasan'], 10, ['pengaduan', 'hukdis']);
+    }
+}

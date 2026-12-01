@@ -35,7 +35,7 @@ $opts = static function (string $sel) use ($categories) {
             <h2 class="h6 fw-bold">1. Website lama</h2>
             <label class="form-label" for="impSite">Alamat website lama</label>
             <input type="url" class="form-control" id="impSite" name="site" value="<?= esc($siteUrl) ?>" placeholder="https://pa-namasatker.go.id" required>
-            <div class="form-text">Server website ini yang mengambil berita, jadi server harus terhubung ke internet. Gambar dan PDF hanya diunduh dari alamat ini.</div>
+            <div class="form-text">Server website ini yang mengambil berita, jadi server harus terhubung ke internet. PDF hanya diunduh dari alamat ini; gambar juga diunduh bila disimpan di layanan hosting gambar lain (mis. i.ibb.co).</div>
 
 <?php if ($wp): ?>
             <h2 class="h6 fw-bold mt-4">2. Kategori yang dipindah</h2>

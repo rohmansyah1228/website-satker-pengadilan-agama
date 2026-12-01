@@ -203,6 +203,10 @@ class Crud extends AdminController
         foreach ($this->db->table('pages')->whereIn('module', $modules)->where('status', 'published')->get()->getResultArray() as $p) {
             $secRoles = $p['section'] === 'informasi' ? [] : (config('SiteStructure')->sections[$p['section']]['roles'] ?? ['__none__']);
             $item     = ['label' => $p['title'], 'url' => site_url("{$p['section']}/{$p['slug']}"), 'edit' => can($secRoles) ? admin_url('halaman/' . $p['id']) : null];
+            if ($table === 'complaints' && ! empty($row['kind'])
+                && ! in_array($row['kind'], \App\Libraries\ModuleData::complaintKinds((string) $p['module'], (string) $p['module_param']), true)) {
+                continue; // data pengawasan: hanya halaman yang menampilkan jenisnya
+            }
             if ($table === 'documents') {
                 // dokumen: tampil di halaman yang memilih jenis dokumennya (disaring di browser saat jenis dipilih)
                 $item['types'] = array_values(array_filter(array_map(static fn ($c) => $codes[$c] ?? null, explode(',', (string) $p['module_param']))));

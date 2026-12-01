@@ -130,6 +130,9 @@ class Pages extends AdminController
                 $adds[] = ['label' => $t['name'], 'url' => admin_url('data/dokumen/baru') . '?' . http_build_query(['jenis' => $t['id'], 'kembali' => $back])];
             }
         } else {
+            if ($res['table'] === 'complaints') {
+                $b->whereIn('kind', \App\Libraries\ModuleData::complaintKinds($module, (string) $page['module_param']));
+            }
             $adds[] = ['label' => $res['singular'], 'url' => admin_url("data/{$key}/baru") . '?' . http_build_query(['kembali' => $back])];
         }
         $order = $res['order'] ?? ['id', 'DESC'];
@@ -207,7 +210,8 @@ class Pages extends AdminController
             $data['slug']         = strtolower($post['slug'] ?: url_title($post['title'], '-', true)) ?: 'halaman';
             $data['module']       = $post['module'] ?? '';
             $data['module_param'] = $data['module'] === 'documents' || $data['module'] === 'survei' ? implode(',', (array) ($post['doc_codes'] ?? []))
-                : ($data['module'] === 'pegawai' && ($post['employee_view'] ?? '') === 'tabel' ? 'tabel' : '');
+                : ($data['module'] === 'pegawai' && ($post['employee_view'] ?? '') === 'tabel' ? 'tabel'
+                : (in_array($data['module'], ['pengaduan', 'hukdis'], true) ? $this->complaintParam($post) : ''));
 
             $dup = $this->db->table('pages')->where(['section' => $data['section'], 'slug' => $data['slug']]);
             if ($id) {
@@ -218,6 +222,8 @@ class Pages extends AdminController
             }
         } elseif ($old['module'] === 'pegawai') {
             $data['module_param'] = ($post['employee_view'] ?? '') === 'tabel' ? 'tabel' : '';
+        } elseif (in_array($old['module'], ['pengaduan', 'hukdis'], true)) {
+            $data['module_param'] = $this->complaintParam($post);
         } elseif ($old['module'] === 'documents' && isset($post['doc_codes'])) {
             // halaman wajib: jenis dokumen bawaan tetap, boleh ditambah jenis lain
             $base                 = array_filter(explode(',', (string) $old['module_param']));
@@ -323,5 +329,13 @@ class Pages extends AdminController
         }
 
         return redirect()->to(admin_url('halaman/' . $id))->with('success', 'Halaman tersimpan.');
+    }
+
+    /** Jenis data pengawasan yang dicentang di Ubah Halaman (hanya jenis yang dikenal), urut sesuai Kelola Jenis. */
+    private function complaintParam(array $post): string
+    {
+        $chosen = array_map('strval', (array) ($post['complaint_kinds'] ?? []));
+
+        return implode(',', array_filter(array_keys(complaint_kinds()), static fn ($k) => in_array($k, $chosen, true)));
     }
 }

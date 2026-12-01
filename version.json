@@ -1,9 +1,32 @@
 {
-  "build": 34,
+  "build": 35,
   "version": "2026-12-01",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 35,
+      "name": "2.0.8",
+      "version": "2026-12-01",
+      "notes": "Fitur: Kelompok pegawai (Pejabat & Pegawai → Kelola Kelompok) dan Jenis data pengawasan (Pengaduan & Hukuman Disiplin → Kelola Jenis) dapat diubah namanya, ditambah, dihapus bila kosong, dan diatur urutannya; jenis yang tampil di tiap halaman dipilih di Ubah Halaman. Impor berita: alamat Joomla lama tanpa .html juga dialihkan ke berita hasil impor.",
+      "files": [
+        "app/Config/AdminResources.php",
+        "app/Config/Routes.php",
+        "app/Controllers/Admin/Crud.php",
+        "app/Controllers/Admin/OptionLists.php",
+        "app/Controllers/Admin/Pages.php",
+        "app/Controllers/Site.php",
+        "app/Helpers/site_helper.php",
+        "app/Libraries/ModuleData.php",
+        "app/Views/admin/crud/index.php",
+        "app/Views/admin/import.php",
+        "app/Views/admin/option_list.php",
+        "app/Views/admin/pages/form.php",
+        "app/Views/site/modules/hukdis.php",
+        "app/Views/site/modules/pengaduan.php",
+        "public/assets/js/option-list.js"
+      ]
+    },
     {
       "build": 34,
       "name": "2.0.7",
@@ -572,5 +595,5 @@
       ]
     }
   ],
-  "name": "2.0.7"
+  "name": "2.0.8"
 }

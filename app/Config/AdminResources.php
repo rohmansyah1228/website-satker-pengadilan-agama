@@ -18,6 +18,8 @@ class AdminResources extends BaseConfig
     {
         parent::__construct();
         $s      = config(SiteStructure::class);
+        $grp    = employee_groups();
+        $kinds  = complaint_kinds();
         $months = [];
         for ($m = 1; $m <= 12; $m++) {
             $months[$m] = bulan_id($m);
@@ -219,13 +221,14 @@ class AdminResources extends BaseConfig
                 'table' => 'employees', 'title' => 'Pejabat & Pegawai', 'singular' => 'Pegawai', 'icon' => 'bi-person-badge',
                 'group' => 'Kesekretariatan', 'roles' => ['kesekretariatan'], 'order' => ['sort', 'ASC'],
                 'list'  => ['photo' => 'Foto', 'name' => 'Nama', 'position' => 'Jabatan', 'grp' => 'Kelompok', 'is_active' => 'Tampil'],
-                'search' => ['name', 'position'], 'filter' => ['grp' => $s->employeeGroups],
+                'search' => ['name', 'position'], 'filter' => ['grp' => $grp],
+                'tools' => [['url' => 'data/pegawai/kelompok', 'label' => 'Kelola Kelompok', 'icon' => 'bi-diagram-3']],
                 'hint'  => 'Data dapat diambil dari SIMTEPA. Setiap pegawai yang ditampilkan memiliki halaman profil sendiri (tombol mata di daftar). Tampilan daftar (kartu/tabel) diatur pada Halaman → Profil Pejabat dan Pegawai.',
                 'view'  => 'profil/pegawai/{id}',
                 'fields' => [
                     'name'      => ['Nama Lengkap & Gelar', 'text', 'required|max_length[150]', 'help' => 'mis. Rifky Ardhitika, S.H.I., M.H.I.'],
                     'position'  => ['Jabatan', 'text', 'permit_empty|max_length[150]', 'help' => 'mis. Ketua, Wakil Ketua, Hakim, Panitera, Sekretaris, Juru Sita'],
-                    'grp'       => ['Kelompok', 'select', 'required', 'options' => $s->employeeGroups],
+                    'grp'       => ['Kelompok', 'select', 'required|in_list[' . implode(',', array_keys($grp)) . ']', 'options' => $grp, 'help' => 'Nama, jumlah, dan urutan kelompok diatur lewat tombol Kelola Kelompok di halaman Pejabat & Pegawai.'],
                     'rank'      => ['Pangkat/Golongan', 'text', 'permit_empty|max_length[100]', 'help' => 'mis. Pembina Tingkat I (IV/b). Kosongkan untuk PPNPN.'],
                     'tmt'       => ['TMT Jabatan Terakhir / Mulai Bekerja', 'date', 'permit_empty|valid_date[Y-m-d]'],
                     'religion'  => ['Agama', 'select', 'permit_empty|in_list[,Islam,Kristen,Katolik,Hindu,Buddha,Konghucu]', 'options' => ['' => '—', 'Islam' => 'Islam', 'Kristen' => 'Kristen', 'Katolik' => 'Katolik', 'Hindu' => 'Hindu', 'Buddha' => 'Buddha', 'Konghucu' => 'Konghucu']],
@@ -272,10 +275,11 @@ class AdminResources extends BaseConfig
                 'table' => 'complaints', 'title' => 'Pengaduan & Hukuman Disiplin', 'singular' => 'Data Pengawasan', 'icon' => 'bi-shield-exclamation',
                 'group' => 'Layanan Publik', 'roles' => [], 'order' => ['year', 'DESC'],
                 'list'  => ['kind' => 'Jenis', 'year' => 'Tahun', 'initials' => 'Inisial', 'violation' => 'Pelanggaran', 'status' => 'Status'],
-                'filter' => ['kind' => ['pengaduan' => 'Rekap Pengaduan', 'hukdis' => 'Hukuman Disiplin']],
+                'filter' => ['kind' => $kinds],
+                'tools' => [['url' => 'data/pengaduan/jenis', 'label' => 'Kelola Jenis', 'icon' => 'bi-tags']],
                 'hint'  => 'Hanya inisial nama yang ditampilkan.',
                 'fields' => [
-                    'kind'        => ['Jenis', 'select', 'required|in_list[pengaduan,hukdis]', 'options' => ['pengaduan' => 'Rekapitulasi Pengaduan', 'hukdis' => 'Hukuman Disiplin Hasil Pengawasan']],
+                    'kind'        => ['Jenis', 'select', 'required|in_list[' . implode(',', array_keys($kinds)) . ']', 'options' => $kinds, 'help' => 'Nama, jumlah, dan urutan jenis diatur lewat tombol Kelola Jenis. Jenis yang tampil di tiap halaman dipilih di Halaman → Ubah Halaman.'],
                     'year'        => ['Tahun', 'year', 'required|integer'],
                     'initials'    => ['Inisial Nama', 'text', 'required|max_length[20]'],
                     'violation'   => ['Jenis Pelanggaran', 'text', 'required|max_length[255]'],
