@@ -1,6 +1,6 @@
 {
-    "build": 35,
-    "name": "2.0.8",
+    "build": 36,
+    "name": "2.0.9",
     "algo": "sha256-lf",
     "files": {
         ".env.example": "b7ad38f2a85335625cdd59a9c31174172d7918d159ccc70b6c7e946c98ea556f",
@@ -132,7 +132,7 @@
         "app/Libraries/AgentInfo.php": "2fdf349b72318a5529a5feadc17313cb3a9cc2b000780b233ac8ba26ed3d228d",
         "app/Libraries/AnnouncementFeed.php": "0306f3c1b7ac2ddbd12ef4953fdc0d7a69c583ee944bac20e7d205dc00926091",
         "app/Libraries/Backup.php": "1b1e405b3634ca6bd1d43643872ac4fed99fd89634742538e2ba6961a4970e7d",
-        "app/Libraries/Compliance.php": "ab2876ddbba55d8505e4f6187ddcfde00736bee7fc0b8ce64ab8143dc1160c03",
+        "app/Libraries/Compliance.php": "ed422f8a9e2403471c9a4355031285b139bc0076eaa5d05b0b06b78fdd0de791",
         "app/Libraries/GeoIpId.php": "53e9745e94a8eacc579db501ca0f8607649355cf46df12887804f04908e0fa5a",
         "app/Libraries/HomeBlocks.php": "9302ed751991200a9232144d1be5a999ff790f37761ad4bb019db68eecd9b453",
         "app/Libraries/Integrity.php": "bfa9e8df703d7aa7ff753267ff8bbf30da9541c6863a3902fab089dec091d327",

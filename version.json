@@ -1,9 +1,18 @@
 {
-  "build": 35,
+  "build": 36,
   "version": "2026-12-01",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 36,
+      "name": "2.0.9",
+      "version": "2026-12-01",
+      "notes": "Dashboard SINOVA: tabel yang ditempel di blok Teks (mis. hasil impor dari website lama) kini terbaca sebagai bukti beserta tahunnya. Kriteria B3.5 mengikuti SK (Rencana Umum Pengadaan): tabel realisasi pengadaan saja ditandai Perlu perbaikan dengan petunjuk RUP/SiRUP.",
+      "files": [
+        "app/Libraries/Compliance.php"
+      ]
+    },
     {
       "build": 35,
       "name": "2.0.8",
@@ -595,5 +604,5 @@
       ]
     }
   ],
-  "name": "2.0.8"
+  "name": "2.0.9"
 }

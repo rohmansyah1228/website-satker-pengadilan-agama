@@ -171,7 +171,8 @@ class Compliance
         $worst = 'ok';
         $rank  = ['ok' => 0, 'kurang' => 1, 'kosong' => 2];
         $total = 0;
-        $hasEv = $ev['links'] > 0 || $ev['embeds'] > 0;
+        // bukti di isi halaman: tautan/sematan dokumen, atau baris data tabel (mis. daftar paket pengadaan per tahun)
+        $hasEv = $ev['links'] > 0 || $ev['embeds'] > 0 || $ev['rows'] > 0;
 
         foreach ($codes as $code) {
             $t = $db->table('doc_types')->where('code', trim($code))->get()->getRowArray();
@@ -213,6 +214,12 @@ class Compliance
                 }
             } elseif (! $count && ! $hasEv) {
                 [$st, $notes[]] = ['kosong', "{$t['name']}: belum ada dokumen."];
+            }
+            // SK 3.5: yang dinilai RENCANA Umum Pengadaan; tabel realisasi pengadaan saja belum memenuhi
+            if ($t['code'] === 'rup' && ! $count && $hasEv && $st !== 'kosong'
+                && ! preg_match('/rencana\s+umum\s+pengadaan|\bRUP\b|sirup/i', $ev['text'] . ' ' . implode(' ', $ev['urls']))) {
+                $st      = 'kurang';
+                $notes[] = 'Isi halaman belum menyebut Rencana Umum Pengadaan (RUP). SK 3.5 meminta RUP tahun berjalan, bukan hanya realisasi pengadaan: unggah dokumen RUP (dari SiRUP LKPP) atau pasang tautan ke RUP satker di sirup.lkpp.go.id.';
             }
             if ($rank[$st] > $rank[$worst]) {
                 $worst = $st;
@@ -285,7 +292,21 @@ class Compliance
                     $html    = (string) ($b['html'] ?? '');
                     $ev['links'] += preg_match_all('/<a\s[^>]*href=["\'](?!#)([^"\']+)/i', $html, $hm);
                     array_push($ev['urls'], ...$hm[1]);
-                    $texts[] = html_entity_decode(strip_tags($html));
+                    // tabel yang ditempel di blok Teks (mis. hasil impor dari website lama): hitung tabel & baris datanya
+                    if (preg_match_all('/<table\b.*?<\/table>/is', $html, $tm)) {
+                        foreach ($tm[0] as $tbl) {
+                            $ev['tables']++;
+                            $filled = 0;
+                            foreach (preg_match_all('/<tr\b.*?<\/tr>/is', $tbl, $rm) ? $rm[0] : [] as $tr) {
+                                if (trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($tr)))) !== '') {
+                                    $filled++;
+                                }
+                            }
+                            $ev['rows'] += max(0, $filled - 1); // baris pertama = judul kolom
+                        }
+                    }
+                    // spasi sebelum setiap tag agar isi sel/paragraf tidak menempel (mis. "Tahun 2025" + "NO." → "2025NO.")
+                    $texts[] = html_entity_decode(strip_tags(str_replace('<', ' <', $html)));
                     break;
                 case 'image':
                     $ev['images']++;
