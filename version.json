@@ -1,9 +1,18 @@
 {
-  "build": 33,
+  "build": 34,
   "version": "2026-12-01",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 34,
+      "name": "2.0.7",
+      "version": "2026-12-01",
+      "notes": "Impor berita Joomla: foto yang disimpan di layanan hosting gambar lain (mis. i.ibb.co) kini ikut diunduh dan menjadi gambar utama; subjudul di dalam isi (mis. \"Dokumen\") tidak lagi terambil sebagai judul berita.",
+      "files": [
+        "app/Libraries/LegacyImporter.php"
+      ]
+    },
     {
       "build": 33,
       "name": "2.0.6",
@@ -563,5 +572,5 @@
       ]
     }
   ],
-  "name": "2.0.6"
+  "name": "2.0.7"
 }

@@ -1,6 +1,6 @@
 {
-    "build": 33,
-    "name": "2.0.6",
+    "build": 34,
+    "name": "2.0.7",
     "algo": "sha256-lf",
     "files": {
         ".env.example": "b7ad38f2a85335625cdd59a9c31174172d7918d159ccc70b6c7e946c98ea556f",
@@ -135,7 +135,7 @@
         "app/Libraries/GeoIpId.php": "53e9745e94a8eacc579db501ca0f8607649355cf46df12887804f04908e0fa5a",
         "app/Libraries/HomeBlocks.php": "9302ed751991200a9232144d1be5a999ff790f37761ad4bb019db68eecd9b453",
         "app/Libraries/Integrity.php": "bfa9e8df703d7aa7ff753267ff8bbf30da9541c6863a3902fab089dec091d327",
-        "app/Libraries/LegacyImporter.php": "20f2583c610d44c412e31cd75eaeb6a19a44ebaf23f44f3b9c7d6a6276b13e9d",
+        "app/Libraries/LegacyImporter.php": "bd6840a266da01ffe8da38f0cb2acdf4b54789b0c64e0c28a301c63e0c3abb27",
         "app/Libraries/LhkpnOrder.php": "adec731bbad9424a183838b4201e547c30e6e4f0ede6ec52ca4c5180982fdab4",
         "app/Libraries/MenuTree.php": "d4fef682a7be1096c08af778ca8302f4ec904e10c773387886ab6052c04083de",
         "app/Libraries/ModuleData.php": "ae1124f7a2fa55ecb076277c37fa5e4ee2d353dec4a076f9607c460cd8fff65b",

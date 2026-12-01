@@ -225,7 +225,7 @@ class LegacyImporter
             ?: $this->text($this->first($xp, ".//*[contains(@class,'contentheading') or contains(@class,'item-title') or contains(@class,'article-title')]", $article))
             ?: $this->text($this->first($xp, ".//*[contains(@class,'page-header')]//*[self::h1 or self::h2]", $article))
             ?: $this->text($this->first($xp, "//meta[@property='og:title']/@content"))
-            ?: $this->text($this->first($xp, ".//h1 | .//h2", $article))
+            ?: $this->text($this->headingOutside($xp, $article, $body))
             ?: $this->text($this->first($xp, '//title'));
         // template yang <title>-nya nama situs (judul berita hanya teks tebal di awal isi)
         $docTitle = $this->text($this->first($xp, '//title'));
@@ -310,7 +310,7 @@ class LegacyImporter
         $coverNode  = null;
         $coverKey   = null;
         // gambar utama terpisah (featured image WordPress)
-        if (! empty($p['cover']) && $wantImages && ($cu = $this->absolute($p['cover'], $url)) && $this->isOwnHost($cu) && ($rel = $this->downloadImage($cu))) {
+        if (! empty($p['cover']) && $wantImages && ($cu = $this->absolute($p['cover'], $url)) && preg_match('#^https?://#i', $cu) && ($rel = $this->downloadImage($cu))) {
             $cover    = $rel;
             $coverKey = $this->imageKey($cu);
             $images++;
@@ -338,7 +338,7 @@ class LegacyImporter
                 // gambar yang sama dengan gambar utama: pakai berkas yang sudah diunduh
                 $img->setAttribute('src', base_url($cover));
                 $coverNode = $img;
-            } elseif ($wantImages && $this->isOwnHost($src) && ($rel = $this->downloadImage($src))) {
+            } elseif ($wantImages && preg_match('#^https?://#i', $src) && ($rel = $this->downloadImage($src))) {
                 $img->setAttribute('src', base_url($rel));
                 $images++;
                 if ($cover === null) {
@@ -638,9 +638,13 @@ class LegacyImporter
         return strtolower(preg_replace('/-\d+x\d+(?=\.\w+$)/', '', rawurldecode(basename((string) parse_url($url, PHP_URL_PATH)))));
     }
 
+    /**
+     * Gambar boleh dari situs lain (banyak website lama menyimpan foto di layanan hosting gambar seperti i.ibb.co);
+     * alamat ke jaringan lokal tetap ditolak UrlGuard dan berkas tetap diperiksa sebagai gambar oleh Uploader.
+     */
     private function downloadImage(string $src): ?string
     {
-        $tmp = $this->download($src, Uploader::MAX_IMAGE_MB);
+        $tmp = $this->download($src, Uploader::MAX_IMAGE_MB, true);
         if (! $tmp) {
             return null;
         }
@@ -669,7 +673,7 @@ class LegacyImporter
     }
 
     /** Unduh ke berkas sementara (dibatasi ukuran). */
-    private function download(string $url, int $maxMb): ?string
+    private function download(string $url, int $maxMb, bool $anyHost = false): ?string
     {
         $tmp = tempnam(WRITEPATH . 'cache', 'imp');
         $fh  = fopen($tmp, 'wb');
@@ -690,7 +694,7 @@ class LegacyImporter
         }
         curl_close($ch);
         fclose($fh);
-        if (! $ok || $code >= 400 || ! $ipPublic || ($last && ! $this->isOwnHost($last)) || filesize($tmp) === 0) {
+        if (! $ok || $code >= 400 || ! $ipPublic || (! $anyHost && $last && ! $this->isOwnHost($last)) || filesize($tmp) === 0) {
             @unlink($tmp);
 
             return null;
@@ -818,6 +822,19 @@ class LegacyImporter
     private function withQuery(string $url, string $q): string
     {
         return $url . (str_contains($url, '?') ? '&' : '?') . $q;
+    }
+
+    /** h1/h2 di wadah berita yang bukan bagian isi (subjudul di dalam isi, mis. "Dokumen", bukan judul berita). */
+    private function headingOutside(DOMXPath $xp, DOMNode $article, DOMNode $body): ?DOMNode
+    {
+        foreach ($xp->query('.//h1 | .//h2', $article) as $h) {
+            for ($n = $h; $n !== null && $n !== $body; $n = $n->parentNode);
+            if ($n === null || $body === $article) {
+                return $h;
+            }
+        }
+
+        return null;
     }
 
     private function first(DOMXPath $xp, string $q, ?DOMNode $ctx = null): ?DOMNode
