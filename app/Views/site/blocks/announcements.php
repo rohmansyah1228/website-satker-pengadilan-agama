@@ -16,3 +16,9 @@
     <?php endforeach ?>
     <?php if (! $ghaib && ! $notices): ?><p class="text-secondary small py-3 mb-0">Belum ada pengumuman.</p><?php endif ?>
 </div>
+<?php if ($ghaib && $notices): ?>
+    <div class="d-flex flex-wrap justify-content-between gap-2 pt-3 small">
+        <a href="<?= site_url('layanan-hukum/panggilan-ghaib') ?>" class="text-pa-primary fw-semibold text-decoration-none">Semua panggilan ghaib &rarr;</a>
+        <a href="<?= site_url('berita/kategori/pengumuman') ?>" class="text-pa-primary fw-semibold text-decoration-none">Semua pengumuman &rarr;</a>
+    </div>
+<?php endif ?>

@@ -113,7 +113,9 @@ function jalankan_pengiriman($cfg, $hanyaJenis, $paksa = false) {
                 if (is_array($j) && isset($j['butuh_relaas']) && count($j['butuh_relaas']) > 0) {
                     $rl = kirim_relaas($cfg, $j['butuh_relaas'], isset($j['maks_relaas_byte']) ? (int)$j['maks_relaas_byte'] : 0);
                     if ($rl['pesan'] != '') $info['pesan'] .= '; ' . $rl['pesan'];
-                    if ($rl['gagal'] > 0) unset($info['sidik']); // relaas yang gagal dicoba lagi pada putaran berikutnya
+                    // relaas yang gagal, atau belum sempat dikirim karena batas per putaran, dilanjutkan pada putaran berikutnya
+                    // (tanpa menunggu jeda kirim ulang), karena sidik data dikosongkan
+                    if ($rl['gagal'] > 0 || !empty($rl['sisa'])) unset($info['sidik']);
                 }
             }
         }

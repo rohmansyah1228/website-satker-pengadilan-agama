@@ -198,10 +198,11 @@ function relaas_naikkan_memori($target) {
 /**
  * Kirim berkas relaas yang diminta website (daftar sha256 dari jawaban panggilan_ghaib).
  * $maksWebsite: ukuran PDF terbesar yang bisa diterima website (byte, dari jawaban; 0 = tidak diketahui).
- * Hasil: array('kirim' => n, 'gagal' => n, 'pesan' => '...')
+ * Hasil: array('kirim' => n, 'gagal' => n, 'sisa' => n, 'pesan' => '...'); 'sisa' = relaas yang belum sempat dikirim
+ * pada putaran ini (batas per putaran) dan dilanjutkan pada putaran berikutnya.
  */
 function kirim_relaas($cfg, $butuh, $maksWebsite) {
-    $hasil = array('kirim' => 0, 'gagal' => 0, 'pesan' => '');
+    $hasil = array('kirim' => 0, 'gagal' => 0, 'sisa' => 0, 'pesan' => '');
     if (!is_array($butuh)) return $hasil;
     $batas = 30; // per putaran, agar tidak terlalu lama; sisanya pada pengiriman berikutnya
     // berkas besar (s.d. 20 MB → ± 28 MB base64): beri waktu & memori cukup
@@ -211,7 +212,7 @@ function kirim_relaas($cfg, $butuh, $maksWebsite) {
     $pesanGagal = array();
     foreach ($butuh as $sha) {
         if (!is_string($sha) || !isset($GLOBALS['RELAAS_BERKAS'][$sha])) continue;
-        if ($hasil['kirim'] + $hasil['gagal'] >= $batas) break;
+        if ($hasil['kirim'] + $hasil['gagal'] >= $batas) { $hasil['sisa']++; continue; } // dilanjutkan putaran berikutnya
         $b = $GLOBALS['RELAAS_BERKAS'][$sha];
         if ($maksWebsite > 0 && (int)@filesize($b['path']) > $maksWebsite) {
             $hasil['gagal']++;
@@ -235,5 +236,6 @@ function kirim_relaas($cfg, $butuh, $maksWebsite) {
     }
     if ($hasil['kirim'] > 0) $hasil['pesan'] = $hasil['kirim'] . ' relaas terkirim';
     if ($hasil['gagal'] > 0) $hasil['pesan'] .= ($hasil['pesan'] != '' ? ', ' : '') . $hasil['gagal'] . ' relaas gagal (' . implode('; ', array_slice($pesanGagal, 0, 3)) . ')';
+    if ($hasil['sisa'] > 0) $hasil['pesan'] .= ($hasil['pesan'] != '' ? ', ' : '') . $hasil['sisa'] . ' relaas lagi dikirim pada putaran berikutnya';
     return $hasil;
 }

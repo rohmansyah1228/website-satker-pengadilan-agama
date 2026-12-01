@@ -15,6 +15,13 @@ $more = [
     'stats'         => ['layanan-hukum/statistik-perkara', 'Selengkapnya'],
     'survey'        => ['layanan-publik/survei', 'Laporan survei'],
 ][$c['type']] ?? null;
+if ($c['type'] === 'announcements') {
+    // "Semua" mengikuti isi blok: hanya panggilan ghaib → halaman Panggilan Ghaib;
+    // campuran → tautan "semua" untuk masing-masing ada di bawah daftar (lihat announcements.php)
+    $hasG = ! empty($c['data']['ghaib']);
+    $hasN = ! empty($c['data']['notices']);
+    $more = $hasG && $hasN ? null : ($hasG ? ['layanan-hukum/panggilan-ghaib', 'Semua'] : $more);
+}
 $accent = ['primary' => ' border-top border-4 border-pa-primary', 'secondary' => ' border-top border-4 border-pa-secondary', 'none' => ''][$c['accent']] ?? '';
 $plain  = in_array($c['type'], ['card', 'row'], true) || ($c['type'] === 'image' && $c['accent'] === 'none');
 $tag    = 'h' . min(6, $level);

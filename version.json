@@ -1,9 +1,21 @@
 {
-  "build": 36,
+  "build": 37,
   "version": "2026-12-01",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 37,
+      "name": "2.0.10",
+      "version": "2026-12-01",
+      "notes": "Beranda, blok Pengumuman & Panggilan Ghaib: tautan \"Semua\" mengikuti isi blok (panggilan ghaib saja → halaman Panggilan Ghaib; campuran → \"Semua panggilan ghaib\" dan \"Semua pengumuman\"). SIPP API Kantor: relaas yang melebihi batas 30 per putaran dilanjutkan pada putaran berikutnya, tidak menunggu 6 jam.",
+      "files": [
+        "app/Views/site/blocks/_child.php",
+        "app/Views/site/blocks/announcements.php",
+        "deploy/sipp-api-kantor/lib/kirim.php",
+        "deploy/sipp-api-kantor/lib/relaas.php"
+      ]
+    },
     {
       "build": 36,
       "name": "2.0.9",
@@ -604,5 +616,5 @@
       ]
     }
   ],
-  "name": "2.0.9"
+  "name": "2.0.10"
 }
