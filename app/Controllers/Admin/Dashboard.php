@@ -113,10 +113,26 @@ class Dashboard extends AdminController
             . ($r['migrations'] ? ', ' . $r['migrations'] . ' pembaruan database dijalankan' : '')
             . '. Cadangan berkas lama: writable/backups/' . $r['backup'] . '.';
         if ($r['migrationError']) {
-            return redirect()->to(admin_url())->with('error', $msg . ' Namun pembaruan database gagal: ' . $r['migrationError'] . ' — klik "Jalankan pembaruan" untuk mencoba lagi.');
+            $this->finishAfterUpdate('error', $msg . ' Namun pembaruan database gagal: ' . $r['migrationError'] . ' — klik "Jalankan pembaruan" untuk mencoba lagi.');
         }
+        $this->finishAfterUpdate('success', $msg);
+    }
 
-        return redirect()->to(admin_url())->with('success', $msg);
+    /**
+     * Selesaikan permintaan sesudah berkas program diganti: langsung alihkan ke Dashboard TANPA menjalankan
+     * filter "after" dan kode lain, karena di permintaan ini sebagian kelas sudah termuat versi lama dan
+     * berkas lain sudah versi baru (campuran bisa memicu galat). Permintaan berikutnya memakai kode baru utuh.
+     */
+    private function finishAfterUpdate(string $type, string $msg): never
+    {
+        session()->setFlashdata($type, $msg);
+        session_write_close();
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+        header('Cache-Control: no-store');
+        header('Location: ' . admin_url(), true, 303);
+        exit;
     }
 
     /** Batalkan pembaruan otomatis terakhir (kembalikan berkas dari cadangan). Hanya Super Admin. */
@@ -130,8 +146,7 @@ class Dashboard extends AdminController
         }
         cache()->delete('version_check');
         $this->log('pembaruan', 'Membatalkan pembaruan otomatis build ' . $m['from'] . ' → ' . $m['to']);
-
-        return redirect()->to(admin_url())->with('success', 'Pembaruan dibatalkan: berkas dikembalikan ke build ' . $m['from'] . '. Perubahan database (bila ada) tetap dan tidak memengaruhi data.');
+        $this->finishAfterUpdate('success', 'Pembaruan dibatalkan: berkas dikembalikan ke build ' . $m['from'] . '. Perubahan database (bila ada) tetap dan tidak memengaruhi data.');
     }
 
     /** Pembaruan otomatis terakhir yang masih bisa dibatalkan (versi terpasang = hasil pembaruan itu). */

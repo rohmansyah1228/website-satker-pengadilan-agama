@@ -1,6 +1,6 @@
 {
-    "build": 31,
-    "name": "2.0.4",
+    "build": 32,
+    "name": "2.0.5",
     "algo": "sha256-lf",
     "files": {
         ".env.example": "b7ad38f2a85335625cdd59a9c31174172d7918d159ccc70b6c7e946c98ea556f",
@@ -68,7 +68,7 @@
         "app/Controllers/Admin/Auth.php": "dc5c9d4450b6f7ab3dcf0c176c690d34cc9029c992c12a5f167d0a9cdf4371b7",
         "app/Controllers/Admin/Backups.php": "4e01c365ae4d436a91f019db26a1a01f3311e695962a53cf1ce3800aca3a1b73",
         "app/Controllers/Admin/Crud.php": "ebcde8df39bf474985b05e99923162e24d129012cccbf4bf9f52f02085d4dbb6",
-        "app/Controllers/Admin/Dashboard.php": "cc44a5f248cf7e0a0df039f84f40f560d16e9e49229a619a92b13a919b1bb884",
+        "app/Controllers/Admin/Dashboard.php": "f15b89368ade3d92afb8b1d24c3266370600dd745ac9241d9b0235171c2be285",
         "app/Controllers/Admin/Editor.php": "bdc0cdcc16335e9192740315789eab509d8fd9c6e8870b8150190d06c8719501",
         "app/Controllers/Admin/Guide.php": "8732cb1281ec0671a2ddcd740c7607df3a0b1f9e675dd905d5c0897be1eb4e39",
         "app/Controllers/Admin/Home.php": "f16f1e955aa4149916bd58d20320004b9b1b5b1bdb5436d5e7448c396638d14a",
@@ -118,7 +118,7 @@
         "app/Filters/Csrf.php": "d43b31060f0f2474ff147def56004f17ca81ff16d5e6fb65e94f4440b4812c0c",
         "app/Filters/InstallRedirect.php": "745b7069eb43c6f58e0dba67abf523f155ac4f954ba52e4b74526cd2d477a387",
         "app/Filters/SecurityHeaders.php": "f75d789e73124840184b55fd6065e427fdcc8af3902e4e854b716e2fdc611822",
-        "app/Filters/SiteUrls.php": "ac01dd60655b3f06533e0c8b4fb63ca9723a2c1ad8eac0e97a5a020e69fdd450",
+        "app/Filters/SiteUrls.php": "16926466bfafe7e323580d0fe3690b8edbad5a16cd788d1579dedda6488678c5",
         "app/Filters/VisitorCounter.php": "830c1128e92c22e4d5f91142dcb4a6259225fa0f2359a09405f986667370ef35",
         "app/Helpers/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "app/Helpers/site_helper.php": "1ce828939414d277bbcbc58226e43db618860007c48e283e737f2dd9256a77b4",
