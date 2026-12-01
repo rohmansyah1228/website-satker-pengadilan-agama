@@ -75,6 +75,50 @@ class Purifier
             $html = content_fix_local_urls($html); // tautan localhost dari masa XAMPP → alamat situs (lalu jadi penanda)
         }
 
-        return content_collapse_urls($this->p->purify($html));
+        // iframe http:// atau //… ke situs pemerintah / website ini → https:// (website memakai HTTPS; browser
+        // tidak menampilkan iframe http di halaman https)
+        $own  = strtolower((string) parse_url(base_url(), PHP_URL_HOST));
+        $html = (string) preg_replace_callback('~(<iframe\b[^>]*?\bsrc\s*=\s*["\'])\s*(?:http:)?//([a-z0-9.-]+)~i', static function (array $m) use ($own): string {
+            $host = strtolower($m[2]);
+
+            return (preg_match('~(^|\.)go\.id$~', $host) || ($own !== '' && $host === $own) || ! str_contains($m[0], 'http:')) ? $m[1] . 'https://' . $m[2] : $m[0];
+        }, $html);
+
+        $out = $this->p->purify($html);
+        $this->warnRemovedIframes($html, $out);
+
+        return content_collapse_urls($out);
+    }
+
+    /** Beri tahu admin bila ada iframe yang tidak disimpan (dan alasannya), alih-alih hilang diam-diam. */
+    private function warnRemovedIframes(string $in, string $out): void
+    {
+        if (stripos($in, '<iframe') === false) {
+            return;
+        }
+        preg_match_all('~<iframe\b[^>]*?\bsrc\s*=\s*["\']([^"\']*)~i', $in, $a);
+        preg_match_all('~<iframe\b[^>]*?\bsrc\s*=\s*["\']([^"\']*)~i', $out, $b);
+        $gone = array_values(array_diff(array_map('html_entity_decode', $a[1]), array_map('html_entity_decode', $b[1])));
+        if (! $gone) {
+            return;
+        }
+        $why = [];
+        foreach (array_unique($gone) as $src) {
+            $host = (string) parse_url($src, PHP_URL_HOST);
+            $why[] = mb_substr($src, 0, 90) . ' — ' . match (true) {
+                $host === '' => 'alamat tidak lengkap (harus diawali https://)',
+                (bool) filter_var($host, FILTER_VALIDATE_IP) => 'memakai alamat IP; pakai nama domain (mis. https://aplikasi.pa-namasatker.go.id)',
+                str_starts_with(strtolower($src), 'http:') => 'bukan HTTPS',
+                default => 'situs ini tidak termasuk yang diizinkan',
+            };
+        }
+        $msg = 'Iframe berikut TIDAK disimpan: ' . implode('; ', $why)
+            . '. Iframe yang diizinkan di blok Teks: YouTube, Google Drive/Docs/Maps, situs pemerintah *.go.id, dan website ini (HTTPS). '
+            . 'Untuk situs lain pakai blok "Sematkan".';
+        try {
+            $old = (string) session()->getFlashdata('warning');
+            session()->setFlashdata('warning', $old !== '' && ! str_contains($old, $msg) ? $old . ' ' . $msg : $msg);
+        } catch (\Throwable) {
+        }
     }
 }

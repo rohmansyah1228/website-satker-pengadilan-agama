@@ -182,6 +182,14 @@ if (! function_exists('content_expand_urls')) {
     }
 }
 
+if (! function_exists('html_has_content')) {
+    /** Isi HTML tidak kosong: ada tulisan, atau gambar/iframe/video/tabel/garis (mis. blok yang hanya berisi iframe). */
+    function html_has_content(string $html): bool
+    {
+        return trim(strip_tags($html, '<img><iframe><video><audio><table><hr><embed><object><svg>')) !== '';
+    }
+}
+
 if (! function_exists('content_fix_local_urls')) {
     /**
      * Tautan/gambar di isi yang menunjuk ke komputer lokal (http://localhost/website-satker/…, 127.0.0.1, ::1 —
@@ -344,14 +352,23 @@ if (! function_exists('parse_footer_links')) {
             }
             $parts = array_map('trim', explode('|', $line, 2));
             $url   = $parts[1] ?? '';
-            if ($parts[0] === '' || ! preg_match('#^https?://#i', $url) || ! filter_var($url, FILTER_VALIDATE_URL)) {
-                $errors[] = 'baris ' . ($i + 1) . ' (' . mb_substr($line, 0, 60) . ') harus berformat Nama | https://alamat';
+            $local = (bool) preg_match('#^/(?!/)[A-Za-z0-9\-._~/%?=&\#]*$#', $url); // halaman website ini, mis. /layanan-hukum/jadwal-sidang
+            if ($parts[0] === '' || (! $local && (! preg_match('#^https?://#i', $url) || ! filter_var($url, FILTER_VALIDATE_URL)))) {
+                $errors[] = 'baris ' . ($i + 1) . ' (' . mb_substr($line, 0, 60) . ') harus berformat Nama | https://alamat (atau Nama | /alamat-halaman)';
                 continue;
             }
             $out[] = [mb_substr($parts[0], 0, 80), $url];
         }
 
         return $out;
+    }
+}
+
+if (! function_exists('footer_links2')) {
+    /** Kolom tautan kedua di kaki halaman (mis. Tautan Ekosistem Pengadilan Agama …); kosong bila tidak dipakai. */
+    function footer_links2(): array
+    {
+        return parse_footer_links((string) setting('footer_links2', ''));
     }
 }
 

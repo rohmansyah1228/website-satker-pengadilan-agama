@@ -7,7 +7,8 @@ $addr     = implode(', ', array_filter([setting('address_street'), setting('addr
 <footer class="bg-dark text-white pt-5 pb-4">
     <div class="container-lg">
         <div class="row g-4">
-            <div class="col-lg-5">
+            <?php $flinks = footer_links(); $flinks2 = footer_links2(); $two = $flinks2 !== []; ?>
+            <div class="<?= $two ? 'col-md-6 col-lg-3' : 'col-lg-5' ?>">
                 <div class="d-flex align-items-center gap-3 mb-3">
                     <img src="<?= esc($logo, 'attr') ?>" alt="Logo Mahkamah Agung RI" class="bg-white p-1 rounded-circle" width="48" height="48" style="object-fit: contain;" loading="lazy">
                     <div>
@@ -21,15 +22,20 @@ $addr     = implode(', ', array_filter([setting('address_street'), setting('addr
                 <?php if (setting('office_hours')): ?><p class="text-white-50 small mb-0"><?= nl2br(esc(setting('office_hours'))) ?></p><?php endif ?>
                 <?php if (setting('hearing_hours')): ?><p class="text-white-50 small mb-0 mt-2"><strong class="text-white-75">Waktu sidang:</strong><br><?= nl2br(esc(setting('hearing_hours'))) ?></p><?php endif ?>
             </div>
-            <div class="col-md-6 col-lg-4">
-                <h2 class="font-display fw-bold fs-6 text-pa-secondary mb-3"><?= esc(setting('footer_links_title') ?: 'Tautan Ekosistem Peradilan') ?></h2>
-                <?php $flinks = footer_links(); // lebih dari 6 tautan → dua kolom agar kaki halaman tidak terlalu panjang ?>
-                <ul class="list-unstyled small mb-0"<?= count($flinks) > 6 ? ' style="column-count:2;column-gap:1.5rem"' : '' ?>>
-                    <?php foreach ($flinks as [$fname, $furl]): ?>
-                    <li class="mb-2" style="break-inside:avoid"><a href="<?= esc(safe_href($furl), 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none"><?= esc($fname) ?></a></li>
+            <?php foreach (array_filter([
+                [setting('footer_links_title') ?: 'Tautan Ekosistem Peradilan', $flinks],
+                [setting('footer_links2_title') ?: 'Tautan Satker', $flinks2],
+            ], static fn ($g) => $g[1] !== []) as [$ftitle, $flist]): ?>
+            <div class="<?= $two ? 'col-md-6 col-lg-3' : 'col-md-6 col-lg-4' ?>">
+                <h2 class="font-display fw-bold fs-6 text-pa-secondary mb-3"><?= esc($ftitle) ?></h2>
+                <?php // lebih dari 6 tautan → dua kolom agar kaki halaman tidak terlalu panjang (hanya bila kolomnya lebar) ?>
+                <ul class="list-unstyled small mb-0"<?= ! $two && count($flist) > 6 ? ' style="column-count:2;column-gap:1.5rem"' : '' ?>>
+                    <?php foreach ($flist as [$fname, $furl]): $fin = str_starts_with($furl, '/'); ?>
+                    <li class="mb-2" style="break-inside:avoid"><a href="<?= esc($fin ? site_url(ltrim($furl, '/')) : safe_href($furl), 'attr') ?>"<?= $fin ? '' : ' target="_blank" rel="noopener noreferrer"' ?> class="text-white-50 text-decoration-none"><?= esc($fname) ?></a></li>
                     <?php endforeach ?>
                 </ul>
             </div>
+            <?php endforeach ?>
             <div class="col-md-6 col-lg-3">
                 <h2 class="font-display fw-bold fs-6 text-pa-secondary mb-3">Statistik Kunjungan Website</h2>
                 <ul class="list-unstyled small text-white-50 d-grid gap-2 bg-white bg-opacity-10 p-3 rounded">

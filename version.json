@@ -1,9 +1,23 @@
 {
-  "build": 32,
+  "build": 33,
   "version": "2026-12-01",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 33,
+      "name": "2.0.6",
+      "version": "2026-12-01",
+      "notes": "Perbaikan: blok Teks yang hanya berisi iframe (mis. tabel panggilan ghaib) atau hanya gambar tidak lagi hilang saat disimpan; iframe http:// atau // ke *.go.id otomatis menjadi https://, dan admin diberi tahu bila ada iframe yang tidak disimpan. Fitur: kolom tautan kedua di kaki halaman (Pengaturan → Tautan Layanan).",
+      "files": [
+        "app/Controllers/Admin/Settings.php",
+        "app/Helpers/site_helper.php",
+        "app/Libraries/PageBlocks.php",
+        "app/Libraries/Purifier.php",
+        "app/Views/partials/footer.php",
+        "app/Views/site/blocks/html.php"
+      ]
+    },
     {
       "build": 32,
       "name": "2.0.5",
@@ -549,5 +563,5 @@
       ]
     }
   ],
-  "name": "2.0.5"
+  "name": "2.0.6"
 }

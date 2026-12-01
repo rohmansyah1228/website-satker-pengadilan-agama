@@ -56,7 +56,7 @@ class PageBlocks
         }
         $html = (string) ($page['content'] ?? '');
 
-        return trim(strip_tags($html)) === '' ? [] : [['type' => 'text', 'html' => $html]];
+        return ! html_has_content($html) ? [] : [['type' => 'text', 'html' => $html]];
     }
 
     /**
@@ -85,7 +85,7 @@ class PageBlocks
             switch ($type) {
                 case 'text':
                     $html = $purifier->clean((string) ($b['html'] ?? ''));
-                    if (trim(strip_tags($html)) !== '') {
+                    if (html_has_content($html)) { // blok yang hanya berisi iframe/gambar tetap disimpan
                         $out[] = ['type' => 'text', 'html' => $html];
                     }
                     break;

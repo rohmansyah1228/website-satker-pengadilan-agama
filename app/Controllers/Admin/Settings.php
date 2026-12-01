@@ -49,6 +49,8 @@ class Settings extends AdminController
                 'ppid_form_url' => ['URL Formulir Permohonan Informasi', 'url', ''],
                 'footer_links_title' => ['Judul tautan di kaki halaman', 'text', 'Bawaan: Tautan Ekosistem Peradilan'],
                 'footer_links'  => ['Tautan di kaki halaman', 'textarea', 'Satu tautan per baris dengan format: Nama | https://alamat. Urutan baris = urutan tampil. Hapus baris untuk menghilangkan tautan; kosongkan semua untuk kembali ke tautan bawaan.'],
+                'footer_links2_title' => ['Judul kolom tautan kedua (opsional)', 'text', 'Mis. Tautan Ekosistem Pengadilan Agama Tulang Bawang. Kolom kedua tampil di kaki halaman, di samping kolom tautan pertama.'],
+                'footer_links2' => ['Tautan kolom kedua (opsional)', 'textarea', 'Format sama: Nama | https://alamat — satu per baris, mis. aplikasi milik satker. Boleh juga halaman website ini: Nama | /layanan-hukum/jadwal-sidang. Kosongkan bila tidak dipakai.'],
                 'cctv_url'      => ['URL Akses CCTV Online', 'url', 'Tautan display CCTV satker di cctv.badilag.net. Tombol CCTV tampil di kiri atas semua halaman.'],
                 'cctv_image'    => ['Ikon/GIF tombol CCTV (opsional)', 'image', 'Kosongkan untuk memakai ikon kamera beranimasi bawaan. PNG/GIF/WebP, sebaiknya persegi.'],
                 'survey_url'    => ['URL Website Survei (tombol “Isi Survei Pelayanan”)', 'url', 'Mis. https://survei.badilag.net/s/… — tampil sebagai tombol di Beranda & halaman Survei.'],
@@ -237,6 +239,15 @@ class Settings extends AdminController
                 if ($v === \App\Libraries\LhkpnOrder::defaultText()) {
                     $v = ''; // sama dengan bawaan
                 }
+            }
+            if ($key === 'footer_links2') {
+                $bad = [];
+                parse_footer_links($v, $bad);
+                if ($bad) {
+                    $errors[] = "{$label}: " . implode('; ', $bad) . '.';
+                    continue;
+                }
+                $v = trim(preg_replace('/\R/', "\n", $v));
             }
             if ($key === 'footer_links') {
                 $bad = [];
