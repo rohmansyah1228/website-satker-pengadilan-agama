@@ -14,9 +14,11 @@ if (! $items) {
     return;
 }
 $cid = 'ach-' . (int) $b['id'];
+// kotak sempit (mis. 1/3 lebar beranda, atau di dalam Baris Kolom): 2 piagam per baris, keterangan ringkas
+$narrow = ! empty($nested) || (int) ($b['grid_w'] ?? 12) <= 5 || (in_array((int) ($b['width'] ?? 0), [3, 4, 5], true) && empty($b['grid_w']));
 ?>
 <?php if ($style === 'grid'): ?>
-    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3">
+    <div class="row g-3 <?= $narrow ? 'row-cols-2 ach-grid-narrow' : 'row-cols-1 row-cols-sm-2 row-cols-lg-3' ?>">
         <?php foreach ($items as $a): ?><div class="col"><?= view('partials/achievement_card', ['a' => $caption ? $a : ['title' => $a['title'], 'image' => $a['image'], 'image_alt' => $a['image_alt'] ?? '']]) ?></div><?php endforeach ?>
     </div>
 <?php else: ?>

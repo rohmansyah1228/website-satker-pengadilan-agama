@@ -633,7 +633,7 @@ a:hover > .img-zoom, .img-zoom:hover, .card:hover .img-zoom, a:focus-visible > .
 .ach-card .ach-frame { aspect-ratio: 4 / 3; background: #f3f5f4; display: flex; align-items: center; justify-content: center; }
 .ach-card .ach-frame img { width: 100%; height: 100%; object-fit: contain; }
 .ach-slider { position: relative; }
-.ach-slide-frame { max-width: 900px; margin-inline: auto; aspect-ratio: 4 / 3; background: #f3f5f4; border-radius: .5rem; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.ach-slide-frame { max-width: 900px; max-height: 30rem; margin-inline: auto; aspect-ratio: 4 / 3; background: #f3f5f4; border-radius: .5rem; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .ach-slide-frame img { width: 100%; height: 100%; object-fit: contain; }
 .ach-nav { width: 3rem; height: 3rem; top: calc(50% - 1.5rem - 1.5rem); bottom: auto; border-radius: 50%; background: #fff; color: var(--pa-primary, #056e4f); opacity: .9; box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 1.4rem; }
 .ach-nav:hover, .ach-nav:focus-visible { opacity: 1; color: var(--pa-primary, #056e4f); }
@@ -699,3 +699,44 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .imgbox-nav[hidden] { display: none; }
 .imgbox.show ~ .modal-backdrop { --bs-backdrop-opacity: .85; }
 @media (max-width: 575.98px) { .imgbox .modal-content { justify-content: center; background: rgba(0,0,0,.92); } .imgbox-pic { max-height: 78vh; box-shadow: none; } .imgbox-nav { width: 2.5rem; height: 2.5rem; } }
+
+/* ---------- Beranda: tampilan ringkas di HP (2.1.2) ---------- */
+/* Galeri Prestasi di kotak sempit: 2 piagam per baris, keterangan ringkas */
+.ach-grid-narrow figcaption { padding: .5rem .6rem !important; font-size: .8rem; }
+.ach-grid-narrow figcaption .small { font-size: .72rem; }
+.ach-grid-narrow figcaption p { display: none; }
+@media (max-width: 575.98px) {
+    /* Berita: foto kecil di samping judul */
+    .news-compact-xs > .col > .card { flex-direction: row; align-items: flex-start; gap: .75rem; padding: .6rem; box-shadow: none !important; }
+    .news-compact-xs > .col > .card > .card-img-top { flex: 0 0 6.5rem; width: 6.5rem; border-radius: .4rem; overflow: hidden; }
+    .news-compact-xs > .col > .card > .card-img-top img { aspect-ratio: 4 / 3 !important; height: auto; }
+    .news-compact-xs > .col > .card > .card-body { padding: 0; min-width: 0; }
+    .news-compact-xs > .col > .card .badge, .news-compact-xs > .col > .card .line-clamp-3 { display: none; }
+    .news-compact-xs > .col > .card h3 { font-size: .95rem; margin-bottom: .25rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .news-compact-xs > .col > .card p.small { font-size: .75rem; margin-bottom: 0 !important; }
+    .news-compact-xs { --bs-gutter-y: .6rem; }
+    /* Pintasan berikon / tombol: 3 per baris, lebih ringkas */
+    .shortcut-compact-xs { --bs-gutter-x: .6rem; --bs-gutter-y: .6rem; }
+    .shortcut-compact-xs .card-shortcut { padding: .85rem .35rem !important; }
+    .shortcut-compact-xs .card-shortcut .display-4 { font-size: 1.9rem; }
+    .shortcut-compact-xs .card-shortcut .shortcut-img { max-height: 2.6rem; }
+    .shortcut-compact-xs .card-shortcut .fs-5 { font-size: .82rem !important; margin-top: .5rem !important; overflow-wrap: anywhere; }
+    .shortcut-compact-xs .shortcut-button { min-height: 5.5rem; padding: .7rem .3rem; }
+    .shortcut-compact-xs .shortcut-button .bi { font-size: 1.8rem; }
+    .shortcut-compact-xs .shortcut-button-label { font-size: .8rem; overflow-wrap: anywhere; }
+    /* Pintasan utama berketerangan: 2 per baris, keterangan disembunyikan di HP (judul + ikon sudah jelas) */
+    .shortcut-hide-desc-xs .card-shortcut .text-secondary { display: none !important; }
+    .shortcut-hide-desc-xs .card-shortcut .fs-5 { font-size: .95rem !important; }
+    /* Indeks survei: satu baris per indeks (ikon · nama · nilai), bukan kartu besar */
+    .survey-row { --bs-gutter-y: .6rem; }
+    .survey-card { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic lb val" "ic bd val"; align-items: center; column-gap: .8rem; text-align: left !important; padding: .75rem 1rem !important; }
+    .survey-card > .bi { grid-area: ic; font-size: 1.8rem !important; }
+    .survey-card > p.fs-6 { grid-area: lb; margin: 0 !important; font-size: .85rem !important; line-height: 1.25; }
+    .survey-card > p.display-5 { grid-area: val; margin: 0 !important; font-size: 1.7rem !important; }
+    .survey-card > .badge { grid-area: bd; justify-self: start; margin-top: .25rem; }
+    /* Galeri video: 2 per baris */
+    .video-compact-xs { --bs-gutter-x: .6rem; --bs-gutter-y: .8rem; }
+    .video-compact-xs .card-body, .video-compact-xs figcaption { padding: .4rem .1rem 0 !important; }
+    .video-compact-xs :is(h3, .h6, .fw-semibold) { font-size: .8rem !important; line-height: 1.25; }
+    .video-compact-xs .small { font-size: .7rem !important; }
+}

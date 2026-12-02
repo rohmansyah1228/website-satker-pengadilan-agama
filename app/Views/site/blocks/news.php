@@ -2,6 +2,8 @@
 $cats  = config('SiteStructure')->postCategories;
 $posts = $data['posts'] ?? [];
 $cols  = (int) ($b['settings']['columns'] ?? 3);
+// di HP (< 576 px) kartu berita bisa diringkas: foto kecil di samping judul (lihat .news-compact-xs di site.css)
+$compact = ($b['settings']['mobile'] ?? 'compact') !== 'card';
 ?>
 <?php if (! $posts): ?><p class="text-secondary small mb-0">Belum ada berita.</p><?php return; endif ?>
 <?php if ($cols === 1): ?>
@@ -14,7 +16,7 @@ $cols  = (int) ($b['settings']['columns'] ?? 3);
         <?php endforeach ?>
     </div>
 <?php else: ?>
-    <div class="row g-3 row-cols-1 row-cols-md-2<?= $cols > 2 ? ' row-cols-lg-' . $cols : '' ?>">
+    <div class="row g-3 row-cols-1 row-cols-md-2<?= $cols > 2 ? ' row-cols-lg-' . $cols : '' ?><?= $compact ? ' news-compact-xs' : '' ?>">
         <?php foreach ($posts as $p): ?><div class="col"><?= view('partials/post_card', ['p' => $p, 'cats' => $cats, 'small' => $nested]) ?></div><?php endforeach ?>
     </div>
 <?php endif ?>

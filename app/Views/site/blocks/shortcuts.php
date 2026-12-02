@@ -6,7 +6,14 @@ foreach ($data['shortcuts'] ?? [] as $s) {
 }
 $style = $b['settings']['style'] ?? 'card';
 $cols  = max(2, min(6, (int) ($b['settings']['columns'] ?? 4)));
-$base  = $style === 'card' ? 'row-cols-1 row-cols-sm-2' : 'row-cols-2 row-cols-sm-3';
+// kartu yang hanya berisi ikon + judul (tanpa keterangan) tidak perlu selebar layar di HP
+$noDesc = ! array_filter($items, static fn ($s) => trim((string) ($s['description'] ?? '')) !== '');
+$base   = match (true) {
+    $style === 'card' && ! $noDesc => 'row-cols-2 shortcut-compact-xs shortcut-hide-desc-xs',
+    $style === 'card'              => 'row-cols-3 row-cols-sm-3 shortcut-compact-xs',
+    $style === 'button'            => 'row-cols-3 row-cols-sm-3 shortcut-compact-xs',
+    default                        => 'row-cols-2 row-cols-sm-3',
+};
 // Jumlah "Kartu per baris" diterapkan mulai layar sedang (md) agar terlihat tanpa harus layar sangat lebar;
 // di dalam Baris Kolom (nested) tetap mengikuti lebar kolomnya.
 $cls   = $nested ? $base : $base . ' row-cols-md-' . min($cols, 3) . ' row-cols-lg-' . $cols;

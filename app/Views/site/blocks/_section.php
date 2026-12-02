@@ -11,7 +11,7 @@ if ($b['type'] === 'slider') {
 }
 $titleId = $b['title'] ? $id . '-judul' : null;
 ?>
-<section id="<?= $id ?>" class="py-5 home-block home-<?= esc($b['type'], 'attr') ?> <?= $bgClass ?>"<?= $titleId ? ' aria-labelledby="' . $titleId . '"' : '' ?>>
+<section id="<?= $id ?>" class="py-5 home-block home-<?= esc($b['type'], 'attr') ?> <?= $bgClass ?><?= ! empty($b['settings']['hide_mobile']) ? ' d-none d-md-block' : '' ?>"<?= $titleId ? ' aria-labelledby="' . $titleId . '"' : '' ?>>
     <div class="container-lg">
         <?php if ($b['title'] || $b['subtitle']): ?>
             <div class="text-center mb-5">
@@ -24,7 +24,7 @@ $titleId = $b['title'] ? $id . '-judul' : null;
             <div class="row g-4">
                 <?php foreach ($b['children'] as $c): ?>
                     <?php $w = (int) $c['width'] ?: 12; ?>
-                    <div class="col-12<?= $w <= 4 ? ' col-md-6' : '' ?> col-lg-<?= $w ?>">
+                    <div class="col-12<?= $w <= 4 ? ' col-md-6' : '' ?> col-lg-<?= $w ?><?= ! empty($c['settings']['hide_mobile']) ? ' d-none d-md-block' : '' ?>">
                         <?= view('site/blocks/_child', ['c' => $c, 'level' => $b['title'] ? 3 : 2]) ?>
                     </div>
                 <?php endforeach ?>

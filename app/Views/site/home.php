@@ -10,7 +10,7 @@
         <div class="container-lg py-5">
             <div class="home-grid">
                 <?php foreach ($sg['items'] as $it): ?>
-                    <div class="home-cell" style="grid-column: <?= (int) $it['grid_x'] ?> / span <?= (int) $it['grid_w'] ?>; grid-row: <?= (int) $it['row'] ?> / span <?= (int) $it['rspan'] ?>;">
+                    <div class="home-cell<?= ! empty($it['settings']['hide_mobile']) ? ' d-none d-md-block' : '' ?>" style="grid-column: <?= (int) $it['grid_x'] ?> / span <?= (int) $it['grid_w'] ?>; grid-row: <?= (int) $it['row'] ?> / span <?= (int) $it['rspan'] ?>;">
                         <?= view('site/blocks/_child', ['c' => $it, 'level' => 2, 'anchor' => true, 'inSide' => false]) ?>
                     </div>
                 <?php endforeach ?>

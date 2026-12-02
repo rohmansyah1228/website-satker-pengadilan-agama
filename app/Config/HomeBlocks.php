@@ -110,6 +110,10 @@ class HomeBlocks extends BaseConfig
                     'category' => ['Kategori', 'select', 'permit_empty', 'options' => $cats, 'default' => ''],
                     'limit'    => $limit(3, 12),
                     'columns'  => ['Kolom per baris', 'select', 'required|in_list[1,2,3,4]', 'options' => ['1' => '1 (daftar)', '2' => '2', '3' => '3', '4' => '4'], 'default' => '3'],
+                    'mobile'   => ['Tampilan di HP', 'select', 'permit_empty|in_list[compact,card]', 'default' => 'compact', 'options' => [
+                        'compact' => 'Ringkas: foto kecil di samping judul (hemat tempat)',
+                        'card'    => 'Kartu besar: foto lebar di atas judul',
+                    ]],
                 ],
             ],
             'hearings' => [
@@ -208,5 +212,15 @@ class HomeBlocks extends BaseConfig
                 ],
             ],
         ];
+
+        // Pilihan umum semua blok: sembunyikan di layar HP agar beranda tidak terlalu panjang
+        foreach ($this->types as $t => &$def) {
+            if (in_array($t, ['slider', 'row'], true)) {
+                continue;
+            }
+            $def['fields']['hide_mobile'] = ['Sembunyikan di HP', 'checkbox', 'permit_empty', 'default' => 0,
+                'help' => 'Blok tetap tampil di laptop/komputer & tablet, tetapi tidak di layar HP (lebar < 768 piksel). Cocok untuk blok pelengkap agar beranda di HP tidak terlalu panjang.'];
+        }
+        unset($def);
     }
 }

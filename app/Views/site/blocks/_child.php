@@ -36,7 +36,7 @@ $id     = $anchor ? ' id="blok-' . $c['id'] . '"' : '';
         <?php if ($c['title']): ?><<?= $tag ?> class="font-display fw-bold h4 text-pa-primary mb-3"><?= esc($c['title']) ?></<?= $tag ?>><?php endif ?>
         <div class="row g-4">
             <?php foreach ($c['children'] ?? [] as $cc): $w = (int) $cc['width'] ?: 12; ?>
-                <div class="col-12<?= $w <= 4 ? ' col-md-6' : '' ?> col-lg-<?= $w ?>">
+                <div class="col-12<?= $w <= 4 ? ' col-md-6' : '' ?> col-lg-<?= $w ?><?= ! empty($cc['settings']['hide_mobile']) ? ' d-none d-md-block' : '' ?>">
                     <?= view('site/blocks/_child', ['c' => $cc, 'level' => $c['title'] ? $level + 1 : $level, 'anchor' => false, 'inSide' => false, 'childNested' => true]) ?>
                 </div>
             <?php endforeach ?>
