@@ -5,7 +5,7 @@ namespace App\Libraries;
 /**
  * Menu otomatis untuk fitur yang bisa dinyalakan/dimatikan di Pengaturan → Tampilan,
  * diletakkan di bawah menu "Berita & Publikasi":
- *  - Arsip Berita      (/arsip)             ← fitur Arsipkan dipakai (tombol Arsipkan atau Arsip otomatis)
+ *  - Arsip Berita      (/arsip/berita)      ← fitur Arsipkan dipakai (tombol Arsipkan atau Arsip otomatis)
  *  - Arsip Pengumuman  (/arsip/pengumuman)  ← idem
  *  - Artikel       (/berita/kategori/artikel)                  ← "Kanal Artikel & Makalah" = Ya
  *  - Arsip Artikel (/arsip/artikel)              ← keduanya
@@ -24,7 +24,7 @@ class FeatureMenus
 
         return [
             'artikel'       => ['Artikel', '/berita/kategori/artikel', $articles],
-            'arsip_berita'  => ['Arsip Berita', '/arsip', $archive],
+            'arsip_berita'  => ['Arsip Berita', '/arsip/berita', $archive],
             'arsip_pengumuman' => ['Arsip Pengumuman', '/arsip/pengumuman', $archive],
             'arsip_artikel' => ['Arsip Artikel', '/arsip/artikel', $archive && $articles],
         ];

@@ -5,13 +5,13 @@ namespace App\Database\Migrations;
 use CodeIgniter\Database\Migration;
 
 /**
- * Halaman Arsip tersendiri (/arsip): menu otomatis dari versi 2.1.5 dipindahkan ke alamat baru.
+ * Halaman Arsip tersendiri (/arsip/berita, /arsip/pengumuman, /arsip/artikel): menu otomatis dari versi 2.1.5 dipindahkan ke alamat baru.
  * Halaman arsip hanya berisi berita yang diarsipkan, jadi menunya disembunyikan bila fitur Arsipkan tidak dipakai.
  */
 class ArchivePage extends Migration
 {
     private const MAP = [
-        '/berita?tampilan=daftar'                     => '/arsip',
+        '/berita?tampilan=daftar'                     => '/arsip/berita',
         '/berita/kategori/pengumuman?tampilan=daftar' => '/arsip/pengumuman',
         '/berita/kategori/artikel?tampilan=daftar'    => '/arsip/artikel',
     ];

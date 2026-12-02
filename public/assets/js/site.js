@@ -50,14 +50,6 @@
         hero.querySelectorAll('img').forEach((im) => im.complete || im.addEventListener('load', () => { clearTimeout(t); t = setTimeout(equalize, 100); }, { once: true }));
     }
 
-    // ---------- Halaman Arsip di HP: memilih kategori langsung membuka arsip kategori itu ----------
-    document.querySelectorAll('[data-archive-filter]').forEach((f) => {
-        const cat = f.querySelector('[data-archive-cat]');
-        if (!cat) return;
-        f.action = cat.value;
-        cat.addEventListener('change', () => { f.action = cat.value; f.submit(); });
-    });
-
     // ---------- Aksesibilitas: ukuran teks & kontras tinggi (dipertahankan antar halaman) ----------
     const root = document.documentElement;
     let fontSize = parseInt(store.get('a11y-font') || '16', 10);

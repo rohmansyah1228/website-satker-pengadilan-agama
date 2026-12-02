@@ -89,8 +89,8 @@ $period   = trim(($month ? bulan_id($month) . ' ' : '') . ($year ?: ''));
                 </div>
             <?php endif ?>
             <?php if ($posts): ?><div class="mt-4"><?= $pager ?></div><?php endif ?>
-            <?php if (! $inArchive && $posts && news_archiving()): ?>
-                <p class="mt-2 mb-0"><a href="<?= site_url($category ? 'arsip/' . $category : 'arsip') ?>" class="fw-semibold text-pa-primary text-decoration-none"><i class="bi bi-archive me-1" aria-hidden="true"></i>Lihat arsip <?= esc($category ? $title : 'berita') ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+            <?php $arsipCat = $category ?: 'berita'; if (! $inArchive && $posts && news_archiving() && isset(\App\Controllers\Archive::PAGES[$arsipCat])): ?>
+                <p class="mt-2 mb-0"><a href="<?= site_url('arsip/' . $arsipCat) ?>" class="fw-semibold text-pa-primary text-decoration-none"><i class="bi bi-archive me-1" aria-hidden="true"></i><?= esc(\App\Controllers\Archive::PAGES[$arsipCat]) ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
             <?php endif ?>
         </div>
         <?php if ($popular): ?>

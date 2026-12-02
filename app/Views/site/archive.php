@@ -2,7 +2,7 @@
 <?= $this->section('content') ?>
 <?php
 /** Halaman Arsip (lihat App\Controllers\Archive). */
-$base = $category ? 'arsip/' . $category : 'arsip';
+$base = 'arsip/' . $category;
 $url  = static function (string $path, array $set = []) use ($year, $month, $q): string {
     $p = array_filter(array_merge(['tahun' => $year ?: null, 'bulan' => $month ?: null, 'cari' => $q !== '' ? $q : null], $set),
         static fn ($v) => $v !== null && $v !== '' && $v !== 0);
@@ -10,7 +10,6 @@ $url  = static function (string $path, array $set = []) use ($year, $month, $q):
     return site_url($path) . ($p ? '?' . http_build_query($p) : '');
 };
 $period   = trim(($month ? bulan_id($month) . ' ' : '') . ($year ?: ''));
-$allCount = array_sum(array_map('intval', $catCount));
 // kelompokkan per bulan
 $groups = [];
 foreach ($posts as $p) {
@@ -21,11 +20,10 @@ foreach ($posts as $p) {
 <div class="container-lg py-5 archive-page">
     <nav aria-label="breadcrumb" class="small mb-2"><ol class="breadcrumb mb-0">
         <li class="breadcrumb-item"><a href="<?= site_url('berita') ?>">Berita &amp; Publikasi</a></li>
-        <li class="breadcrumb-item<?= $category ? '' : ' active' ?>"<?= $category ? '' : ' aria-current="page"' ?>><?= $category ? '<a href="' . site_url('arsip') . '">Arsip</a>' : 'Arsip' ?></li>
-        <?php if ($category): ?><li class="breadcrumb-item active" aria-current="page"><?= esc($categories[$category]) ?></li><?php endif ?>
+        <li class="breadcrumb-item active" aria-current="page"><?= esc($title) ?></li>
     </ol></nav>
     <h1 class="font-display h2 fw-bold text-pa-primary mb-1"><i class="bi bi-archive me-2" aria-hidden="true"></i><?= esc($title) ?></h1>
-    <p class="text-secondary mb-4">Publikasi yang telah diarsipkan, disusun per tahun dan bulan. Tetap dapat ditemukan melalui
+    <p class="text-secondary mb-4"><?= esc($catLabel) ?> yang telah diarsipkan, disusun per tahun dan bulan. Tetap dapat ditemukan melalui
         <a href="<?= site_url('cari') ?>">pencarian situs</a>.</p>
 
     <div class="row g-4">
@@ -41,17 +39,8 @@ foreach ($posts as $p) {
             </form>
 
             <?php // HP/tablet: pilihan ringkas (panel kategori & tahun yang panjang hanya di laptop) ?>
-            <form method="get" class="bg-white rounded-3 shadow-sm p-3 d-lg-none archive-mobile-filter" data-archive-filter>
+            <form method="get" action="<?= site_url($base) ?>" class="bg-white rounded-3 shadow-sm p-3 d-lg-none archive-mobile-filter">
                 <div class="row g-2">
-                    <div class="col-12">
-                        <label for="arsipKat" class="form-label small mb-1">Kategori</label>
-                        <select id="arsipKat" class="form-select form-select-sm" data-archive-cat>
-                            <option value="<?= site_url('arsip') ?>">Semua (<?= number_format($allCount, 0, ',', '.') ?>)</option>
-                            <?php foreach ($categories as $k => $v): if (empty($catCount[$k])) { continue; } ?>
-                                <option value="<?= site_url('arsip/' . $k) ?>"<?= $category === $k ? ' selected' : '' ?>><?= esc($v) ?> (<?= (int) $catCount[$k] ?>)</option>
-                            <?php endforeach ?>
-                        </select>
-                    </div>
                     <div class="col-6">
                         <label for="arsipTahun" class="form-label small mb-1">Tahun</label>
                         <select id="arsipTahun" name="tahun" class="form-select form-select-sm">
@@ -70,16 +59,6 @@ foreach ($posts as $p) {
                     <div class="col-12"><button class="btn btn-sm btn-pa-primary w-100"><i class="bi bi-funnel" aria-hidden="true"></i> Tampilkan</button></div>
                 </div>
             </form>
-
-            <div class="bg-white rounded-3 shadow-sm p-3 mb-3 d-none d-lg-block">
-                <h2 class="h6 fw-bold text-pa-primary mb-2">Kategori</h2>
-                <ul class="list-unstyled small mb-0 archive-cats">
-                    <li><a href="<?= $url('arsip', ['tahun' => null, 'bulan' => null]) ?>" class="d-flex justify-content-between<?= $category ? '' : ' fw-bold' ?>"<?= $category ? '' : ' aria-current="page"' ?>><span>Semua</span><span class="badge rounded-pill text-bg-light border"><?= number_format($allCount, 0, ',', '.') ?></span></a></li>
-                    <?php foreach ($categories as $k => $v): if (empty($catCount[$k])) { continue; } ?>
-                        <li><a href="<?= $url('arsip/' . $k, ['tahun' => null, 'bulan' => null]) ?>" class="d-flex justify-content-between<?= $category === $k ? ' fw-bold' : '' ?>"<?= $category === $k ? ' aria-current="page"' : '' ?>><span><?= esc($v) ?></span><span class="badge rounded-pill text-bg-light border"><?= number_format((int) $catCount[$k], 0, ',', '.') ?></span></a></li>
-                    <?php endforeach ?>
-                </ul>
-            </div>
 
             <?php if ($tree): ?>
             <div class="bg-white rounded-3 shadow-sm p-3 d-none d-lg-block">
@@ -106,12 +85,12 @@ foreach ($posts as $p) {
         </aside>
 
         <section class="col-lg-9 order-lg-2" aria-label="Daftar arsip">
-            <p class="small text-secondary mb-3" role="status"><?= number_format($total, 0, ',', '.') ?> publikasi diarsipkan<?= $period !== '' ? ' pada ' . esc($period) : '' ?><?= $q !== '' ? ' dengan kata "' . esc($q) . '"' : '' ?>.
+            <p class="small text-secondary mb-3" role="status"><?= number_format($total, 0, ',', '.') ?> <?= esc(mb_strtolower($catLabel)) ?> diarsipkan<?= $period !== '' ? ' pada ' . esc($period) : '' ?><?= $q !== '' ? ' dengan kata "' . esc($q) . '"' : '' ?>.
                 <?php if ($year || $q !== ''): ?><a href="<?= site_url($base) ?>" class="ms-1">Tampilkan semua</a><?php endif ?></p>
             <?php if (! $posts): ?>
                 <div class="bg-white rounded-3 shadow-sm p-4 text-secondary">
-                    <?= $q !== '' || $year ? 'Tidak ada arsip yang cocok.' : 'Belum ada publikasi yang diarsipkan.' ?>
-                    <a href="<?= site_url('berita') ?>">Lihat Berita &amp; Publikasi terbaru</a>.
+                    <?= $q !== '' || $year ? 'Tidak ada arsip yang cocok.' : 'Belum ada ' . esc(mb_strtolower($catLabel)) . ' yang diarsipkan.' ?>
+                    <a href="<?= site_url('berita/kategori/' . $category) ?>">Lihat <?= esc($catLabel) ?> terbaru</a>.
                 </div>
             <?php endif ?>
             <?php foreach ($groups as $ym => $items): ?>
@@ -125,8 +104,7 @@ foreach ($posts as $p) {
                                     <a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="fw-semibold text-reset archive-title"><?= esc($p['title']) ?></a>
                                     <div class="small text-secondary mt-1">
                                         <span class="visually-hidden"><?= tanggal_id($p['published_at']) ?> · </span>
-                                        <?php if (! $category): ?><a href="<?= site_url('arsip/' . $p['category']) ?>" class="text-secondary"><?= esc($categories[$p['category']] ?? '') ?></a><?php endif ?>
-                                        <?php if (show_views()): ?><?= ! $category ? ' · ' : '' ?><i class="bi bi-eye" aria-hidden="true"></i> <?= views_label($p['views']) ?><?php endif ?>
+                                        <?php if (show_views()): ?><i class="bi bi-eye" aria-hidden="true"></i> <?= views_label($p['views']) ?><?php endif ?>
                                     </div>
                                 </div>
                             </li>
