@@ -5,10 +5,10 @@ namespace App\Libraries;
 /**
  * Menu otomatis untuk fitur yang bisa dinyalakan/dimatikan di Pengaturan → Tampilan,
  * diletakkan di bawah menu "Berita & Publikasi":
- *  - Arsip Berita      (/berita?tampilan=daftar)                      ← "Arsip Berita" = Ya
- *  - Arsip Pengumuman  (/berita/kategori/pengumuman?tampilan=daftar)  ← "Arsip Berita" = Ya
+ *  - Arsip Berita      (/arsip)             ← fitur Arsipkan dipakai (tombol Arsipkan atau Arsip otomatis)
+ *  - Arsip Pengumuman  (/arsip/pengumuman)  ← idem
  *  - Artikel       (/berita/kategori/artikel)                  ← "Kanal Artikel & Makalah" = Ya
- *  - Arsip Artikel (/berita/kategori/artikel?tampilan=daftar)  ← keduanya Ya
+ *  - Arsip Artikel (/arsip/artikel)              ← keduanya
  *
  * initial(): hanya MEMBUAT menu yang belum ada untuk fitur yang sedang aktif (saat update & instalasi baru).
  * changed(): dipanggil saat pilihan di Pengaturan diubah → menu dibuat/ditampilkan, atau disembunyikan.
@@ -19,14 +19,14 @@ class FeatureMenus
     /** @return array<string, array{0:string,1:string,2:bool}> kunci => [label, url, harus aktif] */
     public static function wanted(?bool $archive = null, ?bool $articles = null): array
     {
-        $archive  ??= setting('news_archive', '1') === '1';
+        $archive  ??= news_archiving(); // halaman arsip hanya berisi berita yang diarsipkan
         $articles ??= articles_enabled();
 
         return [
             'artikel'       => ['Artikel', '/berita/kategori/artikel', $articles],
-            'arsip_berita'  => ['Arsip Berita', '/berita?tampilan=daftar', $archive],
-            'arsip_pengumuman' => ['Arsip Pengumuman', '/berita/kategori/pengumuman?tampilan=daftar', $archive],
-            'arsip_artikel' => ['Arsip Artikel', '/berita/kategori/artikel?tampilan=daftar', $archive && $articles],
+            'arsip_berita'  => ['Arsip Berita', '/arsip', $archive],
+            'arsip_pengumuman' => ['Arsip Pengumuman', '/arsip/pengumuman', $archive],
+            'arsip_artikel' => ['Arsip Artikel', '/arsip/artikel', $archive && $articles],
         ];
     }
 

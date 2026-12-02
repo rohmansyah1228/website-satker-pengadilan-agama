@@ -86,9 +86,9 @@ class Settings extends AdminController
             ]],
             'tampilan' => ['Tampilan', [
                 'image_zoom' => ['Foto dapat diklik untuk dilihat besar', 'select', 'Foto di slider Beranda, berita, halaman, dan galeri bisa diklik pengunjung untuk dilihat dalam ukuran besar (layar penuh; tombol panah untuk foto berikutnya, Esc untuk menutup). Foto yang sudah bertaut ke halaman lain tetap membuka tautannya.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
-                'news_archive' => ['Arsip Berita', 'select', 'Di halaman Berita & Publikasi pengunjung dapat memilih Tahun, Bulan, mencari judul, dan beralih ke tampilan Daftar (Judul – Tanggal – Dilihat). Semua berita, termasuk yang lama, bisa ditelusuri di sini. Bila Ya, menu "Arsip Berita" dan "Arsip Pengumuman" otomatis ditambahkan di bawah Berita & Publikasi (bila Tidak, menu arsip disembunyikan). Arsip satu kategori bisa ditambah sendiri di Menu Navigasi, mis. Alamat internal /berita/kategori/pengumuman?tampilan=daftar.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
-                'news_archive_button' => ['Tombol Arsipkan pada berita', 'select', 'Untuk mengarsipkan berita satu per satu (otomatis aktif juga bila Arsip otomatis di bawah dipakai). Bila Ya, di menu Berita & Publikasi ada tombol Arsipkan. Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya (mis. pengumuman lowongan yang sudah lewat). Bila Tidak, semua berita tampil seperti biasa.', ['0' => 'Tidak', '1' => 'Ya']],
-                'artikel_aktif' => ['Kanal Artikel & Makalah', 'select', 'Tulisan ilmiah/makalah hakim & aparatur (kategori Artikel Ilmiah), lengkap dengan nama & jabatan penulis. Bila Ya, menu "Artikel" (dan "Arsip Artikel" bila Arsip Berita aktif) otomatis ditambahkan di bawah Berita & Publikasi. Bila Tidak, menu disembunyikan & artikel tidak tampil untuk pengunjung (data tidak dihapus).', ['1' => 'Ya', '0' => 'Tidak']],
+                'news_archive' => ['Arsip Berita', 'select', 'Di halaman Berita & Publikasi pengunjung dapat memilih Tahun, Bulan, mencari judul, dan beralih ke tampilan Daftar (Judul – Tanggal – Dilihat). Semua berita, termasuk yang lama, bisa ditelusuri di sini. Berita yang diarsipkan ada di halaman tersendiri /arsip (menu Arsip Berita).', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
+                'news_archive_button' => ['Tombol Arsipkan pada berita', 'select', 'Untuk mengarsipkan berita satu per satu (otomatis aktif juga bila Arsip otomatis di bawah dipakai). Bila dipakai, halaman Arsip (/arsip) beserta menu Arsip Berita, Arsip Pengumuman (dan Arsip Artikel) otomatis ditambahkan. Bila Ya, di menu Berita & Publikasi ada tombol Arsipkan. Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya (mis. pengumuman lowongan yang sudah lewat). Bila Tidak, semua berita tampil seperti biasa.', ['0' => 'Tidak', '1' => 'Ya']],
+                'artikel_aktif' => ['Kanal Artikel & Makalah', 'select', 'Tulisan ilmiah/makalah hakim & aparatur (kategori Artikel Ilmiah), lengkap dengan nama & jabatan penulis. Bila Ya, menu "Artikel" (dan "Arsip Artikel" bila fitur Arsipkan dipakai) otomatis ditambahkan di bawah Berita & Publikasi. Bila Tidak, menu disembunyikan & artikel tidak tampil untuk pengunjung (data tidak dihapus).', ['1' => 'Ya', '0' => 'Tidak']],
                 ...self::autoArchiveFields(),
                 'news_show_views' => ['Tampilkan jumlah dilihat', 'select', 'Jumlah dilihat tampil di halaman berita/pengumuman/artikel (mis. "1.234 kali dilihat") dan di kartu daftar berita. Kunjungan mesin pencari (bot) dan admin yang sedang masuk tidak dihitung.', ['1' => 'Ya', '0' => 'Tidak']],
                 'news_popular' => ['Kotak Berita Terpopuler', 'select', 'Menampilkan 5 berita yang paling banyak dibaca di samping daftar Berita & Publikasi.', ['0' => 'Tidak', '1' => 'Ya']],
@@ -250,7 +250,7 @@ class Settings extends AdminController
         $values = [];
         $errors = [];
         $artikelBefore = articles_enabled() ? '1' : '0'; // nilai lama (termasuk bawaan otomatis) untuk menu Artikel
-        $archiveBefore = setting('news_archive', '1') === '1' ? '1' : '0';
+        $archiveBefore = news_archiving() ? '1' : '0'; // fitur Arsipkan dipakai (tombol atau arsip otomatis)
         foreach ($groups[$tab][1] as $key => [$label, $type]) {
             if ($type === 'image') {
                 $f = $this->request->getFile($key);
@@ -346,7 +346,12 @@ class Settings extends AdminController
         // menu Artikel / Arsip Berita / Arsip Artikel hanya disesuaikan bila pilihannya benar-benar diubah (menu yang diatur admin tidak diganggu)
         if ($tab === 'tampilan' && ! $errors) {
             $art = (string) ($values['artikel_aktif'] ?? $artikelBefore);
-            $arc = (string) ($values['news_archive'] ?? $archiveBefore);
+            $arc = '0';
+            foreach ($values as $k => $v) { // fitur Arsipkan aktif bila tombol Arsipkan = Ya atau ada Arsip otomatis
+                if (($k === 'news_archive_button' && $v === '1') || (str_starts_with($k, 'news_auto_archive_') && (int) $v > 0)) {
+                    $arc = '1';
+                }
+            }
             if ($art !== $artikelBefore || $arc !== $archiveBefore) {
                 \App\Libraries\FeatureMenus::changed($arc === '1', $art === '1', $arc !== $archiveBefore, $art !== $artikelBefore);
             }

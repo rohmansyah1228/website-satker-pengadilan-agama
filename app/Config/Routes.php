@@ -126,6 +126,8 @@ $routes->get('robots.txt', 'Sitemap::robots');
 $routes->group('', ['filter' => 'visitor'], static function ($routes) {
     $routes->get('/', 'Site::home');
     $routes->get('cari', 'Search::index');
+    $routes->get('arsip', 'Archive::index');
+    $routes->get('arsip/(:segment)', 'Archive::index/$1');
     $routes->get('berita', 'Posts::index');
     $routes->get('berita/kategori/(:segment)', 'Posts::index/$1');
     $routes->get('berita/(:segment)', 'Posts::show/$1');

@@ -86,6 +86,11 @@ class Sitemap extends BaseController
             }
         }
 
+        // halaman Arsip (bila fitur Arsipkan dipakai)
+        if (news_archiving() && $this->db->table('posts')->where(['status' => 'published', 'is_archived' => 1])->countAllResults() > 0) {
+            $add('arsip', null);
+        }
+
         // halaman bawaan (galeri video, galeri prestasi, pengumuman Badilag/MA) hanya bila dipasang di menu yang aktif
         $routes = ['galeri-video', 'galeri-prestasi', 'pengumuman-badilag-ma'];
         foreach ($this->db->table('menus')->select('url')->where(['type' => 'route', 'is_active' => 1])->get()->getResultArray() as $m) {

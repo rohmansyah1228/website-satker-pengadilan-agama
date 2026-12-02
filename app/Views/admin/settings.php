@@ -68,7 +68,7 @@
 <?php if ($tab === 'tampilan' && ! empty($featureMenus)): $perluUbah = array_filter($featureMenus, static fn ($s) => $s['on'] && $s['state'] !== 'otomatis'); ?>
 <div class="card p-4 mt-3" id="menu-otomatis">
     <h2 class="h6 fw-bold mb-1"><i class="bi bi-diagram-3 text-pa-primary" aria-hidden="true"></i> Menu otomatis Arsip &amp; Artikel</h2>
-    <p class="small text-secondary mb-3">Menu ini tampil/tersembunyi mengikuti pilihan Arsip Berita &amp; Kanal Artikel di atas. Menu baru dibuat di bawah Berita &amp; Publikasi. Menu yang dibuat satker sendiri tidak diubah, kecuali Anda menekan <strong>Jadikan otomatis</strong>.</p>
+    <p class="small text-secondary mb-3">Menu ini tampil/tersembunyi mengikuti Tombol Arsipkan / Arsip otomatis &amp; Kanal Artikel di atas. Menu baru dibuat di bawah Berita &amp; Publikasi. Menu yang dibuat satker sendiri tidak diubah, kecuali Anda menekan <strong>Jadikan otomatis</strong>.</p>
     <div class="table-responsive">
         <table class="table table-sm align-middle small mb-3">
             <thead class="table-light"><tr><th scope="col">Menu</th><th scope="col">Fitur</th><th scope="col">Status</th></tr></thead>

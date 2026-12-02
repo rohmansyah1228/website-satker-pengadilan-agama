@@ -14,7 +14,7 @@ $archived = news_archiving();
 $period   = trim(($month ? bulan_id($month) . ' ' : '') . ($year ?: ''));
 ?>
 <div class="container-lg py-5">
-    <h1 class="font-display h2 fw-bold text-pa-primary mb-2"><?= $inArchive ? 'Arsip ' . esc($category ? $title : 'Berita') : esc($title) ?></h1>
+    <h1 class="font-display h2 fw-bold text-pa-primary mb-2"><?= esc($title) ?></h1>
     <p class="text-secondary mb-4">Publikasi informasi pelayanan masyarakat, inovasi satuan kerja, serta opini aparatur mengenai reformasi birokrasi peradilan.</p>
     <nav class="mb-3" aria-label="Kategori berita">
         <ul class="nav nav-pills gap-2 small">
@@ -89,8 +89,8 @@ $period   = trim(($month ? bulan_id($month) . ' ' : '') . ($year ?: ''));
                 </div>
             <?php endif ?>
             <?php if ($posts): ?><div class="mt-4"><?= $pager ?></div><?php endif ?>
-            <?php if ($archive && ! $inArchive && $posts): ?>
-                <p class="mt-2 mb-0"><a href="<?= $url($base, ['tampilan' => 'daftar']) ?>" class="fw-semibold text-pa-primary text-decoration-none">Lihat arsip berita <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+            <?php if (! $inArchive && $posts && news_archiving()): ?>
+                <p class="mt-2 mb-0"><a href="<?= site_url($category ? 'arsip/' . $category : 'arsip') ?>" class="fw-semibold text-pa-primary text-decoration-none"><i class="bi bi-archive me-1" aria-hidden="true"></i>Lihat arsip <?= esc($category ? $title : 'berita') ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
             <?php endif ?>
         </div>
         <?php if ($popular): ?>

@@ -826,3 +826,15 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 
 /* Artikel & Makalah: nama & jabatan penulis di bawah judul */
 .post-byline { font-size: 1.02rem; color: var(--pa-primary, #056e4f); border-left: 4px solid var(--pa-secondary, #ff9900); padding: .35rem 0 .35rem .8rem; background: #fffaf0; border-radius: 0 .35rem .35rem 0; }
+
+/* Halaman Arsip (/arsip) */
+.archive-month { background: var(--pa-light, #e8f3ee); color: var(--pa-primary, #056e4f); }
+.archive-date { width: 3rem; line-height: 1.05; border: 1px solid #dde5e1; border-radius: .4rem; padding: .3rem 0; color: var(--pa-primary, #056e4f); }
+.archive-date b { display: block; font-size: 1.15rem; }
+.archive-date small { font-size: .7rem; text-transform: uppercase; }
+.archive-title { text-decoration: none; }
+.archive-title:hover { text-decoration: underline; color: var(--pa-primary, #056e4f) !important; }
+.archive-cats a, .archive-tree a { text-decoration: none; padding: .2rem 0; color: inherit; }
+.archive-cats a:hover, .archive-tree a:hover { color: var(--pa-primary, #056e4f); }
+.archive-tree summary { cursor: pointer; padding: .2rem 0; list-style-position: inside; }
+.min-w-0 { min-width: 0; }
