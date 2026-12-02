@@ -186,6 +186,10 @@ html {
         position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
 }
+/* Teks slide dibatasi agar semua slide setinggi (judul maks. 3 baris, deskripsi 4 baris, label 1 baris) */
+#hero-carousel .hero-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#hero-carousel .hero-sub { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#hero-carousel .hero-badge { max-width: 100%; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; }
 /* Slide "Gambar di samping": latar hijau, tulisan kiri, gambar kanan (mis. SIWAS) */
 #hero-carousel .has-side { background: linear-gradient(110deg, #04573f 0%, var(--pa-primary) 55%, #0a8a63 100%); }
 #hero-carousel .has-side::before { content: none; }

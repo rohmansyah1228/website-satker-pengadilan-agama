@@ -19,18 +19,20 @@
         img.dataset.broken = '1';
         img.classList.add('img-broken');
         img.removeAttribute('srcset');
+        // <picture>: sumber lain (mis. gambar khusus HP) juga dilepas agar pengganti benar-benar tampil
+        if (img.parentElement && img.parentElement.tagName === 'PICTURE') img.parentElement.querySelectorAll('source').forEach((s) => s.remove());
         img.src = BROKEN_IMG;
     };
     document.addEventListener('error', (e) => markBroken(e.target), true);
     document.querySelectorAll('img').forEach((img) => { if (img.complete && !img.naturalWidth) markBroken(img); });
 
-    // ---------- Slider Beranda di HP: semua slide setinggi slide tertinggi agar isi di bawahnya tidak naik-turun ----------
+    // ---------- Slider Beranda: semua slide setinggi slide tertinggi agar isi di bawahnya tidak naik-turun ----------
     const hero = document.getElementById('hero-carousel');
     if (hero) {
         const items = [...hero.querySelectorAll('.carousel-item')];
         const equalize = () => {
             items.forEach((it) => { it.style.minHeight = ''; });
-            if (window.innerWidth >= 768 || items.length < 2) return;
+            if (items.length < 2) return;
             let max = 0;
             items.forEach((it) => {
                 const hidden = !it.classList.contains('active');

@@ -116,8 +116,9 @@ class HomeBlocks
                     $r['mratio'] = $ratio($r['image_mobile'] ?? null);
                     $mode        = $r['display'] ?? 'auto';
                     if (! in_array($mode, ['latar', 'samping', 'utuh'], true)) {
-                        // 1600×700 = 2,29. Spanduk sangat lebar (> 2,8) atau poster tegak/persegi (< 1,6) hampir pasti sudah bertulisan
-                        $mode = $r['ratio'] !== null && ($r['ratio'] > 2.8 || $r['ratio'] < 1.6) ? 'utuh' : 'latar';
+                        // 1600×700 = 2,29. Spanduk sangat lebar (> 2,8) atau poster tegak/persegi (< 1,15) hampir pasti sudah bertulisan.
+                        // Foto kamera biasa (4:3 = 1,33; 3:2 = 1,5; 16:9 = 1,78) tetap foto latar dengan judul di atasnya.
+                        $mode = $r['ratio'] !== null && ($r['ratio'] > 2.8 || $r['ratio'] < 1.15) ? 'utuh' : 'latar';
                     }
                     $r['mode'] = $mode;
                 }

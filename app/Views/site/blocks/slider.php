@@ -22,7 +22,7 @@
             $mode  = in_array($s['mode'] ?? '', ['utuh', 'samping'], true) ? $s['mode'] : 'latar';
             $img   = $s['image'] ? media_url($s['image']) : '';
             $side  = $img && $mode === 'samping'; // latar hijau, tulisan kiri, gambar kanan
-            $mimg  = ! empty($s['image_mobile']) ? media_url($s['image_mobile']) : '';
+            $mimg  = ! empty($s['image_mobile']) && ! empty($s['mratio']) ? media_url($s['image_mobile']) : ''; // berkas HP hilang → pakai gambar utama
             $mr    = ! empty($s['mratio']) ? max(0.6, min(3.0, (float) $s['mratio'])) : null; // kotak gambar HP mengikuti gambar khusus HP
             $style = $mr ? ' style="--hero-m-ratio: ' . $mr . '"' : '';
             $alt   = $s['image_alt'] ?: $s['title'];
