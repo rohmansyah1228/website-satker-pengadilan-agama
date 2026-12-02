@@ -1,9 +1,32 @@
 {
-  "build": 40,
+  "build": 41,
   "version": "2026-12-02",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 41,
+      "name": "2.1.4",
+      "version": "2026-12-02",
+      "notes": "Kanal Artikel & Makalah: aktifkan/matikan di Pengaturan → Tampilan (menu Artikel otomatis), kolom Jabatan penulis dengan baris \"Oleh: Nama — Jabatan\", dapat diarsipkan; bila nonaktif artikel tidak tampil untuk pengunjung (data tetap ada). Menu Navigasi: Alamat internal kini boleh berparameter, mis. /berita?tampilan=daftar untuk menu Arsip Berita atau /berita/kategori/artikel?tampilan=daftar untuk Arsip Artikel; penanda menu aktif mengikuti parameter.",
+      "files": [
+        "app/Config/AdminResources.php",
+        "app/Controllers/Admin/Menus.php",
+        "app/Controllers/Admin/Settings.php",
+        "app/Controllers/Posts.php",
+        "app/Controllers/Search.php",
+        "app/Controllers/Site.php",
+        "app/Controllers/Sitemap.php",
+        "app/Database/Migrations/2026-12-02-000026_PostAuthorTitle.php",
+        "app/Helpers/site_helper.php",
+        "app/Libraries/HomeBlocks.php",
+        "app/Libraries/MenuTree.php",
+        "app/Views/admin/menus/form.php",
+        "app/Views/partials/header.php",
+        "app/Views/site/post.php",
+        "public/assets/css/site.css"
+      ]
+    },
     {
       "build": 40,
       "name": "2.1.3",
@@ -714,5 +737,5 @@
       ]
     }
   ],
-  "name": "2.1.3"
+  "name": "2.1.4"
 }
