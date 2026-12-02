@@ -1,9 +1,23 @@
 {
-  "build": 39,
+  "build": 40,
   "version": "2026-12-02",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 40,
+      "name": "2.1.3",
+      "version": "2026-12-02",
+      "notes": "Arsip otomatis berita per kategori: di Pengaturan → Tampilan pilih batas umur (3 bulan–3 tahun setelah terbit) untuk Berita Kegiatan, Pengumuman, Artikel, dll. Dicek sekali sehari tanpa cron; berita tetap bisa dibuka & dicari di Arsip Berita; berita yang dikeluarkan admin dari arsip tidak diarsipkan ulang. Bawaan: Tidak (tidak ada yang berubah sampai diatur).",
+      "files": [
+        "app/Config/Events.php",
+        "app/Controllers/Admin/Crud.php",
+        "app/Controllers/Admin/PostArchive.php",
+        "app/Controllers/Admin/Settings.php",
+        "app/Database/Migrations/2026-12-02-000025_PostArchiveExempt.php",
+        "app/Helpers/site_helper.php"
+      ]
+    },
     {
       "build": 39,
       "name": "2.1.2",
@@ -700,5 +714,5 @@
       ]
     }
   ],
-  "name": "2.1.2"
+  "name": "2.1.3"
 }
