@@ -144,7 +144,9 @@ class Settings extends AdminController
             }
         }
 
-        return $this->view('settings', ['title' => 'Pengaturan', 'groups' => self::groups(), 'values' => $values, 'tab' => $tab, 'feed' => $feed, 'sipp' => $sipp]);
+        $featureMenus = $tab === 'tampilan' ? \App\Libraries\FeatureMenus::status() : [];
+
+        return $this->view('settings', ['title' => 'Pengaturan', 'groups' => self::groups(), 'values' => $values, 'tab' => $tab, 'feed' => $feed, 'sipp' => $sipp, 'featureMenus' => $featureMenus]);
     }
 
     /** Ambil pengumuman Badilag & MA yang belum ada sekarang (tanpa menunggu 1 jam), termasuk isi awal arsip lama. */
@@ -206,6 +208,19 @@ class Settings extends AdminController
         }
 
         return $out;
+    }
+
+    /** Pengaturan → Tampilan → Menu otomatis → "Jadikan otomatis". */
+    public function adoptMenus()
+    {
+        $this->authorize([]);
+        $r = \App\Libraries\FeatureMenus::adopt();
+        $this->flushPublic();
+        $this->log('ubah', 'Menu otomatis: ' . $r['diubah'] . ' menu diarahkan, ' . $r['dibuat'] . ' menu dibuat');
+
+        return redirect()->to(admin_url('pengaturan?tab=tampilan') . '#menu-otomatis')->with('success', $r['diubah'] + $r['dibuat']
+            ? 'Menu otomatis: ' . $r['diubah'] . ' menu buatan satker diarahkan ke halaman standar, ' . $r['dibuat'] . ' menu baru dibuat. Menu ini sekarang tampil/tersembunyi mengikuti Pengaturan.'
+            : 'Semua menu sudah otomatis.');
     }
 
     public function save()

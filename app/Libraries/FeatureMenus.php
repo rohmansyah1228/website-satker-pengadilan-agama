@@ -52,6 +52,80 @@ class FeatureMenus
         self::initial();
     }
 
+    /**
+     * Status tiap menu fitur untuk Pengaturan → Tampilan.
+     *
+     * @return list<array{label:string,url:string,on:bool,state:string,own:list<array>}>
+     *         state: otomatis (dikelola website) | sendiri (dibuat satker) | belum
+     */
+    public static function status(): array
+    {
+        $menus = db_connect()->table('menus')->select('id, parent_id, label, type, url, page_id, is_active')->get()->getResultArray();
+        $label = array_column($menus, 'label', 'id');
+        $out   = [];
+        foreach (self::wanted() as [$lbl, $url, $on]) {
+            $auto = $own = [];
+            foreach ($menus as $m) {
+                if ($m['type'] === 'route' && $m['url'] === $url) {
+                    $auto[] = $m;
+                } elseif (self::adoptable($m, $lbl, $url) || self::normLabel((string) $m['label']) === self::normLabel($lbl)
+                    || (in_array($m['type'], ['route', 'url'], true) && self::sameTarget((string) $m['url'], $url))) {
+                    $m['induk'] = $m['parent_id'] ? ($label[$m['parent_id']] ?? '') : '';
+                    $m['bisa']  = self::adoptable($m, $lbl, $url);
+                    $own[]      = $m;
+                }
+            }
+            $out[] = ['label' => $lbl, 'url' => $url, 'on' => $on, 'state' => $auto ? 'otomatis' : ($own ? 'sendiri' : 'belum'), 'own' => $own];
+        }
+
+        return $out;
+    }
+
+    /**
+     * "Jadikan otomatis": menu arsip/artikel buatan satker diarahkan ke halaman standar (letak & label tetap),
+     * sehingga ikut tampil/tersembunyi mengikuti Pengaturan. Menu yang belum ada dibuat.
+     * Menu khusus (mis. arsip per tahun) tidak diubah.
+     *
+     * @return array{diubah:int,dibuat:int}
+     */
+    public static function adopt(): array
+    {
+        $db  = db_connect();
+        $res = ['diubah' => 0, 'dibuat' => 0];
+        foreach (self::status() as $s) {
+            if (! $s['on'] || $s['state'] === 'otomatis') {
+                continue;
+            }
+            $ids = array_column(array_filter($s['own'], static fn ($m) => $m['bisa']), 'id');
+            if ($ids) {
+                $db->table('menus')->whereIn('id', $ids)->update(['type' => 'route', 'url' => $s['url'], 'page_id' => null, 'is_active' => 1]);
+                $res['diubah'] += count($ids);
+            } else {
+                $before = $db->table('menus')->countAllResults();
+                self::ensure($s['label'], $s['url'], true, true);
+                $res['dibuat'] += $db->table('menus')->countAllResults() - $before > 0 ? 1 : 0;
+            }
+        }
+        self::flush();
+
+        return $res;
+    }
+
+    /** Menu buatan satker yang aman diarahkan ke halaman standar: label sama, atau menuju halaman yang sama tanpa parameter tambahan (mis. tahun). */
+    private static function adoptable(array $m, string $label, string $url): bool
+    {
+        if (self::normLabel((string) $m['label']) === self::normLabel($label)) {
+            return $m['type'] !== 'none'; // judul grup tanpa tautan tidak diubah
+        }
+        if (! in_array($m['type'], ['route', 'url'], true) || ! self::sameTarget((string) $m['url'], $url)) {
+            return false;
+        }
+        parse_str((string) parse_url((string) $m['url'], PHP_URL_QUERY), $h);
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $w);
+
+        return array_diff_key($h, $w) === []; // ada parameter lain (mis. &tahun=2025) → tautan khusus, biarkan
+    }
+
     /** Pilihan Pengaturan berubah: sesuaikan menu fitur yang terpengaruh. */
     public static function changed(bool $archive, bool $articles, bool $archiveChanged, bool $articlesChanged): void
     {
@@ -75,7 +149,7 @@ class FeatureMenus
     }
 
     /** Pastikan menu ada (dan, bila $activate, tampil). Tidak membuat dobel bila label/alamat yang sama sudah ada. */
-    private static function ensure(string $label, string $url, bool $activate): void
+    private static function ensure(string $label, string $url, bool $activate, bool $force = false): void
     {
         $db       = db_connect();
         $existing = $db->table('menus')->where('type', 'route')->where('url', $url)->get()->getResultArray();
@@ -91,7 +165,7 @@ class FeatureMenus
             return; // menu Berita & Publikasi tidak ada (diubah admin): biarkan admin menambah sendiri
         }
         // sudah dibuat satker sendiri (di induk mana pun): label sama, atau menuju halaman yang sama → jangan dibuat dobel
-        foreach ($db->table('menus')->select('label, type, url')->get()->getResultArray() as $m) {
+        foreach ($force ? [] : $db->table('menus')->select('label, type, url')->get()->getResultArray() as $m) {
             if (self::normLabel((string) $m['label']) === self::normLabel($label)
                 || (in_array($m['type'], ['route', 'url'], true) && self::sameTarget((string) $m['url'], $url))) {
                 return;

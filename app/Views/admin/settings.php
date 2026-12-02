@@ -65,6 +65,47 @@
     <?php endif ?>
     <div><button class="btn btn-pa-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Simpan Pengaturan</button></div>
 </form>
+<?php if ($tab === 'tampilan' && ! empty($featureMenus)): $perluUbah = array_filter($featureMenus, static fn ($s) => $s['on'] && $s['state'] !== 'otomatis'); ?>
+<div class="card p-4 mt-3" id="menu-otomatis">
+    <h2 class="h6 fw-bold mb-1"><i class="bi bi-diagram-3 text-pa-primary" aria-hidden="true"></i> Menu otomatis Arsip &amp; Artikel</h2>
+    <p class="small text-secondary mb-3">Menu ini tampil/tersembunyi mengikuti pilihan Arsip Berita &amp; Kanal Artikel di atas. Menu baru dibuat di bawah Berita &amp; Publikasi. Menu yang dibuat satker sendiri tidak diubah, kecuali Anda menekan <strong>Jadikan otomatis</strong>.</p>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle small mb-3">
+            <thead class="table-light"><tr><th scope="col">Menu</th><th scope="col">Fitur</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+            <?php foreach ($featureMenus as $s): ?>
+                <tr>
+                    <th scope="row" class="fw-semibold"><?= esc($s['label']) ?><div class="text-secondary fw-normal"><code><?= esc($s['url']) ?></code></div></th>
+                    <td><?= $s['on'] ? '<span class="badge text-bg-success">Aktif</span>' : '<span class="badge text-bg-secondary">Tidak aktif</span>' ?></td>
+                    <td>
+                        <?php if ($s['state'] === 'otomatis'): ?><span class="text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Otomatis</span>
+                        <?php elseif ($s['state'] === 'sendiri'): ?>
+                            <span class="text-warning-emphasis"><i class="bi bi-person-fill-gear" aria-hidden="true"></i> Dibuat satker sendiri:</span>
+                            <ul class="mb-0 ps-3">
+                                <?php foreach ($s['own'] as $m): ?>
+                                    <li><?= $m['induk'] !== '' ? esc($m['induk']) . ' › ' : '' ?><strong><?= esc($m['label']) ?></strong> →
+                                        <?= $m['type'] === 'page' ? 'halaman situs' : ($m['type'] === 'none' ? 'judul grup' : '<code>' . esc((string) $m['url']) . '</code>') ?>
+                                        <?= $m['bisa'] ? '' : '<span class="text-secondary">(tautan khusus, tidak diubah)</span>' ?><?= $m['is_active'] ? '' : ' <span class="text-secondary">(tersembunyi)</span>' ?></li>
+                                <?php endforeach ?>
+                            </ul>
+                        <?php else: ?><span class="text-secondary"><?= $s['on'] ? 'Belum ada' : '—' ?></span><?php endif ?>
+                    </td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($perluUbah): ?>
+        <form action="<?= admin_url('pengaturan/menu-otomatis') ?>" method="post" data-confirm="Menu buatan satker pada daftar di atas akan diarahkan ke halaman arsip standar (letak & label tetap) dan menu yang belum ada dibuat. Lanjutkan?">
+            <?= csrf_field() ?>
+            <button class="btn btn-outline-success btn-sm"><i class="bi bi-magic" aria-hidden="true"></i> Jadikan otomatis</button>
+            <span class="small text-secondary ms-2">Halaman lama yang sebelumnya dituju menu tidak dihapus.</span>
+        </form>
+    <?php else: ?>
+        <p class="small text-success mb-0"><i class="bi bi-check2-all" aria-hidden="true"></i> Semua menu fitur yang aktif sudah otomatis.</p>
+    <?php endif ?>
+</div>
+<?php endif ?>
 <?php if ($tab === 'sipp' && ! empty($sipp)): ?>
 <div class="card p-4 mt-3">
     <h2 class="h6 fw-bold mb-2"><i class="bi bi-inbox text-pa-primary" aria-hidden="true"></i> Kiriman terakhir dari SIPP API kantor</h2>
