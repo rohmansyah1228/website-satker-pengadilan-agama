@@ -59,8 +59,15 @@ class AdminResources extends BaseConfig
                     'badge'        => ['Label Kecil', 'text', 'permit_empty|max_length[120]'],
                     'title'        => ['Judul', 'text', 'required|max_length[255]'],
                     'subtitle'     => ['Deskripsi', 'textarea', 'permit_empty|max_length[400]'],
-                    'image'        => ['Gambar Latar (1600×700)', 'image', 'permit_empty', 'width' => 1600],
+                    'image'        => ['Gambar (disarankan 1600×700)', 'image', 'permit_empty', 'width' => 1600],
                     'image_alt'    => ['Teks Alternatif Gambar', 'text', 'permit_empty|max_length[255]'],
+                    'display'      => ['Tampilan gambar', 'select', 'permit_empty|in_list[auto,latar,utuh]', 'options' => [
+                        'auto'  => 'Otomatis (disarankan)',
+                        'latar' => 'Foto latar: judul & tombol di atas gambar',
+                        'utuh'  => 'Utuh: poster/infografis/spanduk yang sudah bertulisan (tidak dipotong, judul tidak ditimpakan)',
+                    ], 'help' => 'Otomatis: gambar seukuran 1600×700 dipakai sebagai foto latar; gambar yang jauh lebih lebar (spanduk) atau tegak/persegi (poster) ditampilkan utuh. Di HP, gambar selalu tampil utuh dengan judul di bawahnya.'],
+                    'image_mobile' => ['Gambar khusus HP (opsional)', 'image', 'permit_empty', 'width' => 1080,
+                        'help' => 'Bila diisi, gambar ini yang tampil di HP (mis. versi persegi 1080×1080 atau tegak 1080×1350 dari infografis yang sama). Kosongkan untuk memakai gambar utama.'],
                     'button_text'  => ['Teks Tombol Utama', 'text', 'permit_empty|max_length[60]'],
                     'button_url'   => ['Tautan Tombol Utama', 'url', 'permit_empty|max_length[255]'],
                     'button2_text' => ['Teks Tombol Kedua', 'text', 'permit_empty|max_length[60]'],
@@ -343,7 +350,7 @@ class AdminResources extends BaseConfig
             ],
             'slider' => [
                 'main'  => ['Teks Slide' => ['badge', 'title', 'subtitle'], 'Tombol' => ['button_text', 'button_url', 'button2_text', 'button2_url']],
-                'side'  => ['Gambar' => ['image', 'image_alt'], 'Tampilan' => ['sort', 'is_active']],
+                'side'  => ['Gambar' => ['image', 'image_alt', 'display', 'image_mobile'], 'Tampilan' => ['sort', 'is_active']],
                 'intro' => 'Slide tampil bergantian di bagian atas Beranda (maksimal 5 slide aktif).',
             ],
             'pintasan' => [

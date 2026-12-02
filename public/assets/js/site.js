@@ -24,6 +24,28 @@
     document.addEventListener('error', (e) => markBroken(e.target), true);
     document.querySelectorAll('img').forEach((img) => { if (img.complete && !img.naturalWidth) markBroken(img); });
 
+    // ---------- Slider Beranda di HP: semua slide setinggi slide tertinggi agar isi di bawahnya tidak naik-turun ----------
+    const hero = document.getElementById('hero-carousel');
+    if (hero) {
+        const items = [...hero.querySelectorAll('.carousel-item')];
+        const equalize = () => {
+            items.forEach((it) => { it.style.minHeight = ''; });
+            if (window.innerWidth >= 768 || items.length < 2) return;
+            let max = 0;
+            items.forEach((it) => {
+                const hidden = !it.classList.contains('active');
+                if (hidden) Object.assign(it.style, { display: 'block', visibility: 'hidden', position: 'absolute', width: '100%' });
+                max = Math.max(max, it.offsetHeight);
+                if (hidden) Object.assign(it.style, { display: '', visibility: '', position: '', width: '' });
+            });
+            if (max) items.forEach((it) => { it.style.minHeight = max + 'px'; });
+        };
+        let t;
+        equalize();
+        window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(equalize, 150); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalize);
+    }
+
     // ---------- Aksesibilitas: ukuran teks & kontras tinggi (dipertahankan antar halaman) ----------
     const root = document.documentElement;
     let fontSize = parseInt(store.get('a11y-font') || '16', 10);

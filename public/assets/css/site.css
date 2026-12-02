@@ -168,6 +168,52 @@ html {
 #hero-carousel .hero-content {
     position: relative;
     z-index: 10;
+    min-height: 55vh;
+}
+#hero-carousel .hero-media { position: absolute; inset: 0; overflow: hidden; }
+#hero-carousel .hero-media picture { display: contents; }
+#hero-carousel .hero-blur { display: none; }
+/* Slide "utuh" (poster/infografis/spanduk bertulisan): gambar tidak dipotong, sisi kosong diisi versi buram gambar yang sama */
+#hero-carousel .hero-utuh .hero-blur {
+    display: block; position: absolute; inset: -5%; width: 110%; height: 110%; object-fit: cover;
+    filter: blur(22px) brightness(.8) saturate(1.1);
+}
+#hero-carousel .hero-utuh .hero-img { object-fit: contain; z-index: 1; }
+#hero-carousel .hero-utuh .hero-content { justify-content: flex-end !important; align-items: center; padding-bottom: 3.5rem !important; }
+@media (min-width: 768px) {
+    /* di laptop judul poster sudah tertulis di gambarnya: tidak ditimpakan lagi (tetap dibaca pembaca layar) */
+    #hero-carousel .hero-utuh .hero-text {
+        position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+}
+/* ---------- Slider di HP: gambar utuh di atas, judul & tombol di panel hijau di bawahnya ---------- */
+@media (max-width: 767.98px) {
+    #hero-carousel .carousel-item.has-img { min-height: 0; background: var(--pa-primary); }
+    #hero-carousel .has-img .hero-media { position: relative; inset: auto; aspect-ratio: var(--hero-m-ratio, 16 / 7); background: #0b3f2f; }
+    #hero-carousel .has-img .hero-blur {
+        display: block; position: absolute; inset: -5%; width: 110%; height: 110%; object-fit: cover; filter: blur(18px) brightness(.8);
+    }
+    #hero-carousel .has-img .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1; }
+    #hero-carousel .has-img .hero-content {
+        min-height: 12.5rem; justify-content: flex-start !important; align-items: stretch;
+        padding: 1.1rem 1.1rem 2.6rem !important;
+    }
+    #hero-carousel .has-img .hero-title {
+        -webkit-text-stroke: 0; text-shadow: none; font-size: 1.35rem; line-height: 1.25; margin-bottom: 0;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #hero-carousel .has-img .hero-sub {
+        text-shadow: none; font-weight: 400; font-size: .9rem !important; margin-top: .5rem !important; opacity: .92;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #hero-carousel .has-img .hero-badge { margin-bottom: .6rem !important; font-size: .7rem; padding: .3rem .6rem !important; }
+    #hero-carousel .has-img .hero-buttons { margin-top: .9rem !important; gap: .5rem !important; }
+    #hero-carousel .has-img .hero-buttons .btn { font-size: .9rem; padding: .45rem .9rem !important; }
+    #hero-carousel .has-img .btn-outline-light { background: transparent; text-shadow: none; }
+    /* panah geser di atas gambar saja, titik penanda di bawah panel */
+    #hero-carousel .carousel-control-prev, #hero-carousel .carousel-control-next { top: 0; bottom: auto; height: calc(100vw / 2.286); width: 12%; }
+    #hero-carousel .carousel-indicators { margin-bottom: .6rem; }
+    #hero-carousel .carousel-item:not(.has-img), #hero-carousel .carousel-item:not(.has-img) .hero-content { min-height: 18rem; }
 }
 
 /* Kartu Pintasan Layanan (Akses <= 2 Klik) */

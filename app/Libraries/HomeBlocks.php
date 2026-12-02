@@ -103,8 +103,27 @@ class HomeBlocks
 
         switch ($b['type']) {
             case 'slider':
-                return ['sliders' => $db->table('sliders')->where('is_active', 1)->orderBy('sort')->orderBy('id')
-                    ->get(config('SiteStructure')->maxSliders)->getResultArray()];
+                $rows = $db->table('sliders')->where('is_active', 1)->orderBy('sort')->orderBy('id')
+                    ->get(config('SiteStructure')->maxSliders)->getResultArray();
+                // perbandingan lebar:tinggi gambar → menentukan tampilan "otomatis" dan bentuk kotak gambar di HP
+                $ratio = static function (?string $p): ?float {
+                    $i = $p ? @getimagesize(FCPATH . ltrim($p, '/')) : false;
+
+                    return $i && $i[1] > 0 ? round($i[0] / $i[1], 3) : null;
+                };
+                foreach ($rows as &$r) {
+                    $r['ratio']  = $ratio($r['image'] ?? null);
+                    $r['mratio'] = $ratio($r['image_mobile'] ?? null);
+                    $mode        = $r['display'] ?? 'auto';
+                    if (! in_array($mode, ['latar', 'utuh'], true)) {
+                        // 1600×700 = 2,29. Spanduk sangat lebar (> 2,8) atau poster tegak/persegi (< 1,6) hampir pasti sudah bertulisan
+                        $mode = $r['ratio'] !== null && ($r['ratio'] > 2.8 || $r['ratio'] < 1.6) ? 'utuh' : 'latar';
+                    }
+                    $r['mode'] = $mode;
+                }
+                unset($r);
+
+                return ['sliders' => $rows];
 
             case 'shortcuts':
                 $q = $db->table('shortcuts')->where('is_active', 1);
