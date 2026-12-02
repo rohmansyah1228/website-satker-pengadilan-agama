@@ -5,7 +5,8 @@ namespace App\Libraries;
 /**
  * Menu otomatis untuk fitur yang bisa dinyalakan/dimatikan di Pengaturan → Tampilan,
  * diletakkan di bawah menu "Berita & Publikasi":
- *  - Arsip Berita  (/berita?tampilan=daftar)                   ← "Arsip Berita" = Ya
+ *  - Arsip Berita      (/berita?tampilan=daftar)                      ← "Arsip Berita" = Ya
+ *  - Arsip Pengumuman  (/berita/kategori/pengumuman?tampilan=daftar)  ← "Arsip Berita" = Ya
  *  - Artikel       (/berita/kategori/artikel)                  ← "Kanal Artikel & Makalah" = Ya
  *  - Arsip Artikel (/berita/kategori/artikel?tampilan=daftar)  ← keduanya Ya
  *
@@ -24,6 +25,7 @@ class FeatureMenus
         return [
             'artikel'       => ['Artikel', '/berita/kategori/artikel', $articles],
             'arsip_berita'  => ['Arsip Berita', '/berita?tampilan=daftar', $archive],
+            'arsip_pengumuman' => ['Arsip Pengumuman', '/berita/kategori/pengumuman?tampilan=daftar', $archive],
             'arsip_artikel' => ['Arsip Artikel', '/berita/kategori/artikel?tampilan=daftar', $archive && $articles],
         ];
     }
@@ -56,6 +58,7 @@ class FeatureMenus
         $affected = [
             'artikel'       => $articlesChanged,
             'arsip_berita'  => $archiveChanged,
+            'arsip_pengumuman' => $archiveChanged,
             'arsip_artikel' => $archiveChanged || $articlesChanged,
         ];
         foreach (self::wanted($archive, $articles) as $k => [$label, $url, $on]) {
