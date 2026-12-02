@@ -91,7 +91,12 @@ class MenuTree
             $h = '/' . ltrim(substr($h, strlen($base)), '/');
         }
         if (! in_array($item['type'], ['url', 'none'], true) && ($h === $path || ($h !== '/' && $item['type'] === 'route' && str_starts_with($path, $h . '/')))) {
-            return true;
+            // alamat berparameter (mis. /berita?tampilan=daftar untuk menu "Arsip Berita") aktif hanya bila parameternya sama
+            parse_str((string) parse_url($item['href'], PHP_URL_QUERY), $want);
+            $now = is_cli() ? [] : (array) service('request')->getGet();
+            if (! $want || array_intersect_assoc(array_map('strval', $want), array_map(static fn ($v) => is_string($v) ? $v : '', $now)) === $want) {
+                return true;
+            }
         }
         if ($item['type'] === 'section' && str_starts_with($path, '/' . $item['section'] . '/')) {
             return true;

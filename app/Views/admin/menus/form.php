@@ -22,7 +22,7 @@
         </div>
         <fieldset class="mb-3">
             <legend class="form-label fw-semibold fs-6">Jenis tautan</legend>
-            <?php foreach (['page' => 'Halaman situs', 'route' => 'Alamat internal (mis. /berita/kategori/inovasi)', 'url' => 'Tautan luar (https://…)', 'none' => 'Judul grup tanpa tautan (mis. “Laporan Satker” yang hanya berisi sub-menu)'] as $k => $l): ?>
+            <?php foreach (['page' => 'Halaman situs', 'route' => 'Alamat internal (mis. /berita/kategori/inovasi atau /berita?tampilan=daftar)', 'url' => 'Tautan luar (https://…)', 'none' => 'Judul grup tanpa tautan (mis. “Laporan Satker” yang hanya berisi sub-menu)'] as $k => $l): ?>
                 <div class="form-check"><input class="form-check-input" type="radio" name="type" id="t_<?= $k ?>" value="<?= $k ?>"<?= ($m['type'] ?? 'page') === $k ? ' checked' : '' ?>><label class="form-check-label" for="t_<?= $k ?>"><?= $l ?></label></div>
             <?php endforeach ?>
         </fieldset>

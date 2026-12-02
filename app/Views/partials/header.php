@@ -3,13 +3,34 @@ $siteName = setting('site_name', 'Pengadilan Agama');
 $logo     = setting('logo') ? media_url(setting('logo')) : base_url('assets/img/logo-default.svg');
 $activeId = $activeTop['id'] ?? null;
 $curUrl   = rtrim(current_url(), '/');
+$curGet   = array_map(static fn ($v) => is_string($v) ? $v : '', (array) service('request')->getGet());
+// Menu berparameter (mis. "Arsip Berita" → /berita?tampilan=daftar) cocok bila alamatnya sama & parameternya ada di alamat sekarang.
+$qMatch = static function (string $href) use ($curUrl, $curGet): bool {
+    $q = (string) parse_url($href, PHP_URL_QUERY);
+    if ($q === '' || rtrim(strtok($href, '?'), '/') !== $curUrl) {
+        return false;
+    }
+    parse_str($q, $want);
+
+    return array_intersect_assoc(array_map('strval', $want), $curGet) === $want;
+};
+// bila ada menu berparameter yang cocok, menu tanpa parameter di alamat yang sama tidak ikut ditandai aktif
+$anyQ = false;
+$scan = static function (array $items) use (&$scan, &$anyQ, $qMatch): void {
+    foreach ($items as $c) {
+        $anyQ = $anyQ || $qMatch((string) $c['href']);
+        $scan($c['children'] ?? []);
+    }
+};
+$scan($menu ?? []);
+$isCur = static fn (string $href): bool => $qMatch($href) || (! $anyQ && ! str_contains($href, '?') && rtrim($href, '/') === $curUrl);
 // Isi dropdown bertingkat: tingkat 2 tampil penuh, tingkat 3–4 menjorok di bawah induknya.
-$dropItems = static function (array $items, int $depth) use (&$dropItems, $curUrl): string {
+$dropItems = static function (array $items, int $depth) use (&$dropItems, $isCur): string {
     $out = '';
     foreach ($items as $c) {
         $ext    = $c['type'] === 'url';
         $tab    = $c['new_tab'] || $ext ? ' target="_blank" rel="noopener noreferrer"' : '';
-        $cls    = 'dropdown-item py-2 menu-lv' . $depth . ($c['children'] ? ' has-sub' : '') . (rtrim($c['href'], '/') === $curUrl ? ' active' : '');
+        $cls    = 'dropdown-item py-2 menu-lv' . $depth . ($c['children'] ? ' has-sub' : '') . ($isCur((string) $c['href']) ? ' active' : '');
         $icon   = $ext ? ' <i class="bi bi-box-arrow-up-right small" aria-hidden="true"></i>' : '';
         if ($c['type'] === 'none') {
             $out .= '<li><span class="dropdown-header ' . trim(str_replace('dropdown-item py-2', '', $cls)) . '">' . esc($c['label']) . '</span></li>';

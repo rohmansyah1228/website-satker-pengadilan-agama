@@ -243,7 +243,7 @@ class Menus extends AdminController
             } elseif (($post['type'] ?? '') === 'url') {
                 $rules['url'] = ['label' => 'Tautan', 'rules' => 'required|valid_url_strict|max_length[255]'];
             } else {
-                $rules['url'] = ['label' => 'Alamat internal', 'rules' => 'required|regex_match[/^\/[a-z0-9\/\-_]*$/]|max_length[255]'];
+                $rules['url'] = ['label' => 'Alamat internal', 'rules' => 'required|regex_match[/^\/[a-z0-9\/\-_]*(\?[a-z0-9_\-]+=[a-z0-9_\-]*(&[a-z0-9_\-]+=[a-z0-9_\-]*)*)?$/]|max_length[255]'];
             }
         }
         if (! $this->validateData($post, $rules)) {
