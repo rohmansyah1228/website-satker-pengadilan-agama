@@ -88,6 +88,7 @@ class Settings extends AdminController
                 'image_zoom' => ['Foto dapat diklik untuk dilihat besar', 'select', 'Foto di slider Beranda, berita, halaman, dan galeri bisa diklik pengunjung untuk dilihat dalam ukuran besar (layar penuh; tombol panah untuk foto berikutnya, Esc untuk menutup). Foto yang sudah bertaut ke halaman lain tetap membuka tautannya.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
                 'news_archive' => ['Arsip Berita', 'select', 'Di halaman Berita & Publikasi pengunjung dapat memilih Tahun, Bulan, mencari judul, dan beralih ke tampilan Daftar (Judul – Tanggal – Dilihat). Semua berita, termasuk yang lama, bisa ditelusuri di sini. Menu tidak dibuat otomatis: untuk menu "Arsip Berita", di Menu Navigasi tambah menu berjenis Alamat internal /berita?tampilan=daftar (arsip satu kategori, mis. /berita/kategori/pengumuman?tampilan=daftar).', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
                 'news_archive_button' => ['Tombol Arsipkan pada berita', 'select', 'Untuk mengarsipkan berita satu per satu (otomatis aktif juga bila Arsip otomatis di bawah dipakai). Bila Ya, di menu Berita & Publikasi ada tombol Arsipkan. Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya (mis. pengumuman lowongan yang sudah lewat). Bila Tidak, semua berita tampil seperti biasa.', ['0' => 'Tidak', '1' => 'Ya']],
+                'artikel_aktif' => ['Kanal Artikel & Makalah', 'select', 'Tulisan ilmiah/makalah hakim & aparatur (kategori Artikel Ilmiah), lengkap dengan nama & jabatan penulis. Bila Ya, menu "Artikel" otomatis ditambahkan di bawah Berita & Publikasi. Bila Tidak, menu disembunyikan & artikel tidak tampil untuk pengunjung (data tidak dihapus).', ['1' => 'Ya', '0' => 'Tidak']],
                 ...self::autoArchiveFields(),
                 'news_show_views' => ['Tampilkan jumlah dilihat', 'select', 'Jumlah dilihat tampil di halaman berita/pengumuman/artikel (mis. "1.234 kali dilihat") dan di kartu daftar berita. Kunjungan mesin pencari (bot) dan admin yang sedang masuk tidak dihitung.', ['1' => 'Ya', '0' => 'Tidak']],
                 'news_popular' => ['Kotak Berita Terpopuler', 'select', 'Menampilkan 5 berita yang paling banyak dibaca di samping daftar Berita & Publikasi.', ['0' => 'Tidak', '1' => 'Ya']],
@@ -121,6 +122,7 @@ class Settings extends AdminController
         foreach (array_keys(config('SiteStructure')->postCategories) as $c) {
             $values += ['news_auto_archive_' . $c => '0'];
         }
+        $values += ['artikel_aktif' => articles_enabled() ? '1' : '0'];
         $values += ['timezone' => 'Asia/Jakarta', 'cloudflare' => '1', 'image_zoom' => '1', 'news_archive' => '1', 'news_show_views' => '1', 'news_archive_button' => '0', 'news_popular' => '0', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
         if (trim((string) ($values['lhkpn_jabatan'] ?? '')) === '') {
             $values['lhkpn_jabatan'] = \App\Libraries\LhkpnOrder::defaultText();
@@ -186,6 +188,30 @@ class Settings extends AdminController
 
         return $this->response->download('sipp-api-kantor-' . $host . '.zip', $data)
             ->setHeader('Cache-Control', 'no-store, max-age=0');
+    }
+
+    /**
+     * Menu "Artikel" di bawah Berita & Publikasi mengikuti pengaturan Kanal Artikel:
+     * aktif → menu dibuat (atau ditampilkan lagi); nonaktif → menu yang menuju artikel disembunyikan.
+     */
+    private function syncArticleMenu(bool $on): void
+    {
+        $db    = $this->db;
+        $items = $db->table('menus')->where('type', 'route')->like('url', '/berita/kategori/artikel', 'after')->get()->getResultArray();
+        if (! $on) {
+            if ($items) {
+                $db->table('menus')->whereIn('id', array_column($items, 'id'))->update(['is_active' => 0]);
+            }
+        } elseif ($items) {
+            $db->table('menus')->whereIn('id', array_column($items, 'id'))->update(['is_active' => 1]);
+        } else {
+            $parent = $db->table('menus')->where('parent_id', null)->groupStart()->where('url', '/berita')->orLike('label', 'Berita', 'after')->groupEnd()
+                ->orderBy('sort')->get(1)->getRowArray();
+            $sort = (int) ($db->table('menus')->selectMax('sort', 'm')->where('parent_id', $parent['id'] ?? null)->get()->getRow()->m ?? 0) + 1;
+            $db->table('menus')->insert(['parent_id' => $parent['id'] ?? null, 'label' => 'Artikel', 'type' => 'route', 'url' => '/berita/kategori/artikel',
+                'sort' => $sort, 'is_active' => 1, 'new_tab' => 0, 'is_required' => 0]);
+        }
+        \App\Libraries\MenuTree::flush();
     }
 
     /** Pilihan "Arsip otomatis" untuk tiap kategori berita (Pengaturan → Tampilan). */
@@ -311,6 +337,9 @@ class Settings extends AdminController
         $this->flushPublic();
         $this->log('ubah', 'Pengaturan: ' . $groups[$tab][0]);
         $archived = $tab === 'tampilan' && ! $errors ? auto_archive_run(true) : 0;
+        if ($tab === 'tampilan' && isset($values['artikel_aktif'])) {
+            $this->syncArticleMenu($values['artikel_aktif'] === '1');
+        }
 
         $r = redirect()->to(admin_url('pengaturan?tab=' . $tab));
 

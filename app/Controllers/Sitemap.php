@@ -55,7 +55,7 @@ class Sitemap extends BaseController
             }
         };
 
-        $posts = $this->db->table('posts')->select('slug, category, updated_at, published_at')
+        $posts = hide_disabled_categories($this->db->table('posts'))->select('slug, category, updated_at, published_at')
             ->where('status', 'published')->where('published_at <=', $now)
             ->orderBy('published_at', 'DESC')->get(self::MAX_URLS - 500)->getResultArray();
         $latestPost = $posts ? max(array_map(static fn ($p) => (string) ($p['updated_at'] ?: $p['published_at']), $posts)) : null;
@@ -73,7 +73,7 @@ class Sitemap extends BaseController
 
         if ($posts) {
             $add('berita', $latestPost);
-            $cats     = config('SiteStructure')->postCategories;
+            $cats     = public_post_categories();
             $catLatest = [];
             foreach ($posts as $p) {
                 $m = (string) ($p['updated_at'] ?: $p['published_at']);

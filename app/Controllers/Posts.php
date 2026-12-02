@@ -6,7 +6,7 @@ class Posts extends BaseController
 {
     public function index(?string $category = null)
     {
-        $cats = config('SiteStructure')->postCategories;
+        $cats = public_post_categories();
         if ($category !== null && ! isset($cats[$category])) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
@@ -22,7 +22,7 @@ class Posts extends BaseController
         // berita yang diarsipkan hanya tampil saat pengunjung membuka arsip (pilih tahun/bulan, mencari, atau tampilan daftar)
         $inArchive = $year || $q !== '' || $list;
 
-        $b = $this->db->table('posts')->where('status', 'published')->where('published_at <=', $now);
+        $b = hide_disabled_categories($this->db->table('posts'))->where('status', 'published')->where('published_at <=', $now);
         if ($category) {
             $b->where('category', $category);
         }
@@ -47,7 +47,7 @@ class Posts extends BaseController
 
         $years = [];
         if ($archive) {
-            $yq = $this->db->table('posts')->select('YEAR(published_at) AS y', false)->distinct()->where('status', 'published')->where('published_at <=', $now);
+            $yq = hide_disabled_categories($this->db->table('posts'))->select('YEAR(published_at) AS y', false)->distinct()->where('status', 'published')->where('published_at <=', $now);
             if ($category) {
                 $yq->where('category', $category);
             }
@@ -73,6 +73,10 @@ class Posts extends BaseController
         $post = $this->db->table('posts')->where('slug', $slug)->get()->getRowArray();
         $live = $post && $post['status'] === 'published' && $post['published_at'] <= date('Y-m-d H:i:s');
         // draft / terjadwal: hanya admin yang sedang masuk yang dapat melihat (pratinjau)
+        // kanal Artikel dinonaktifkan: artikelnya tidak tampil untuk pengunjung (admin tetap bisa pratinjau)
+        if ($post && $post['category'] === 'artikel' && ! articles_enabled() && ! admin_user()) {
+            $post = null;
+        }
         if (! $post || (! $live && ! admin_user())) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }

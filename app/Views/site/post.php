@@ -18,9 +18,12 @@ $arsipUrl = static fn (array $q) => site_url('berita/kategori/' . $cat) . '?' . 
                     <div class="alert alert-warning small">Pratinjau: berita ini berstatus <strong><?= $post['status'] === 'published' ? 'terjadwal (terbit ' . esc(tanggal_id($post['published_at'])) . ')' : 'draft' ?></strong> dan belum tampil untuk publik.</div>
                 <?php endif ?>
                 <h1 class="font-display h2 fw-bold text-pa-primary"><?= esc($post['title']) ?></h1>
+                <?php if (in_array($cat, ['artikel', 'opini'], true) && $post['author']): ?>
+                    <p class="post-byline mb-3">Oleh: <strong><?= esc($post['author']) ?></strong><?php if (! empty($post['author_title'])): ?><span class="d-block d-sm-inline text-secondary"><span class="d-none d-sm-inline"> — </span><?= esc($post['author_title']) ?></span><?php endif ?></p>
+                <?php endif ?>
                 <p class="text-secondary small border-bottom pb-3 mb-4">
                     <i class="bi bi-calendar3 me-1" aria-hidden="true"></i><?= tanggal_id($post['published_at'], true) ?>
-                    <?= $post['author'] ? ' | <i class="bi bi-person me-1" aria-hidden="true"></i>' . esc($post['author']) : '' ?>
+                    <?= $post['author'] && ! in_array($cat, ['artikel', 'opini'], true) ? ' | <i class="bi bi-person me-1" aria-hidden="true"></i>' . esc($post['author']) : '' ?>
                     <?= show_views() ? ' | <i class="bi bi-eye me-1" aria-hidden="true"></i>' . views_label($post['views']) : '' ?>
                 </p>
                 <?php if ($post['image']): ?>

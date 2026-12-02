@@ -452,6 +452,55 @@ if (! function_exists('news_archiving')) {
     }
 }
 
+if (! function_exists('articles_enabled')) {
+    /**
+     * Kanal "Artikel & Makalah" (kategori artikel) aktif? Pengaturan → Tampilan.
+     * Belum pernah diatur: aktif bila satker sudah punya artikel (agar artikel lama tidak hilang setelah update).
+     */
+    function articles_enabled(): bool
+    {
+        static $on = null;
+        if ($on === null) {
+            $v = setting('artikel_aktif', '');
+            if ($v === '' || $v === null) {
+                try {
+                    $v = db_connect()->table('posts')->where('category', 'artikel')->countAllResults() > 0 ? '1' : '0';
+                } catch (\Throwable) {
+                    $v = '1';
+                }
+            }
+            $on = $v === '1';
+        }
+
+        return $on;
+    }
+}
+
+if (! function_exists('public_post_categories')) {
+    /** Kategori berita yang tampil untuk pengunjung (tanpa kanal yang dinonaktifkan). */
+    function public_post_categories(): array
+    {
+        $cats = config('SiteStructure')->postCategories;
+        if (! articles_enabled()) {
+            unset($cats['artikel']);
+        }
+
+        return $cats;
+    }
+}
+
+if (! function_exists('hide_disabled_categories')) {
+    /** Sembunyikan berita dari kanal yang dinonaktifkan (mis. Artikel) di semua daftar/pencarian publik. */
+    function hide_disabled_categories($builder, string $alias = '')
+    {
+        if (! articles_enabled()) {
+            $builder->where(($alias !== '' ? $alias . '.' : '') . 'category !=', 'artikel');
+        }
+
+        return $builder;
+    }
+}
+
 if (! function_exists('auto_archive_rules')) {
     /**
      * Arsip otomatis per kategori (Pengaturan → Tampilan): [kategori => jumlah bulan setelah terbit].
@@ -521,7 +570,7 @@ if (! function_exists('hide_archived_posts')) {
             $builder->where(($alias !== '' ? $alias . '.' : '') . 'is_archived', 0);
         }
 
-        return $builder;
+        return hide_disabled_categories($builder, $alias);
     }
 }
 

@@ -28,7 +28,7 @@ class Search extends BaseController
                 }
                 $results[] = ['type' => 'Halaman', 'title' => $p['title'], 'url' => site_url("{$p['section']}/{$p['slug']}"), 'snippet' => plain_excerpt($p['content'], 180)];
             }
-            foreach ($db->table('posts')->where('status', 'published')->where('published_at <=', date('Y-m-d H:i:s'))
+            foreach (hide_disabled_categories($db->table('posts'))->where('status', 'published')->where('published_at <=', date('Y-m-d H:i:s'))
                 ->groupStart()->like('title', $q)->orLike('content', $q)->orLike('excerpt', $q)->groupEnd()
                 ->orderBy('published_at', 'DESC')->get(300)->getResultArray() as $p) {
                 if (! $visible($p['title'], (string) $p['excerpt'], (string) $p['content'])) {

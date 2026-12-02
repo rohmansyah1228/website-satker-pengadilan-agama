@@ -145,7 +145,7 @@ class Site extends BaseController
 
     private function published()
     {
-        return $this->db->table('posts')->where('status', 'published')->where('published_at <=', date('Y-m-d H:i:s'))
+        return hide_disabled_categories($this->db->table('posts'))->where('status', 'published')->where('published_at <=', date('Y-m-d H:i:s'))
             ->orderBy('published_at', 'DESC');
     }
 }

@@ -823,3 +823,6 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .survey-period .bi { color: var(--pa-secondary, #ff9900); }
 .survey-period.on-dark { background: rgba(255, 255, 255, .12); color: #fff; }
 @media (max-width: 575.98px) { .survey-period { font-size: .88rem; padding: .35rem .9rem; } }
+
+/* Artikel & Makalah: nama & jabatan penulis di bawah judul */
+.post-byline { font-size: 1.02rem; color: var(--pa-primary, #056e4f); border-left: 4px solid var(--pa-secondary, #ff9900); padding: .35rem 0 .35rem .8rem; background: #fffaf0; border-radius: 0 .35rem .35rem 0; }
