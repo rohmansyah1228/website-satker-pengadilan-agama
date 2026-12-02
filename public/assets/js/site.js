@@ -44,6 +44,8 @@
         equalize();
         window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(equalize, 150); });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalize);
+        window.addEventListener('load', equalize);
+        hero.querySelectorAll('img').forEach((im) => im.complete || im.addEventListener('load', () => { clearTimeout(t); t = setTimeout(equalize, 100); }, { once: true }));
     }
 
     // ---------- Aksesibilitas: ukuran teks & kontras tinggi (dipertahankan antar halaman) ----------

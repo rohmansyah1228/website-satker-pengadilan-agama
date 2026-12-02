@@ -378,9 +378,7 @@ class Crud extends AdminController
         if ($table === 'documents' && ($ids = $this->allowedDocTypeIds()) !== null && ! in_array((int) $data['doc_type_id'], $ids, true)) {
             return $this->form(array_merge($old, $post), $id, ['doc_type_id' => 'Anda tidak berhak mengelola jenis dokumen ini.']);
         }
-        if ($table === 'sliders' && empty($data['image']) && empty($old['image'])) {
-            return $this->form(array_merge($old, $post), $id, ['image' => 'Gambar latar wajib diunggah.']);
-        }
+        // slider boleh tanpa gambar (latar hijau berisi tulisan saja)
         if ($table === 'achievements') {
             if (empty($data['image']) && empty($old['image'])) {
                 return $this->form(array_merge($old, $post), $id, ['image' => 'Foto piagam wajib diunggah.']);
@@ -466,7 +464,37 @@ class Crud extends AdminController
             ? admin_url("data/{$this->key}/baru") . '?' . http_build_query(array_filter(['kembali' => $back, 'jenis' => $this->res['table'] === 'documents' ? ($data['doc_type_id'] ?? null) : null]))
             : ($back ?? admin_url("data/{$this->key}"));
 
-        return redirect()->to($redirect)->with('success', $r['singular'] . ' tersimpan.');
+        $res = redirect()->to($redirect)->with('success', $r['singular'] . ' tersimpan.');
+        if ($table === 'sliders' && ($warn = $this->sliderImageWarning($id))) {
+            $res->with('warning', $warn);
+        }
+
+        return $res;
+    }
+
+    /** Peringatan (tidak menolak) bila ukuran gambar slide tidak sesuai tampilannya. */
+    private function sliderImageWarning(int $id): ?string
+    {
+        $s = $this->db->table('sliders')->where('id', $id)->get()->getRowArray();
+        if (! $s || empty($s['image']) || ! ($i = @getimagesize(FCPATH . ltrim((string) $s['image'], '/')))) {
+            return null;
+        }
+        [$w, $h] = $i;
+        $ratio   = $h > 0 ? $w / $h : 0;
+        $mode    = $s['display'] ?? 'auto';
+        $msgs    = [];
+        if ($w < 1000) {
+            $msgs[] = "gambar hanya {$w}×{$h} px sehingga akan tampak pecah di layar lebar (disarankan lebar minimal 1200 px)";
+        }
+        if ($mode === 'latar' && ($ratio < 2.0 || $ratio > 2.6)) {
+            $msgs[] = "untuk Foto latar disarankan 1600×700 px, gambar ini {$w}×{$h} px sehingga sebagian akan terpotong";
+        } elseif ($mode === 'auto' && $ratio > 2.8) {
+            $msgs[] = "gambar {$w}×{$h} px sangat lebar sehingga tampil kecil di HP; pertimbangkan mengisi Gambar khusus HP (1080×810 px)";
+        } elseif ($mode === 'samping' && ($ratio < 1.2 || $ratio > 2.0)) {
+            $msgs[] = "untuk Gambar di samping disarankan 1200×800 px, gambar ini {$w}×{$h} px";
+        }
+
+        return $msgs ? 'Catatan slide: ' . implode('; ', $msgs) . '.' : null;
     }
 
     private function uniqueSlug(string $table, string $col, string $base, ?int $id): string

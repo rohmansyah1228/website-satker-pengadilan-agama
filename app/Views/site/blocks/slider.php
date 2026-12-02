@@ -19,15 +19,16 @@
     <?php endif ?>
     <div class="carousel-inner">
         <?php foreach ($sliders as $i => $s):
-            $mode  = ($s['mode'] ?? 'latar') === 'utuh' ? 'utuh' : 'latar';
+            $mode  = in_array($s['mode'] ?? '', ['utuh', 'samping'], true) ? $s['mode'] : 'latar';
             $img   = $s['image'] ? media_url($s['image']) : '';
+            $side  = $img && $mode === 'samping'; // latar hijau, tulisan kiri, gambar kanan
             $mimg  = ! empty($s['image_mobile']) ? media_url($s['image_mobile']) : '';
             $mr    = ! empty($s['mratio']) ? max(0.6, min(3.0, (float) $s['mratio'])) : null; // kotak gambar HP mengikuti gambar khusus HP
             $style = $mr ? ' style="--hero-m-ratio: ' . $mr . '"' : '';
             $alt   = $s['image_alt'] ?: $s['title'];
             ?>
-            <div class="carousel-item<?= $i === 0 ? ' active' : '' ?><?= $img ? ' has-img hero-' . $mode : '' ?>"<?= $style ?>>
-                <?php if ($img): ?>
+            <div class="carousel-item<?= $i === 0 ? ' active' : '' ?><?= $side ? ' has-side' : ($img ? ' has-img hero-' . $mode : '') ?>"<?= $side ? '' : $style ?>>
+                <?php if ($img && ! $side): ?>
                     <div class="hero-media">
                         <img src="<?= esc($mimg ?: $img, 'attr') ?>" alt="" aria-hidden="true" class="hero-blur no-zoom" loading="lazy" decoding="async">
                         <picture>
@@ -38,6 +39,7 @@
                     </div>
                 <?php endif ?>
                 <div class="container-lg py-5 d-flex flex-column justify-content-center text-white hero-content">
+                    <?php if ($side): ?><div class="row align-items-center g-4 g-lg-5 hero-side-row"><div class="col-md-7 hero-side-text"><?php endif ?>
                     <div class="hero-text">
                         <?php if ($s['badge']): ?><span class="badge bg-pa-secondary text-dark fw-bold align-self-start mb-3 px-3 py-2 text-wrap text-start hero-badge"><?= esc($s['badge']) ?></span><?php endif ?>
                         <?php if ($i === 0): ?>
@@ -57,6 +59,16 @@
                     }
                     ?>
                     <?php if ($btns): ?><div class="mt-4 d-flex flex-wrap gap-3 hero-buttons"><?= implode('', $btns) ?></div><?php endif ?>
+                    <?php if ($side): ?>
+                        </div>
+                        <div class="col-md-5 text-center hero-side-media">
+                            <picture>
+                                <?php if ($mimg): ?><source media="(max-width: 767.98px)" srcset="<?= esc($mimg, 'attr') ?>"><?php endif ?>
+                                <img src="<?= esc($img, 'attr') ?>" alt="<?= esc($alt, 'attr') ?>" class="hero-side-img" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
+                            </picture>
+                        </div>
+                    </div>
+                    <?php endif ?>
                 </div>
             </div>
         <?php endforeach ?>

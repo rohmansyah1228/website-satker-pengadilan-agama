@@ -59,15 +59,17 @@ class AdminResources extends BaseConfig
                     'badge'        => ['Label Kecil', 'text', 'permit_empty|max_length[120]'],
                     'title'        => ['Judul', 'text', 'required|max_length[255]'],
                     'subtitle'     => ['Deskripsi', 'textarea', 'permit_empty|max_length[400]'],
-                    'image'        => ['Gambar (disarankan 1600×700)', 'image', 'permit_empty', 'width' => 1600],
+                    'image'        => ['Gambar (opsional)', 'image', 'permit_empty', 'width' => 1600,
+                        'help' => 'Ukuran sesuai pilihan "Tampilan gambar": Foto latar 1600×700 px (foto tanpa tulisan) · Gambar di samping 1200×800 px · Utuh 1600×700 px. Kosongkan untuk slide hijau berisi tulisan saja.'],
                     'image_alt'    => ['Teks Alternatif Gambar', 'text', 'permit_empty|max_length[255]'],
-                    'display'      => ['Tampilan gambar', 'select', 'permit_empty|in_list[auto,latar,utuh]', 'options' => [
-                        'auto'  => 'Otomatis (disarankan)',
-                        'latar' => 'Foto latar: judul & tombol di atas gambar',
-                        'utuh'  => 'Utuh: poster/infografis/spanduk yang sudah bertulisan (tidak dipotong, judul tidak ditimpakan)',
-                    ], 'help' => 'Otomatis: gambar seukuran 1600×700 dipakai sebagai foto latar; gambar yang jauh lebih lebar (spanduk) atau tegak/persegi (poster) ditampilkan utuh. Di HP, gambar selalu tampil utuh dengan judul di bawahnya.'],
+                    'display'      => ['Tampilan gambar', 'select', 'permit_empty|in_list[auto,latar,samping,utuh]', 'options' => [
+                        'auto'    => 'Otomatis (disarankan)',
+                        'latar'   => 'Foto latar — judul & tombol di atas foto (foto 1600×700 px, tanpa tulisan)',
+                        'samping' => 'Gambar di samping — latar hijau, tulisan kiri, gambar kanan (1200×800 px, boleh bertulisan)',
+                        'utuh'    => 'Utuh — poster/spanduk yang sudah bertulisan, tanpa judul tambahan (1600×700 px)',
+                    ], 'help' => 'Otomatis: gambar ±1600×700 dipakai sebagai foto latar; gambar yang jauh lebih lebar (spanduk) atau tegak/persegi (poster) ditampilkan utuh. Banner yang sudah berisi tulisan/logo besar sebaiknya memakai "Gambar di samping" atau "Utuh" agar tidak bertumpuk dengan judul.'],
                     'image_mobile' => ['Gambar khusus HP (opsional)', 'image', 'permit_empty', 'width' => 1080,
-                        'help' => 'Bila diisi, gambar ini yang tampil di HP (mis. versi persegi 1080×1080 atau tegak 1080×1350 dari infografis yang sama). Kosongkan untuk memakai gambar utama.'],
+                        'help' => 'Bila diisi, gambar ini yang tampil di HP. Ukuran 1080×810 px (4:3) atau persegi 1080×1080 px. Cocok untuk versi HP dari spanduk/infografis lebar agar tulisannya terbaca.'],
                     'button_text'  => ['Teks Tombol Utama', 'text', 'permit_empty|max_length[60]'],
                     'button_url'   => ['Tautan Tombol Utama', 'url', 'permit_empty|max_length[255]'],
                     'button2_text' => ['Teks Tombol Kedua', 'text', 'permit_empty|max_length[60]'],
@@ -351,7 +353,7 @@ class AdminResources extends BaseConfig
             'slider' => [
                 'main'  => ['Teks Slide' => ['badge', 'title', 'subtitle'], 'Tombol' => ['button_text', 'button_url', 'button2_text', 'button2_url']],
                 'side'  => ['Gambar' => ['image', 'image_alt', 'display', 'image_mobile'], 'Tampilan' => ['sort', 'is_active']],
-                'intro' => 'Slide tampil bergantian di bagian atas Beranda (maksimal 5 slide aktif).',
+                'intro' => 'Slide tampil bergantian di bagian atas Beranda (maksimal 5 slide aktif). Ukuran gambar: Foto latar 1600×700 px · Gambar di samping 1200×800 px · Utuh 1600×700 px · Gambar khusus HP 1080×810 px. JPG/PNG/WebP maks. 8 MB (otomatis dikompres). Slide boleh tanpa gambar (latar hijau).',
             ],
             'pintasan' => [
                 'main'  => ['' => ['title', 'description', 'url'], 'Gambar atau Ikon' => ['image', 'icon']],

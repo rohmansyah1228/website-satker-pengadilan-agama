@@ -115,7 +115,7 @@ class HomeBlocks
                     $r['ratio']  = $ratio($r['image'] ?? null);
                     $r['mratio'] = $ratio($r['image_mobile'] ?? null);
                     $mode        = $r['display'] ?? 'auto';
-                    if (! in_array($mode, ['latar', 'utuh'], true)) {
+                    if (! in_array($mode, ['latar', 'samping', 'utuh'], true)) {
                         // 1600×700 = 2,29. Spanduk sangat lebar (> 2,8) atau poster tegak/persegi (< 1,6) hampir pasti sudah bertulisan
                         $mode = $r['ratio'] !== null && ($r['ratio'] > 2.8 || $r['ratio'] < 1.6) ? 'utuh' : 'latar';
                     }
