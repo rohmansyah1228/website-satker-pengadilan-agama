@@ -1,9 +1,32 @@
 {
-  "build": 42,
+  "build": 43,
   "version": "2026-12-02",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 43,
+      "name": "2.1.6",
+      "version": "2026-12-02",
+      "notes": "Halaman arsip tersendiri: Arsip Berita (/arsip/berita), Arsip Pengumuman (/arsip/pengumuman), Arsip Artikel (/arsip/artikel) berisi publikasi yang diarsipkan, disusun Tahun → Bulan dengan kotak cari; menu arsip otomatis pindah ke halaman ini dan hanya tampil bila fitur Arsipkan dipakai. Berita arsip tetap bisa dicari dari pencarian situs. Perbaikan: pencarian dengan tanda % atau _ tidak lagi menampilkan semua berita; halaman berita kini menampilkan kotak Telusuri & keterangan bila sudah diarsipkan.",
+      "files": [
+        "app/Config/Routes.php",
+        "app/Controllers/Admin/Crud.php",
+        "app/Controllers/Admin/Settings.php",
+        "app/Controllers/Archive.php",
+        "app/Controllers/Posts.php",
+        "app/Controllers/Search.php",
+        "app/Controllers/Sitemap.php",
+        "app/Database/Migrations/2026-12-02-000028_ArchivePage.php",
+        "app/Helpers/site_helper.php",
+        "app/Libraries/FeatureMenus.php",
+        "app/Views/admin/settings.php",
+        "app/Views/site/archive.php",
+        "app/Views/site/post.php",
+        "app/Views/site/posts.php",
+        "public/assets/css/site.css"
+      ]
+    },
     {
       "build": 42,
       "name": "2.1.5",
@@ -751,5 +774,5 @@
       ]
     }
   ],
-  "name": "2.1.5"
+  "name": "2.1.6"
 }
