@@ -158,6 +158,7 @@ class Install extends Controller
             }
             $seeder = new Seeder(config('Database'), $db);
             $seeder->setSilent(true)->call('App\Database\Seeds\SatkerSeeder');
+            \App\Libraries\FeatureMenus::installDefaults(); // Galeri Video, Pengumuman Badilag & MA, Arsip Berita
             if (($site = trim((string) ($p['site_name'] ?? ''))) !== '') {
                 $db->table('settings')->where('key', 'site_name')->update(['value' => mb_substr($site, 0, 150)]);
             }
