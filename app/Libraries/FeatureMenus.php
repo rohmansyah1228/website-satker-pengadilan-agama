@@ -90,8 +90,12 @@ class FeatureMenus
         if (! $parent) {
             return; // menu Berita & Publikasi tidak ada (diubah admin): biarkan admin menambah sendiri
         }
-        if ($db->table('menus')->where('parent_id', $parent['id'])->where('LOWER(label)', mb_strtolower($label))->countAllResults() > 0) {
-            return; // sudah ada menu berlabel sama (mis. sisa website lama)
+        // sudah dibuat satker sendiri (di induk mana pun): label sama, atau menuju halaman yang sama → jangan dibuat dobel
+        foreach ($db->table('menus')->select('label, type, url')->get()->getResultArray() as $m) {
+            if (self::normLabel((string) $m['label']) === self::normLabel($label)
+                || (in_array($m['type'], ['route', 'url'], true) && self::sameTarget((string) $m['url'], $url))) {
+                return;
+            }
         }
         // induk dropdown butuh tautan ke dirinya sendiri sebagai sub-menu pertama
         if (! $db->table('menus')->where('parent_id', $parent['id'])->countAllResults()) {
@@ -101,6 +105,47 @@ class FeatureMenus
         $sort = (int) ($db->table('menus')->selectMax('sort', 'm')->where('parent_id', $parent['id'])->get()->getRow()->m ?? 0);
         $db->table('menus')->insert(['parent_id' => $parent['id'], 'label' => $label, 'type' => 'route', 'url' => $url,
             'sort' => $sort + 1, 'is_active' => 1, 'is_required' => 0, 'new_tab' => 0]);
+    }
+
+    private static function normLabel(string $s): string
+    {
+        return mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s)));
+    }
+
+    /**
+     * Apakah alamat menu $have menuju halaman $want? Alamat lengkap ke domain sendiri (http/https, www) dianggap sama
+     * dengan alamat internal; parameter tambahan (mis. &tahun=2025) tetap dianggap halaman yang sama.
+     */
+    private static function sameTarget(string $have, string $want): bool
+    {
+        $have = trim($have);
+        if (preg_match('#^(https?:)?//#i', $have)) {
+            $host = strtolower((string) parse_url($have, PHP_URL_HOST));
+            $self = strtolower((string) parse_url(base_url(), PHP_URL_HOST));
+            if ($host === '' || preg_replace('/^www\./', '', $host) !== preg_replace('/^www\./', '', $self)) {
+                return false;
+            }
+            $base = '/' . trim((string) parse_url(base_url(), PHP_URL_PATH), '/');
+            $path = (string) parse_url($have, PHP_URL_PATH);
+            if ($base !== '/' && str_starts_with($path, $base)) {
+                $path = substr($path, strlen($base));
+            }
+            $q    = (string) parse_url($have, PHP_URL_QUERY);
+            $have = $path . ($q !== '' ? '?' . $q : '');
+        }
+        $p = static fn (string $u) => '/' . trim((string) parse_url($u, PHP_URL_PATH), '/');
+        if ($p($have) !== $p($want)) {
+            return false;
+        }
+        parse_str((string) parse_url($want, PHP_URL_QUERY), $w);
+        parse_str((string) parse_url($have, PHP_URL_QUERY), $h);
+
+        // halaman arsip (tampilan=daftar) dan halaman biasa dianggap berbeda
+        if ((string) ($h['tampilan'] ?? '') !== (string) ($w['tampilan'] ?? '') && ($h['tampilan'] ?? '') === 'daftar' || ($w['tampilan'] ?? '') === 'daftar' && ($h['tampilan'] ?? '') !== 'daftar') {
+            return false;
+        }
+
+        return array_intersect_assoc(array_map('strval', $w), array_map(static fn ($v) => is_string($v) ? $v : '', $h)) === $w;
     }
 
     private static function parent(): ?array
