@@ -1,9 +1,35 @@
 {
-  "build": 38,
-  "version": "2026-12-01",
+  "build": 39,
+  "version": "2026-12-02",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 39,
+      "name": "2.1.2",
+      "version": "2026-12-02",
+      "notes": "Beranda lebih ringkas di HP: pilihan Sembunyikan di HP per blok, berita dengan foto kecil di samping judul, pintasan/aplikasi/video 2–3 per baris, indeks survei satu baris per indeks, Galeri Prestasi berbentuk kotak di kolom sempit. Slider baru: di HP bergaya spanduk (judul di atas foto) tanpa gambar terpotong; model Foto latar, Gambar di samping (latar hijau, tulisan kiri, gambar kanan), Utuh untuk poster/spanduk bertulisan, slide tanpa gambar, Gambar khusus HP; tabel ketentuan ukuran gambar (piksel & cm) dan peringatan bila ukuran tidak sesuai; tinggi slide seragam. Label periode Indeks Survei dibuat menonjol.",
+      "files": [
+        "app/Config/AdminResources.php",
+        "app/Config/HomeBlocks.php",
+        "app/Controllers/Admin/Crud.php",
+        "app/Database/Migrations/2026-12-02-000024_SliderDisplay.php",
+        "app/Libraries/HomeBlocks.php",
+        "app/Views/admin/crud/form.php",
+        "app/Views/admin/slider_ukuran.php",
+        "app/Views/site/blocks/_child.php",
+        "app/Views/site/blocks/_section.php",
+        "app/Views/site/blocks/achievements.php",
+        "app/Views/site/blocks/news.php",
+        "app/Views/site/blocks/shortcuts.php",
+        "app/Views/site/blocks/slider.php",
+        "app/Views/site/blocks/survey.php",
+        "app/Views/site/blocks/videos.php",
+        "app/Views/site/home.php",
+        "public/assets/css/site.css",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 38,
       "name": "2.1.1",
@@ -674,5 +700,5 @@
       ]
     }
   ],
-  "name": "2.1.1"
+  "name": "2.1.2"
 }
