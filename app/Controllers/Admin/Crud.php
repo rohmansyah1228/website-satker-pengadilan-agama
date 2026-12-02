@@ -444,6 +444,14 @@ class Crud extends AdminController
             }
         }
 
+        if ($table === 'posts' && array_key_exists('is_archived', $data) && $this->db->fieldExists('archive_exempt', 'posts')) {
+            // dikeluarkan dari arsip lewat formulir → tidak diarsipkan otomatis lagi; diarsipkan lagi → aturan normal
+            if ((int) $data['is_archived'] === 0 && (int) ($old['is_archived'] ?? 0) === 1) {
+                $data['archive_exempt'] = 1;
+            } elseif ((int) $data['is_archived'] === 1) {
+                $data['archive_exempt'] = 0;
+            }
+        }
         if ($id) {
             $this->db->table($table)->where('id', $id)->update($data);
             $this->log('ubah', $r['singular'] . ': ' . $this->label($data + $old));

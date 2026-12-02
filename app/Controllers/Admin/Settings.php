@@ -86,8 +86,9 @@ class Settings extends AdminController
             ]],
             'tampilan' => ['Tampilan', [
                 'image_zoom' => ['Foto dapat diklik untuk dilihat besar', 'select', 'Foto di slider Beranda, berita, halaman, dan galeri bisa diklik pengunjung untuk dilihat dalam ukuran besar (layar penuh; tombol panah untuk foto berikutnya, Esc untuk menutup). Foto yang sudah bertaut ke halaman lain tetap membuka tautannya.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
-                'news_archive' => ['Arsip Berita', 'select', 'Di halaman Berita & Publikasi pengunjung dapat memilih Tahun, Bulan, mencari judul, dan beralih ke tampilan Daftar (Judul – Tanggal – Dilihat). Berita lama otomatis masuk arsip. Untuk menu "Arsip Berita", buat menu tautan ke /berita?tampilan=daftar di Menu Navigasi.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
-                'news_archive_button' => ['Tombol Arsipkan pada berita', 'select', 'Bila Ya, di menu Berita & Publikasi ada tombol Arsipkan. Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya (mis. pengumuman lowongan yang sudah lewat). Bila Tidak, semua berita tampil seperti biasa.', ['0' => 'Tidak', '1' => 'Ya']],
+                'news_archive' => ['Arsip Berita', 'select', 'Di halaman Berita & Publikasi pengunjung dapat memilih Tahun, Bulan, mencari judul, dan beralih ke tampilan Daftar (Judul – Tanggal – Dilihat). Semua berita, termasuk yang lama, bisa ditelusuri di sini. Untuk menu "Arsip Berita", buat menu tautan ke /berita?tampilan=daftar di Menu Navigasi.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
+                'news_archive_button' => ['Tombol Arsipkan pada berita', 'select', 'Untuk mengarsipkan berita satu per satu (otomatis aktif juga bila Arsip otomatis di bawah dipakai). Bila Ya, di menu Berita & Publikasi ada tombol Arsipkan. Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya (mis. pengumuman lowongan yang sudah lewat). Bila Tidak, semua berita tampil seperti biasa.', ['0' => 'Tidak', '1' => 'Ya']],
+                ...self::autoArchiveFields(),
                 'news_show_views' => ['Tampilkan jumlah dilihat', 'select', 'Jumlah dilihat tampil di halaman berita/pengumuman/artikel (mis. "1.234 kali dilihat") dan di kartu daftar berita. Kunjungan mesin pencari (bot) dan admin yang sedang masuk tidak dihitung.', ['1' => 'Ya', '0' => 'Tidak']],
                 'news_popular' => ['Kotak Berita Terpopuler', 'select', 'Menampilkan 5 berita yang paling banyak dibaca di samping daftar Berita & Publikasi.', ['0' => 'Tidak', '1' => 'Ya']],
             ]],
@@ -117,6 +118,9 @@ class Settings extends AdminController
         }
 
         $values = service('siteSettings')->all();
+        foreach (array_keys(config('SiteStructure')->postCategories) as $c) {
+            $values += ['news_auto_archive_' . $c => '0'];
+        }
         $values += ['timezone' => 'Asia/Jakarta', 'cloudflare' => '1', 'image_zoom' => '1', 'news_archive' => '1', 'news_show_views' => '1', 'news_archive_button' => '0', 'news_popular' => '0', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
         if (trim((string) ($values['lhkpn_jabatan'] ?? '')) === '') {
             $values['lhkpn_jabatan'] = \App\Libraries\LhkpnOrder::defaultText();
@@ -182,6 +186,24 @@ class Settings extends AdminController
 
         return $this->response->download('sipp-api-kantor-' . $host . '.zip', $data)
             ->setHeader('Cache-Control', 'no-store, max-age=0');
+    }
+
+    /** Pilihan "Arsip otomatis" untuk tiap kategori berita (Pengaturan → Tampilan). */
+    private static function autoArchiveFields(): array
+    {
+        $opts = ['0' => 'Tidak (manual dengan tombol Arsipkan)', '3' => '3 bulan setelah terbit', '6' => '6 bulan setelah terbit',
+            '12' => '1 tahun setelah terbit', '24' => '2 tahun setelah terbit', '36' => '3 tahun setelah terbit'];
+        $out  = [];
+        $first = true;
+        foreach (config('SiteStructure')->postCategories as $cat => $label) {
+            // keterangan cukup sekali (di kategori pertama) agar halaman tidak penuh tulisan yang sama
+            $out['news_auto_archive_' . $cat] = ['Arsip otomatis — ' . $label, 'select', $first
+                ? 'Berlaku untuk semua pilihan "Arsip otomatis": publikasi yang terbit lebih lama dari batas ini otomatis diarsipkan (dicek sekali sehari). Tetap bisa dibuka & dicari di Arsip Berita. Publikasi yang dikeluarkan admin dari arsip tidak diarsipkan ulang.'
+                : '', $opts];
+            $first = false;
+        }
+
+        return $out;
     }
 
     public function save()
@@ -288,10 +310,12 @@ class Settings extends AdminController
         }
         $this->flushPublic();
         $this->log('ubah', 'Pengaturan: ' . $groups[$tab][0]);
+        $archived = $tab === 'tampilan' && ! $errors ? auto_archive_run(true) : 0;
 
         $r = redirect()->to(admin_url('pengaturan?tab=' . $tab));
 
-        return $errors ? $r->with('error', implode('<br>', array_map('esc', $errors))) : $r->with('success', 'Pengaturan tersimpan.');
+        return $errors ? $r->with('error', implode('<br>', array_map('esc', $errors)))
+            : $r->with('success', 'Pengaturan tersimpan.' . ($archived ? ' Arsip otomatis: ' . $archived . ' berita lama diarsipkan.' : ''));
     }
 
     /**

@@ -441,13 +441,75 @@ if (! function_exists('news_archiving')) {
         static $ok = null;
         if ($ok === null) {
             try {
-                $ok = setting('news_archive_button', '0') === '1' && db_connect()->fieldExists('is_archived', 'posts');
+                $ok = (setting('news_archive_button', '0') === '1' || auto_archive_rules() !== [])
+                    && db_connect()->fieldExists('is_archived', 'posts');
             } catch (\Throwable) {
                 $ok = false;
             }
         }
 
         return $ok;
+    }
+}
+
+if (! function_exists('auto_archive_rules')) {
+    /**
+     * Arsip otomatis per kategori (Pengaturan → Tampilan): [kategori => jumlah bulan setelah terbit].
+     *
+     * @return array<string, int>
+     */
+    function auto_archive_rules(): array
+    {
+        $rules = [];
+        foreach (array_keys(config('SiteStructure')->postCategories) as $cat) {
+            $m = (int) setting('news_auto_archive_' . $cat, '0');
+            if (in_array($m, [3, 6, 12, 24, 36], true)) {
+                $rules[$cat] = $m;
+            }
+        }
+
+        return $rules;
+    }
+}
+
+if (! function_exists('auto_archive_run')) {
+    /**
+     * Arsipkan berita yang umurnya melewati batas kategori. Berjalan paling banyak sekali sehari
+     * (dipicu kunjungan pertama hari itu, tanpa cron), atau langsung bila $force (saat pengaturan disimpan).
+     * Berita yang pernah dikeluarkan admin dari arsip (archive_exempt = 1) tidak disentuh.
+     *
+     * @return int jumlah berita yang diarsipkan
+     */
+    function auto_archive_run(bool $force = false): int
+    {
+        $today = date('Y-m-d');
+        if (! $force && cache('auto_archive_day') === $today) {
+            return 0;
+        }
+        cache()->save('auto_archive_day', $today, 86400 * 2);
+        $rules = auto_archive_rules();
+        if (! $rules) {
+            return 0;
+        }
+        $db = db_connect();
+        if (! $db->fieldExists('archive_exempt', 'posts')) {
+            return 0; // pembaruan database belum dijalankan
+        }
+        $total = 0;
+        foreach ($rules as $cat => $months) {
+            $db->table('posts')->set('is_archived', 1)
+                ->where(['status' => 'published', 'is_archived' => 0, 'archive_exempt' => 0, 'category' => $cat])
+                ->where('published_at <', date('Y-m-d H:i:s', strtotime("-{$months} months")))
+                ->update();
+            $total += $db->affectedRows();
+        }
+        if ($total > 0) {
+            cache()->deleteMatching('home_blocks_*');
+            \App\Controllers\Sitemap::flush();
+            \App\Libraries\ActivityLog::add('Arsip otomatis', $total . ' berita melewati batas umur kategori', ['id' => null, 'username' => 'sistem']);
+        }
+
+        return $total;
     }
 }
 

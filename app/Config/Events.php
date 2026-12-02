@@ -86,3 +86,15 @@ Events::on('pre_system', static function (): void {
         }
     }
 });
+
+// Arsip otomatis berita per kategori (Pengaturan → Tampilan): dicek sekali sehari saat ada kunjungan, tanpa cron
+Events::on('post_controller_constructor', static function (): void {
+    if (is_cli() || ! is_file(ROOTPATH . '.env') || ! function_exists('auto_archive_run')) {
+        return;
+    }
+    try {
+        auto_archive_run();
+    } catch (\Throwable $e) {
+        log_message('error', 'Arsip otomatis gagal: ' . $e->getMessage());
+    }
+});

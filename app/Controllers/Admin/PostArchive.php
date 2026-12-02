@@ -18,7 +18,11 @@ class PostArchive extends AdminController
             throw PageNotFoundException::forPageNotFound();
         }
         $on = empty($post['is_archived']);
-        $this->db->table('posts')->where('id', $id)->update(['is_archived' => $on ? 1 : 0]);
+        $upd = ['is_archived' => $on ? 1 : 0];
+        if ($this->db->fieldExists('archive_exempt', 'posts')) {
+            $upd['archive_exempt'] = $on ? 0 : 1; // dikeluarkan admin → tidak diarsipkan otomatis lagi
+        }
+        $this->db->table('posts')->where('id', $id)->update($upd);
         $this->log($on ? 'Arsipkan' : 'Keluarkan dari arsip', 'Berita: ' . $post['title']);
         $this->flushPublic();
         $back = previous_url();
