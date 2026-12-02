@@ -1,9 +1,23 @@
 {
-  "build": 41,
+  "build": 42,
   "version": "2026-12-02",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 42,
+      "name": "2.1.5",
+      "version": "2026-12-02",
+      "notes": "Menu otomatis: Arsip Berita & Arsip Pengumuman (mengikuti pilihan Arsip Berita), Artikel & Arsip Artikel (mengikuti Kanal Artikel) dibuat sendiri di bawah Berita & Publikasi saat update/instalasi, dan disembunyikan bila fiturnya dimatikan. Menu buatan satker tidak dibuat dobel; di Pengaturan → Tampilan ada kotak Menu otomatis dengan tombol \"Jadikan otomatis\" untuk mengarahkan menu arsip buatan satker. Perbaikan: instalasi baru kini mendapat menu Galeri Video & Pengumuman Badilag & MA.",
+      "files": [
+        "app/Config/Routes.php",
+        "app/Controllers/Admin/Settings.php",
+        "app/Controllers/Install.php",
+        "app/Database/Migrations/2026-12-02-000027_FeatureMenus.php",
+        "app/Libraries/FeatureMenus.php",
+        "app/Views/admin/settings.php"
+      ]
+    },
     {
       "build": 41,
       "name": "2.1.4",
@@ -737,5 +751,5 @@
       ]
     }
   ],
-  "name": "2.1.4"
+  "name": "2.1.5"
 }
