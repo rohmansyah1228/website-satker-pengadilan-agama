@@ -207,6 +207,12 @@ class Settings extends AdminController
         } else {
             $parent = $db->table('menus')->where('parent_id', null)->groupStart()->where('url', '/berita')->orLike('label', 'Berita', 'after')->groupEnd()
                 ->orderBy('sort')->get(1)->getRowArray();
+            // sudah ada menu berlabel "Artikel" (mis. sisa website lama): jangan dibuat dobel
+            if ($db->table('menus')->where('parent_id', $parent['id'] ?? null)->where('LOWER(label)', 'artikel')->countAllResults() > 0) {
+                \App\Libraries\MenuTree::flush();
+
+                return;
+            }
             $sort = (int) ($db->table('menus')->selectMax('sort', 'm')->where('parent_id', $parent['id'] ?? null)->get()->getRow()->m ?? 0) + 1;
             $db->table('menus')->insert(['parent_id' => $parent['id'] ?? null, 'label' => 'Artikel', 'type' => 'route', 'url' => '/berita/kategori/artikel',
                 'sort' => $sort, 'is_active' => 1, 'new_tab' => 0, 'is_required' => 0]);
@@ -245,6 +251,7 @@ class Settings extends AdminController
         }
         $values = [];
         $errors = [];
+        $artikelBefore = articles_enabled() ? '1' : '0'; // nilai lama (termasuk bawaan otomatis) untuk menu Artikel
         foreach ($groups[$tab][1] as $key => [$label, $type]) {
             if ($type === 'image') {
                 $f = $this->request->getFile($key);
@@ -337,7 +344,8 @@ class Settings extends AdminController
         $this->flushPublic();
         $this->log('ubah', 'Pengaturan: ' . $groups[$tab][0]);
         $archived = $tab === 'tampilan' && ! $errors ? auto_archive_run(true) : 0;
-        if ($tab === 'tampilan' && isset($values['artikel_aktif'])) {
+        // menu Artikel hanya disesuaikan bila pilihan kanalnya benar-benar diubah (menu yang diatur admin tidak diganggu)
+        if ($tab === 'tampilan' && isset($values['artikel_aktif']) && $values['artikel_aktif'] !== $artikelBefore) {
             $this->syncArticleMenu($values['artikel_aktif'] === '1');
         }
 

@@ -14,8 +14,14 @@ class HomeBlocks
             $b->where('is_active', 1);
         }
         $out = [];
+        $publicCats = $activeOnly ? public_post_categories() : [];
         foreach ($b->get()->getResultArray() as $r) {
             $r['settings'] = json_decode((string) $r['settings'], true) ?: [];
+            // blok berita khusus kanal yang dinonaktifkan (mis. Artikel) tidak ditampilkan di Beranda
+            $cat = (string) ($r['settings']['category'] ?? '');
+            if ($activeOnly && $r['type'] === 'news' && $cat !== '' && ! isset($publicCats[$cat])) {
+                continue;
+            }
             $r['children'] = [];
             $out[]         = $r;
         }
