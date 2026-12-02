@@ -33,8 +33,8 @@ class Archive extends BaseController
         $base = fn () => hide_disabled_categories($this->db->table('posts'))
             ->where(['status' => 'published', 'is_archived' => 1])->where('published_at <=', $now);
 
-        $year  = (int) $this->request->getGet('tahun');
-        $month = $year ? (int) $this->request->getGet('bulan') : 0;
+        $year  = get_int('tahun');
+        $month = $year ? get_int('bulan') : 0;
         $month = $month >= 1 && $month <= 12 ? $month : 0;
         $q     = trim(mb_substr(get_str('cari'), 0, 100));
 
@@ -56,10 +56,10 @@ class Archive extends BaseController
             $b->where('published_at >=', $from)->where('published_at <=', $to);
         }
         if ($q !== '') {
-            $b->groupStart()->like('title', $q)->orLike('excerpt', $q)->groupEnd();
+            $b->groupStart()->like('title', like_text($q))->orLike('excerpt', like_text($q))->groupEnd();
         }
         $total = (clone $b)->countAllResults();
-        $page  = max(1, (int) $this->request->getGet('page'));
+        $page  = max(1, get_int('page'));
         $page  = min($page, max(1, (int) ceil($total / self::PER_PAGE)));
         $rows  = $b->select('slug, title, category, published_at, views')->orderBy('published_at', 'DESC')
             ->get(self::PER_PAGE, ($page - 1) * self::PER_PAGE)->getResultArray();

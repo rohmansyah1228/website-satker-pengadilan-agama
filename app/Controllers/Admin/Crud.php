@@ -57,7 +57,7 @@ class Crud extends AdminController
         if ($q !== '' && ! empty($r['search'])) {
             $b->groupStart();
             foreach ($r['search'] as $i => $col) {
-                $i === 0 ? $b->like($col, $q) : $b->orLike($col, $q);
+                $i === 0 ? $b->like($col, like_text($q)) : $b->orLike($col, like_text($q));
             }
             $b->groupEnd();
         }

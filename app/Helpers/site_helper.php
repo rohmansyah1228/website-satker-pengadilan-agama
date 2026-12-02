@@ -452,6 +452,27 @@ if (! function_exists('news_archiving')) {
     }
 }
 
+if (! function_exists('like_text')) {
+    /**
+     * Kata kunci pencarian untuk LIKE: tanda % dan _ dicari sebagai huruf biasa, bukan "sembarang huruf"
+     * (CodeIgniter menambahkan ESCAPE '!' tetapi tidak meloloskan isinya).
+     */
+    function like_text(string $s): string
+    {
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $s);
+    }
+}
+
+if (! function_exists('get_int')) {
+    /** Angka dari alamat (?tahun=2025); isian berbentuk daftar (?tahun[]=…) atau teks dianggap 0. */
+    function get_int(string $key): int
+    {
+        $v = get_str($key);
+
+        return ctype_digit($v) ? (int) $v : 0;
+    }
+}
+
 if (! function_exists('articles_enabled')) {
     /**
      * Kanal "Artikel & Makalah" (kategori artikel) aktif? Pengaturan → Tampilan.

@@ -7,6 +7,8 @@ $catName  = $categories[$cat] ?? $cat;
 $archive  = setting('news_archive', '1') === '1';
 $py       = (int) substr((string) $post['published_at'], 0, 4);
 $pm       = (int) substr((string) $post['published_at'], 5, 2);
+// halaman Arsip kategori ini (Arsip Berita / Pengumuman / Artikel) bila fitur Arsipkan dipakai
+$arsipPage = news_archiving() && isset(\App\Controllers\Archive::PAGES[$cat]);
 $arsipUrl = static fn (array $q) => site_url('berita/kategori/' . $cat) . '?' . http_build_query($q + ['tampilan' => 'daftar']);
 ?>
     <a href="<?= site_url('berita/kategori/' . $cat) ?>" class="btn btn-outline-success mb-4"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Kembali ke <?= esc($catName) ?></a>
@@ -28,6 +30,9 @@ $arsipUrl = static fn (array $q) => site_url('berita/kategori/' . $cat) . '?' . 
                 </p>
                 <?php if ($post['image']): ?>
                     <img src="<?= media_url($post['image']) ?>" alt="<?= esc($post['image_alt'] ?: $post['title'], 'attr') ?>" class="img-fluid rounded mb-4 w-100" style="max-height: 420px; object-fit: cover;" fetchpriority="high">
+                <?php endif ?>
+                <?php if (! empty($post['is_archived']) && news_archiving()): ?>
+                    <p class="small text-secondary border rounded-2 px-3 py-2 mb-4"><i class="bi bi-archive me-1" aria-hidden="true"></i>Publikasi ini sudah diarsipkan<?= $arsipPage ? ' — <a href="' . site_url('arsip/' . $cat) . '">lihat ' . esc(mb_strtolower(\App\Controllers\Archive::PAGES[$cat])) . '</a>' : '' ?>.</p>
                 <?php endif ?>
                 <div class="prose"><?= $post['content'] ?></div>
                 <?php if (! empty($prev) || ! empty($next)): ?>
@@ -53,12 +58,13 @@ $arsipUrl = static fn (array $q) => site_url('berita/kategori/' . $cat) . '?' . 
             </div>
             <?php if ($archive && $py > 2000): ?>
                 <nav class="bg-white p-4 rounded-3 shadow-sm mt-4" aria-labelledby="arsipJudul">
-                    <h2 id="arsipJudul" class="font-display h6 fw-bold text-pa-primary border-bottom pb-2"><i class="bi bi-archive me-1" aria-hidden="true"></i>Arsip</h2>
+                    <h2 id="arsipJudul" class="font-display h6 fw-bold text-pa-primary border-bottom pb-2"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Telusuri</h2>
                     <ul class="list-unstyled mb-0 small">
                         <li class="py-1"><a href="<?= $arsipUrl(['tahun' => $py, 'bulan' => $pm]) ?>" class="text-decoration-none"><?= esc($catName) ?> <?= bulan_id($pm) ?> <?= $py ?></a></li>
                         <li class="py-1"><a href="<?= $arsipUrl(['tahun' => $py]) ?>" class="text-decoration-none"><?= esc($catName) ?> tahun <?= $py ?></a></li>
                         <li class="py-1"><a href="<?= $arsipUrl([]) ?>" class="text-decoration-none">Semua <?= esc(mb_strtolower($catName)) ?></a></li>
                         <li class="py-1"><a href="<?= site_url('berita') . '?' . http_build_query(['tahun' => $py, 'bulan' => $pm, 'tampilan' => 'daftar']) ?>" class="text-decoration-none">Semua publikasi <?= bulan_id($pm) ?> <?= $py ?></a></li>
+                        <?php if ($arsipPage): ?><li class="py-1"><a href="<?= site_url('arsip/' . $cat) ?>" class="text-decoration-none"><i class="bi bi-archive me-1" aria-hidden="true"></i><?= esc(\App\Controllers\Archive::PAGES[$cat]) ?></a></li><?php endif ?>
                     </ul>
                 </nav>
             <?php endif ?>

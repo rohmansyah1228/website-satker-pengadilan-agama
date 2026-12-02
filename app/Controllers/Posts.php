@@ -14,8 +14,8 @@ class Posts extends BaseController
         $archive = setting('news_archive', '1') === '1';
         $rq      = $this->request;
         // pilihan arsip: tahun, bulan, kata kunci, tampilan (kartu | daftar)
-        $year  = $archive ? (int) $rq->getGet('tahun') : 0;
-        $month = $archive && $year ? (int) $rq->getGet('bulan') : 0;
+        $year  = $archive ? get_int('tahun') : 0;
+        $month = $archive && $year ? get_int('bulan') : 0;
         $month = $month >= 1 && $month <= 12 ? $month : 0;
         $q     = $archive ? trim(mb_substr(get_str('cari'), 0, 100)) : '';
         $list  = $archive && get_str('tampilan') === 'daftar';
@@ -37,9 +37,9 @@ class Posts extends BaseController
             $year = $month = 0;
         }
         if ($q !== '') {
-            $b->groupStart()->like('title', $q)->orLike('excerpt', $q)->groupEnd();
+            $b->groupStart()->like('title', like_text($q))->orLike('excerpt', like_text($q))->groupEnd();
         }
-        $page    = max(1, (int) $rq->getGet('page'));
+        $page    = max(1, get_int('page'));
         $perPage = $list ? 20 : 9;
         $total   = (clone $b)->countAllResults();
         $page    = min($page, max(1, (int) ceil($total / $perPage))); // nomor halaman melebihi jumlah → halaman terakhir

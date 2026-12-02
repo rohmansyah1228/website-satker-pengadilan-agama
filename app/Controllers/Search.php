@@ -21,7 +21,7 @@ class Search extends BaseController
 
                 return mb_stripos(preg_replace('/\s+/u', ' ', $text), $q) !== false;
             };
-            foreach ($db->table('pages')->where('status', 'published')->groupStart()->like('title', $q)->orLike('content', $q)->groupEnd()
+            foreach ($db->table('pages')->where('status', 'published')->groupStart()->like('title', like_text($q))->orLike('content', like_text($q))->groupEnd()
                 ->get(200)->getResultArray() as $p) {
                 if (! $visible($p['title'], (string) $p['content']) || count(array_filter($results, static fn ($r) => $r['type'] === 'Halaman')) >= 30) {
                     continue;
@@ -29,7 +29,7 @@ class Search extends BaseController
                 $results[] = ['type' => 'Halaman', 'title' => $p['title'], 'url' => site_url("{$p['section']}/{$p['slug']}"), 'snippet' => plain_excerpt($p['content'], 180)];
             }
             foreach (hide_disabled_categories($db->table('posts'))->where('status', 'published')->where('published_at <=', date('Y-m-d H:i:s'))
-                ->groupStart()->like('title', $q)->orLike('content', $q)->orLike('excerpt', $q)->groupEnd()
+                ->groupStart()->like('title', like_text($q))->orLike('content', like_text($q))->orLike('excerpt', like_text($q))->groupEnd()
                 ->orderBy('published_at', 'DESC')->get(300)->getResultArray() as $p) {
                 if (! $visible($p['title'], (string) $p['excerpt'], (string) $p['content'])) {
                     continue;
@@ -44,7 +44,7 @@ class Search extends BaseController
             // Agenda Kegiatan (bila halamannya dipasang): judul, tempat, yang menghadiri, penyelenggara
             $agPage = \App\Libraries\Agenda::page();
             if ($agPage && $db->tableExists('agendas')) {
-                foreach ($db->table('agendas')->where('is_active', 1)->groupStart()->like('title', $q)->orLike('place', $q)->orLike('attendees', $q)->orLike('organizer', $q)->groupEnd()
+                foreach ($db->table('agendas')->where('is_active', 1)->groupStart()->like('title', like_text($q))->orLike('place', like_text($q))->orLike('attendees', like_text($q))->orLike('organizer', like_text($q))->groupEnd()
                     ->orderBy('date', 'DESC')->get(10)->getResultArray() as $a) {
                     $results[] = ['type' => 'Agenda', 'title' => $a['title'],
                         'url' => site_url($agPage['section'] . '/' . $agPage['slug']) . '?' . http_build_query(['tahun' => (int) substr($a['date'], 0, 4), 'bulan' => (int) substr($a['date'], 5, 2)]),
@@ -59,7 +59,7 @@ class Search extends BaseController
                 }
             }
             foreach ($db->table('documents d')->select('d.title, d.year, t.code, t.name')->join('doc_types t', 't.id = d.doc_type_id')
-                ->groupStart()->like('d.title', $q)->orLike('t.name', $q)->orLike('t.code', $q)->groupEnd()
+                ->groupStart()->like('d.title', like_text($q))->orLike('t.name', like_text($q))->orLike('t.code', like_text($q))->groupEnd()
                 ->orderBy('d.year', 'DESC')->get(30)->getResultArray() as $d) {
                 if (isset($pagesByDoc[$d['code']])) {
                     $results[] = ['type' => 'Dokumen', 'title' => $d['title'], 'url' => $pagesByDoc[$d['code']], 'snippet' => $d['name'] . ' — Tahun ' . $d['year']];
