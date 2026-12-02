@@ -484,14 +484,14 @@ class Crud extends AdminController
         $mode    = $s['display'] ?? 'auto';
         $msgs    = [];
         if ($w < 1000) {
-            $msgs[] = "gambar hanya {$w}×{$h} px sehingga akan tampak pecah di layar lebar (disarankan lebar minimal 1200 px)";
+            $msgs[] = "gambar hanya {$w}×{$h} px sehingga akan tampak pecah di layar lebar (disarankan lebar minimal 1200 px / 31,8 cm pada 96 dpi)";
         }
         if ($mode === 'latar' && ($ratio < 2.0 || $ratio > 2.6)) {
-            $msgs[] = "untuk Foto latar disarankan 1600×700 px, gambar ini {$w}×{$h} px sehingga sebagian akan terpotong";
+            $msgs[] = "untuk Foto latar disarankan 1600×700 px (42,3×18,5 cm, perbandingan 16:7), gambar ini {$w}×{$h} px sehingga sebagian akan terpotong";
         } elseif ($mode === 'auto' && $ratio > 2.8) {
-            $msgs[] = "gambar {$w}×{$h} px sangat lebar sehingga tampil kecil di HP; pertimbangkan mengisi Gambar khusus HP (1080×810 px)";
+            $msgs[] = "gambar {$w}×{$h} px sangat lebar sehingga tampil kecil di HP; pertimbangkan mengisi Gambar khusus HP (1080×810 px / 28,6×21,4 cm)";
         } elseif ($mode === 'samping' && ($ratio < 1.2 || $ratio > 2.0)) {
-            $msgs[] = "untuk Gambar di samping disarankan 1200×800 px, gambar ini {$w}×{$h} px";
+            $msgs[] = "untuk Gambar di samping disarankan 1200×800 px (31,8×21,2 cm, perbandingan 3:2), gambar ini {$w}×{$h} px";
         }
 
         return $msgs ? 'Catatan slide: ' . implode('; ', $msgs) . '.' : null;

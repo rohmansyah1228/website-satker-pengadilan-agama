@@ -45,6 +45,7 @@ $isLive  = ($row['status'] ?? 'published') === 'published' && ($row['is_active']
 <?php endif ?>
 <?php if ($locked): ?><div class="alert alert-info small"><i class="bi bi-lock-fill" aria-hidden="true"></i> Data bawaan SK 2722/2026 — sebagian isian dikunci.</div><?php endif ?>
 <?php if (! empty($layout['intro'])): ?><div class="alert alert-light border small py-2"><i class="bi bi-info-circle text-pa-primary me-1" aria-hidden="true"></i><?= esc($layout['intro']) ?></div><?php endif ?>
+<?php if (! empty($layout['guide'])): ?><?= view($layout['guide']) ?><?php endif ?>
 
 <form action="<?= $id ? admin_url("data/{$key}/{$id}") : admin_url("data/{$key}/baru") ?>" method="post" enctype="multipart/form-data" novalidate>
     <?= csrf_field() ?>
