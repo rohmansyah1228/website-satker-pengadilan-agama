@@ -809,3 +809,13 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
     .video-compact-xs :is(h3, .h6, .fw-semibold) { font-size: .8rem !important; line-height: 1.25; }
     .video-compact-xs .small { font-size: .7rem !important; }
 }
+
+/* Indeks survei: label periode (mis. "Triwulan III Tahun 2026") dibuat menonjol */
+.survey-period {
+    display: inline-flex; align-items: center; font-weight: 700; font-size: 1rem; letter-spacing: .2px;
+    padding: .45rem 1.1rem; border-radius: 2rem; border: 2px solid var(--pa-secondary, #ff9900);
+    background: #fff8ec; color: var(--pa-primary, #056e4f);
+}
+.survey-period .bi { color: var(--pa-secondary, #ff9900); }
+.survey-period.on-dark { background: rgba(255, 255, 255, .12); color: #fff; }
+@media (max-width: 575.98px) { .survey-period { font-size: .88rem; padding: .35rem .9rem; } }
