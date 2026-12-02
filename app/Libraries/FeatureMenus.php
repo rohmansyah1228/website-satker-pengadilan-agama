@@ -86,12 +86,12 @@ class FeatureMenus
      * sehingga ikut tampil/tersembunyi mengikuti Pengaturan. Menu yang belum ada dibuat.
      * Menu khusus (mis. arsip per tahun) tidak diubah.
      *
-     * @return array{diubah:int,dibuat:int}
+     * @return array{diubah:int,dibuat:int,grup:list<string>,gagal:list<string>}
      */
     public static function adopt(): array
     {
         $db  = db_connect();
-        $res = ['diubah' => 0, 'dibuat' => 0];
+        $res = ['diubah' => 0, 'dibuat' => 0, 'grup' => [], 'gagal' => []];
         foreach (self::status() as $s) {
             if (! $s['on'] || $s['state'] === 'otomatis') {
                 continue;
@@ -100,10 +100,16 @@ class FeatureMenus
             if ($ids) {
                 $db->table('menus')->whereIn('id', $ids)->update(['type' => 'route', 'url' => $s['url'], 'page_id' => null, 'is_active' => 1]);
                 $res['diubah'] += count($ids);
+            } elseif (array_filter($s['own'], static fn ($m) => $m['type'] === 'none')) {
+                $res['grup'][] = $s['label']; // grup menu buatan satker berlabel sama: jangan dibuat dobel
             } else {
                 $before = $db->table('menus')->countAllResults();
                 self::ensure($s['label'], $s['url'], true, true);
-                $res['dibuat'] += $db->table('menus')->countAllResults() - $before > 0 ? 1 : 0;
+                if ($db->table('menus')->countAllResults() > $before) {
+                    $res['dibuat']++;
+                } else {
+                    $res['gagal'][] = $s['label'];
+                }
             }
         }
         self::flush();
@@ -222,12 +228,25 @@ class FeatureMenus
         return array_intersect_assoc(array_map('strval', $w), array_map(static fn ($v) => is_string($v) ? $v : '', $h)) === $w;
     }
 
+    /** Menu induk "Berita & Publikasi" (juga bila diganti nama/alamatnya oleh satker). */
     private static function parent(): ?array
     {
         $db = db_connect();
+        if ($p = $db->table('menus')->where('parent_id', null)->where('url', '/berita')->orderBy('sort')->get(1)->getRowArray()) {
+            return $p;
+        }
+        // induk yang berisi sub-menu ke /berita
+        $c = $db->table('menus')->where('parent_id IS NOT NULL', null, false)->where('type', 'route')->where('url', '/berita')->orderBy('sort')->get(1)->getRowArray();
+        if ($c && ($p = $db->table('menus')->where('id', $c['parent_id'])->where('parent_id', null)->get()->getRowArray())) {
+            return $p;
+        }
+        foreach (['berita', 'publikasi'] as $w) {
+            if ($p = $db->table('menus')->where('parent_id', null)->where("LOWER(label) LIKE '%{$w}%'", null, false)->orderBy('sort')->get(1)->getRowArray()) {
+                return $p;
+            }
+        }
 
-        return $db->table('menus')->where('parent_id', null)->where('url', '/berita')->orderBy('sort')->get(1)->getRowArray()
-            ?: ($db->table('menus')->where('parent_id', null)->like('label', 'Berita', 'after')->orderBy('sort')->get(1)->getRowArray() ?: null);
+        return null;
     }
 
     private static function flush(): void

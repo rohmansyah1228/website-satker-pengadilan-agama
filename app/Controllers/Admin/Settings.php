@@ -217,10 +217,23 @@ class Settings extends AdminController
         $r = \App\Libraries\FeatureMenus::adopt();
         $this->flushPublic();
         $this->log('ubah', 'Menu otomatis: ' . $r['diubah'] . ' menu diarahkan, ' . $r['dibuat'] . ' menu dibuat');
+        $to   = redirect()->to(admin_url('pengaturan?tab=tampilan') . '#menu-otomatis');
+        $note = [];
+        if ($r['grup']) {
+            $note[] = 'Tidak dibuat karena sudah ada grup menu buatan satker dengan nama yang sama: ' . implode(', ', $r['grup'])
+                . '. Bila ingin, tambahkan sub-menu ke grup itu (Alamat internal sesuai tabel) atau ganti nama grupnya, lalu klik lagi.';
+        }
+        if ($r['gagal']) {
+            $note[] = 'Tidak bisa dibuat karena menu induk "Berita & Publikasi" tidak ditemukan: ' . implode(', ', $r['gagal'])
+                . '. Tambahkan lewat Menu Navigasi (Alamat internal sesuai tabel).';
+        }
+        if ($r['diubah'] + $r['dibuat']) {
+            $to->with('success', 'Menu otomatis: ' . $r['diubah'] . ' menu buatan satker diarahkan ke halaman standar, ' . $r['dibuat'] . ' menu baru dibuat. Menu ini sekarang tampil/tersembunyi mengikuti Pengaturan.');
+        } elseif (! $note) {
+            $to->with('success', 'Semua menu sudah otomatis.');
+        }
 
-        return redirect()->to(admin_url('pengaturan?tab=tampilan') . '#menu-otomatis')->with('success', $r['diubah'] + $r['dibuat']
-            ? 'Menu otomatis: ' . $r['diubah'] . ' menu buatan satker diarahkan ke halaman standar, ' . $r['dibuat'] . ' menu baru dibuat. Menu ini sekarang tampil/tersembunyi mengikuti Pengaturan.'
-            : 'Semua menu sudah otomatis.');
+        return $note ? $to->with('warning', implode(' ', $note)) : $to;
     }
 
     public function save()
