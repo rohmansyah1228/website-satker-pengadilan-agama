@@ -404,9 +404,13 @@ class AnnouncementFeed
         if (! function_exists('curl_init')) {
             throw new \RuntimeException('ekstensi PHP cURL belum aktif');
         }
-        \App\Libraries\UrlGuard::assertPublic($url);
-        $ch  = curl_init($url);
-        $buf = '';
+        // sumber resmi: bila DNS hosting membelokkan alamat (mis. ke 127.0.0.1), pakai alamat dari DNS publik
+        $pins = \App\Libraries\UrlGuard::assertPublic($url, true);
+        $ch   = curl_init($url);
+        $buf  = '';
+        if ($pins) {
+            curl_setopt($ch, CURLOPT_RESOLVE, $pins);
+        }
         curl_setopt_array($ch, [
             CURLOPT_FOLLOWLOCATION  => true,
             CURLOPT_MAXREDIRS       => 4,
