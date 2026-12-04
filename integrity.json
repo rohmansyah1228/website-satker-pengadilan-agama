@@ -1,6 +1,6 @@
 {
-    "build": 43,
-    "name": "2.1.6",
+    "build": 44,
+    "name": "2.1.7",
     "algo": "sha256-lf",
     "files": {
         ".env.example": "b7ad38f2a85335625cdd59a9c31174172d7918d159ccc70b6c7e946c98ea556f",
@@ -143,7 +143,7 @@
         "app/Libraries/AdminAuth.php": "9cd9edc0457e5f3ad09ea2b78371c897212873ce11f4bf2037cf8630eabad314",
         "app/Libraries/Agenda.php": "b2878bb0eeeb3592c50ab010d05536db33b1e7d9d4646e997950d1cf1e237f65",
         "app/Libraries/AgentInfo.php": "2fdf349b72318a5529a5feadc17313cb3a9cc2b000780b233ac8ba26ed3d228d",
-        "app/Libraries/AnnouncementFeed.php": "0306f3c1b7ac2ddbd12ef4953fdc0d7a69c583ee944bac20e7d205dc00926091",
+        "app/Libraries/AnnouncementFeed.php": "8612b76875b8c62cf6a1e019e84cc4a38dd40514d9024131b3a7736a884847f1",
         "app/Libraries/Backup.php": "1b1e405b3634ca6bd1d43643872ac4fed99fd89634742538e2ba6961a4970e7d",
         "app/Libraries/Compliance.php": "ed422f8a9e2403471c9a4355031285b139bc0076eaa5d05b0b06b78fdd0de791",
         "app/Libraries/FeatureMenus.php": "4fd7fbdc25096bfe6931bc8eea1ac5c35b0852e1202c5406ffec7a4fb3f602fa",
@@ -166,7 +166,7 @@
         "app/Libraries/Turnstile.php": "542f38b35da8dd8af73d7baec006ec5a00e3c6ca7b65adff6ccbf7482f7f5000",
         "app/Libraries/Updater.php": "db1b4dff1db1e8f5eb0bb3c2306b5c44c1a0c0f16ed0167528016070257462ba",
         "app/Libraries/Uploader.php": "c23c4415a642219b6a608bc3d69144c0e09772c60b1992e3ab0a6e1d8d3621c2",
-        "app/Libraries/UrlGuard.php": "4e6086dab4f8f8441f8fa1068cddcde13121220c5dd1c12eb665a6575f851457",
+        "app/Libraries/UrlGuard.php": "b29749ece24429704bb0fb8511dfd7865d425ed1ad1a2ea954a82c75e71ba12e",
         "app/Libraries/VersionCheck.php": "af670dc4c263493b6aec14f0858a83d161ebef66083ae4157b846a57c8cfbe60",
         "app/Libraries/VisitorStats.php": "db03d168ec817e3d0be96b919e0cc7ce2376b7dad0c7dc16bbf51af0891df5c0",
         "app/Libraries/ZipWriter.php": "a28fb1f799681bc3e386d8ebc1abab5700cceca57a6d5e8575375eb70080ee8b",

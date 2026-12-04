@@ -1,9 +1,19 @@
 {
-  "build": 43,
-  "version": "2026-12-02",
+  "build": 44,
+  "version": "2026-12-04",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 44,
+      "name": "2.1.7",
+      "version": "2026-12-04",
+      "notes": "Pengumuman Badilag & MA: bila DNS hosting membelokkan domain resmi (mahkamahagung.go.id / badilag.net) ke alamat internal seperti 127.0.0.1, website menanyakan alamat yang benar ke DNS publik Google/Cloudflare lewat HTTPS lalu menghubunginya langsung. Pengaman tetap memeriksa alamat yang dihubungi; domain lain tetap ditolak.",
+      "files": [
+        "app/Libraries/AnnouncementFeed.php",
+        "app/Libraries/UrlGuard.php"
+      ]
+    },
     {
       "build": 43,
       "name": "2.1.6",
@@ -774,5 +784,5 @@
       ]
     }
   ],
-  "name": "2.1.6"
+  "name": "2.1.7"
 }
