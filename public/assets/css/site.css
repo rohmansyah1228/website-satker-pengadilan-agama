@@ -952,3 +952,25 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
     .emp-card__img { width: 84px; height: 84px; }
     .emp-card__name { font-size: .88rem; }
 }
+/* bagan: gambar latar unggahan (dipudarkan agar nama tetap terbaca) */
+.org-scroll--bg { background: linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)), var(--org-bg) center / cover no-repeat; }
+.org-chart.org-capture { padding: 36px 44px; background: #fff; }
+.org-scroll--bg .org-chart.org-capture { background: linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)), var(--org-bg) center / cover no-repeat; }
+.org-poster-title { text-align: center; margin-bottom: 1.6rem; }
+.org-poster-title__a { font-family: var(--bs-font-sans-serif); font-weight: 800; font-size: 1.9rem; letter-spacing: .06em; text-transform: uppercase; color: var(--pa-primary-dark); line-height: 1.15; }
+.org-poster-title__b { font-weight: 700; font-size: 1.15rem; text-transform: uppercase; color: var(--pa-secondary-hover); letter-spacing: .04em; }
+/* halaman bagan tersendiri */
+.org-page { background: #eef4f1; min-height: 100vh; }
+.org-page__bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; background: var(--pa-primary); }
+.org-page__main { padding: 1rem; }
+.org-block--full { margin: 0 !important; }
+.org-block--full .org-scroll { padding: 1.75rem 1.25rem 2rem; min-height: calc(100vh - 11rem); }
+.org-block--full .org-hint { display: none; }
+@media print {
+    @page { size: A3 landscape; margin: 8mm; }
+    .org-page__bar, .org-tools, .org-hint, .org-block > p.small, .org-dialog { display: none !important; }
+    .org-page, .org-page__main { background: #fff !important; padding: 0 !important; }
+    .org-scroll { border: 0 !important; overflow: visible !important; padding: 0 !important; min-height: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .org-scroll--bg { padding: 6mm !important; }
+    .org-card__title, .org-count, .org-person__img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -59,6 +59,29 @@ class Site extends BaseController
         return $this->render('site/page', $data);
     }
 
+    /** Halaman bagan struktur organisasi tersendiri (lebar penuh, bisa diunduh/cetak): /{bagian}/{halaman}/bagan */
+    public function chart(string $section, string $slug)
+    {
+        $page = $this->db->table('pages')->where(['section' => $section, 'slug' => $slug])->get()->getRowArray();
+        if (! $page || ($page['status'] !== 'published' && ! admin_user())) {
+            return $this->notFound();
+        }
+        $blocks = (new \App\Libraries\PageBlocks())->decode($page);
+        $want   = (int) ($this->request->getGet('b') ?? -1);
+        $block  = null;
+        foreach ($blocks as $i => $b) {
+            if ($b['type'] === 'simtepa' && ($b['view'] ?? 'bagan') === 'bagan' && ($want < 0 || $want === $i)) {
+                $block = $b;
+                break;
+            }
+        }
+        if (! $block) {
+            return $this->notFound();
+        }
+
+        return view('site/chart_full', ['page' => $page, 'b' => $block]);
+    }
+
     /** Profil lengkap seorang pegawai: /{bagian}/{halaman-pegawai}/{id} */
     public function employee(string $section, string $slug, int $id)
     {

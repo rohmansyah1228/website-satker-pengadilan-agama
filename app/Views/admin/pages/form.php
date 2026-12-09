@@ -95,7 +95,7 @@
                     </div>
                     <input type="hidden" name="blocks_json" id="pbJson" value="">
                     <script type="application/json" id="pbData"><?= json_encode(array_values($blocks), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
-                    <script type="application/json" id="pbConfig"><?= json_encode(['types' => $blockTypes, 'sizes' => $sizes, 'aligns' => $aligns, 'simtepaGroups' => \App\Libraries\SimtepaStructure::GROUPS], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+                    <script type="application/json" id="pbConfig"><?= json_encode(['types' => $blockTypes, 'sizes' => $sizes, 'aligns' => $aligns, 'simtepaGroups' => \App\Libraries\SimtepaStructure::GROUPS, 'mediaBase' => rtrim(base_url(), '/') . '/'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
                 </fieldset>
                 <div class="mb-0">
                     <label for="image" class="form-label fw-semibold">Gambar Sampul Halaman <span class="fw-normal text-secondary">(opsional)</span></label>

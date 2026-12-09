@@ -6,7 +6,10 @@
  */
 use App\Libraries\SimtepaStructure;
 
+$full   = ! empty($full);    // halaman bagan tersendiri (/bagian/halaman/bagan)
 $res    = (new SimtepaStructure())->load((string) $b['code']);
+$bgUrl  = ($b['bg'] ?? '') === 'custom' && ! empty($b['bg_src']) && is_file(FCPATH . ltrim($b['bg_src'], '/')) ? media_url($b['bg_src']) : '';
+$chartUrl = ! $full && ! empty($page['section']) ? site_url($page['section'] . '/' . $page['slug'] . '/bagan') . (! empty($blockIndex) ? '?b=' . (int) $blockIndex : '') : '';
 $data   = $res['data'];
 $uid    = 'org' . substr(md5($b['code'] . ($b['heading'] ?? '')), 0, 6);
 $people = $data['people'] ?? [];
@@ -97,7 +100,7 @@ foreach ($people as $id => $p) {
     $detail[$id] = ['n' => $p['name'], 'j' => $p['jabatan'] !== '' ? $p['jabatan'] : ($p['role'] ?? ''), 'p' => $p['pangkat'], 't' => $p['tmt'], 'a' => $p['agama_jk'], 'f' => $photo($p), 'h' => $p['history'] ?? []];
 }
 ?>
-<div class="page-block org-block mb-4" id="<?= $uid ?>">
+<div class="page-block org-block mb-4<?= $full ? ' org-block--full' : '' ?>" id="<?= $uid ?>">
     <?php if (($b['heading'] ?? '') !== ''): ?><h2 class="h5 fw-bold text-pa-primary mb-3"><?= esc($b['heading']) ?></h2><?php endif ?>
     <?php $isCards = ($b['view'] ?? 'bagan') === 'kartu'; ?>
     <?php if (! $data): ?>
@@ -162,10 +165,25 @@ foreach ($people as $id => $p) {
                 <?php foreach ([100, 75, 50] as $z): ?><button type="button" class="btn btn-outline-success" data-org-zoom="<?= $z ?>" aria-pressed="false"><?= $z ?>%</button><?php endforeach ?>
             </div>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-org-full><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> Layar penuh</button>
+            <?php if ($chartUrl !== ''): ?>
+                <a href="<?= esc($chartUrl, 'attr') ?>" class="btn btn-sm btn-pa-primary ms-sm-auto"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Buka halaman bagan &amp; unduh</a>
+            <?php endif ?>
+            <?php if ($full): ?>
+                <span class="ms-sm-auto d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-pa-primary" data-org-download><i class="bi bi-download" aria-hidden="true"></i> Unduh gambar (PNG)</button>
+                    <button type="button" class="btn btn-sm btn-outline-success" data-org-print><i class="bi bi-printer" aria-hidden="true"></i> Cetak / Simpan PDF</button>
+                </span>
+            <?php endif ?>
         </div>
         <p class="org-hint small mb-3"><i class="bi bi-hand-index me-1" aria-hidden="true"></i>Klik foto atau nama pejabat/pegawai untuk melihat detail profil.</p>
-        <div class="org-scroll" tabindex="0" aria-label="Bagan struktur organisasi (geser ke samping bila tidak muat)">
+        <div class="org-scroll<?= $bgUrl !== '' ? ' org-scroll--bg' : '' ?>" tabindex="0" aria-label="Bagan struktur organisasi (geser ke samping bila tidak muat)"<?= $bgUrl !== '' ? ' style="--org-bg: url(\'' . esc($bgUrl, 'attr') . '\')"' : '' ?>>
             <div class="org-chart">
+                <?php if ($full): ?>
+                    <div class="org-poster-title">
+                        <div class="org-poster-title__a">Struktur Organisasi</div>
+                        <div class="org-poster-title__b"><?= esc(setting('site_name')) ?></div>
+                    </div>
+                <?php endif ?>
                 <?php if ($root): ?>
                     <div class="org-top<?= $hakim ? ' has-hakim' : '' ?>">
                         <?php if ($hakimL && $hakimL['persons']): ?><div class="org-side org-side--l"><?= $card($hakimL, 'side', 'sm') ?></div><?php endif ?>

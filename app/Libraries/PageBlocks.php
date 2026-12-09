@@ -187,6 +187,23 @@ class PageBlocks
                         $errors[] = "{$n} (bagan SIMTEPA): tautan tidak dikenali. Salin tautan halaman struktur organisasi dari SIMTEPA, mis. https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/kode-satker";
                         break;
                     }
+                    // latar bagan (opsional): none | custom (gambar unggahan sendiri)
+                    $bg    = ($b['bg'] ?? '') === 'custom' ? 'custom' : 'none';
+                    $bgSrc = '';
+                    if ($bg === 'custom') {
+                        $bkey = preg_replace('/[^a-z0-9]/i', '', (string) ($b['bg_key'] ?? ''));
+                        try {
+                            $bgSrc = ($bkey !== '' ? $upload($bkey) : null) ?? '';
+                        } catch (RuntimeException $e) {
+                            $errors[] = "{$n} (latar bagan): " . $e->getMessage();
+                        }
+                        if ($bgSrc === '' && in_array((string) ($b['bg_src'] ?? ''), $oldImages, true)) {
+                            $bgSrc = (string) $b['bg_src'];
+                        }
+                        if ($bgSrc === '') {
+                            $bg = 'none';
+                        }
+                    }
                     $allG   = array_keys(\App\Libraries\SimtepaStructure::GROUPS);
                     $groups = array_values(array_intersect($allG, array_map('strval', (array) ($b['groups'] ?? []))));
                     $out[]  = [
@@ -199,6 +216,8 @@ class PageBlocks
                         // bagan: kotak kelompok di bawah Panitera / Sekretaris boleh disembunyikan
                         'show_fungsional' => ! array_key_exists('show_fungsional', $b) || ! empty($b['show_fungsional']),
                         'show_pelaksana'  => ! array_key_exists('show_pelaksana', $b) || ! empty($b['show_pelaksana']),
+                        'bg'              => $bg,
+                        'bg_src'          => $bgSrc,
                     ];
                     break;
 
@@ -368,7 +387,7 @@ class PageBlocks
     /** Gambar yang dipakai blok (untuk menghapus berkas yang tidak terpakai). */
     public function images(array $blocks): array
     {
-        return array_values(array_filter(array_map(static fn ($b) => $b['type'] === 'image' ? $b['src'] : null, $blocks)));
+        return array_values(array_filter(array_map(static fn ($b) => $b['type'] === 'image' ? $b['src'] : ($b['type'] === 'simtepa' ? ($b['bg_src'] ?? null) : null), $blocks)));
     }
 
     // ------------------------------------------------------------------ URL

@@ -24,8 +24,8 @@
                     </figure>
                 <?php endif ?>
 
-                <?php foreach ($blocks as $b): ?>
-                    <?= view('site/page_blocks/' . $b['type'], ['b' => $b]) ?>
+                <?php foreach ($blocks as $bi => $b): ?>
+                    <?= view('site/page_blocks/' . $b['type'], ['b' => $b, 'page' => $page, 'blockIndex' => $bi]) ?>
                 <?php endforeach ?>
 
                 <?php

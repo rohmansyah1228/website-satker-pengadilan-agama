@@ -137,6 +137,7 @@ $routes->group('', ['filter' => 'visitor'], static function ($routes) {
     $routes->get('pengumuman-badilag-ma', 'ExternalNotices::index');
     $routes->get('(:segment)', 'Site::section/$1');
     $routes->get('(:segment)/(:segment)', 'Site::page/$1/$2');
+    $routes->get('(:segment)/(:segment)/bagan', 'Site::chart/$1/$2');
     $routes->get('(:segment)/(:segment)/(:num)', 'Site::employee/$1/$2/$3');
 });
 

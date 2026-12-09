@@ -360,6 +360,42 @@
         window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (blk.querySelector('[data-org-zoom="0"].active')) fit(); }, 200); });
         document.addEventListener('fullscreenchange', () => { if (blk.querySelector('[data-org-zoom="0"].active')) setTimeout(fit, 100); });
         requestAnimationFrame(fit);
+        // unduh gambar PNG (halaman bagan tersendiri) — memakai html-to-image, tanpa layanan luar
+        const dl = blk.querySelector('[data-org-download]');
+        if (dl) {
+            dl.addEventListener('click', async () => {
+                if (!window.htmlToImage) { alert('Fitur unduh belum termuat. Muat ulang halaman lalu coba lagi.'); return; }
+                const label = dl.innerHTML;
+                dl.disabled = true; dl.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Menyiapkan gambar…';
+                const old = chart.style.zoom;
+                chart.style.zoom = 1;
+                chart.classList.add('org-capture'); // latar & tepi gambar diatur lewat CSS agar ikut tersalin
+                try {
+                    const url = await window.htmlToImage.toPng(chart, {
+                        pixelRatio: 2,
+                        backgroundColor: '#ffffff',
+                        imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+                        width: chart.scrollWidth,
+                        height: chart.scrollHeight
+                    });
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = (document.title.split(' — ').pop() || 'struktur-organisasi').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-struktur-organisasi.png';
+                    document.body.append(a); a.click(); a.remove();
+                } catch (e) {
+                    alert('Gambar gagal dibuat. Gunakan tombol Cetak / Simpan PDF sebagai gantinya.');
+                } finally {
+                    chart.classList.remove('org-capture');
+                    chart.style.zoom = old;
+                    dl.disabled = false; dl.innerHTML = label;
+                }
+            });
+        }
+        const pr = blk.querySelector('[data-org-print]');
+        if (pr) pr.addEventListener('click', () => window.print());
+        // cetak: bagan diperkecil agar muat satu halaman A3 mendatar
+        window.addEventListener('beforeprint', () => { chart.style.zoom = 1; chart.style.zoom = Math.min(1, 1480 / chart.scrollWidth); });
+        window.addEventListener('afterprint', () => fit());
         // layar penuh
         const full = blk.querySelector('[data-org-full]');
         if (full) {
