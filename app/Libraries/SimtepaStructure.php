@@ -52,7 +52,7 @@ class SimtepaStructure
     public static function codeFromUrl(?string $url): ?string
     {
         $url = trim((string) $url);
-        if (! preg_match('#^https?://simtepa\.mahkamahagung\.go\.id/share/(?:struktur_organisasi|profil_[a-z]+/html)/([a-f0-9]{32})/?(?:[?\#].*)?$#i', $url, $m)) {
+        if (! preg_match('#^https?://simtepa\.mahkamahagung\.go\.id/share/(?:struktur_organisasi|profil_[a-z]+/(?:html|json))/([a-f0-9]{32})/?(?:[?\#].*)?$#i', $url, $m)) {
             return null;
         }
 
@@ -132,18 +132,32 @@ class SimtepaStructure
     /** Susun data dari halaman struktur + halaman profil. */
     public function build(string $code): array
     {
-        [$html] = $this->fetch(self::sourceUrl($code));
-        $parsed = $this->parseStructure($html);
-        if (! $parsed['tree']) {
-            throw new RuntimeException('Halaman struktur SIMTEPA tidak berisi bagan (kode satker salah?).');
+        // bagan (halaman struktur); bila gagal, kartu pegawai tetap bisa disusun dari data profil
+        $parsed   = ['legal' => '', 'tree' => null, 'people' => []];
+        $treeErr  = '';
+        try {
+            [$html] = $this->fetch(self::sourceUrl($code));
+            $parsed = $this->parseStructure($html);
+        } catch (\Throwable $e) {
+            $treeErr = $e->getMessage();
         }
 
         $profiles = [];
         $ord      = 0;
         foreach (self::PROFILE_PAGES as $p) {
             try {
-                [$ph] = $this->fetch('https://simtepa.mahkamahagung.go.id/share/' . $p . '/html/' . $code);
-                foreach ($this->parseProfiles($ph) as $pid => $pr) {
+                // data JSON SIMTEPA lebih dulu (lebih rapi), halaman HTML sebagai cadangan
+                $list = [];
+                try {
+                    [$js] = $this->fetch('https://simtepa.mahkamahagung.go.id/share/' . $p . '/json/' . $code);
+                    $list = $this->parseProfilesJson($js);
+                } catch (\Throwable) {
+                }
+                if (! $list) {
+                    [$ph] = $this->fetch('https://simtepa.mahkamahagung.go.id/share/' . $p . '/html/' . $code);
+                    $list = $this->parseProfiles($ph);
+                }
+                foreach ($list as $pid => $pr) {
                     $profiles[$pid] ??= $pr + ['src' => substr($p, 7), 'ord' => ++$ord];
                 }
             } catch (\Throwable $e) {
@@ -181,6 +195,10 @@ class SimtepaStructure
             }
         }
 
+        if (! $people) {
+            throw new RuntimeException('Data SIMTEPA tidak dapat diambil' . ($treeErr !== '' ? ': ' . $treeErr : ' (kode satker salah?).'));
+        }
+
         return [
             'code'       => $code,
             'fetched_at' => time(),
@@ -214,6 +232,58 @@ class SimtepaStructure
         }
 
         return ['legal' => $legal, 'tree' => $tree ?: null, 'people' => $people];
+    }
+
+    /**
+     * Data profil dari /share/profil_xxx/json/{kode}. Tanggal & tempat lahir sengaja tidak diambil (data pribadi).
+     *
+     * @return array<string,array>
+     */
+    public function parseProfilesJson(string $json): array
+    {
+        $rows = json_decode(trim($json), true);
+        if (! is_array($rows) || ($rows && ! array_is_list($rows))) {
+            return [];
+        }
+        $bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $out   = [];
+        foreach ($rows as $r) {
+            if (! is_array($r) || trim((string) ($r['nama_gelar'] ?? '')) === '') {
+                continue;
+            }
+            $str   = static fn ($k, $max = 200) => mb_substr(self::clean((string) ($r[$k] ?? '')), 0, $max);
+            $foto  = preg_replace('/[^\w.-]/', '', (string) ($r['FotoFormal'] ?? '') ?: (string) ($r['FotoPegawai'] ?? ''));
+            $id    = preg_match('/^(\d+)\./', $foto, $m) ? $m[1] : (preg_match('/^(\d+)\./', (string) ($r['FotoPegawai'] ?? ''), $m) ? $m[1] : 'n:' . self::normName($str('nama_gelar')));
+            $tmt   = $str('tmt_jabatan_terakhir', 20);
+            if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $tmt, $d) && (int) $d[2] >= 1 && (int) $d[2] <= 12) {
+                $tmt = sprintf('%02d %s %s', (int) $d[3], $bulan[(int) $d[2]], $d[1]);
+            }
+            $gol     = $str('golongan', 20);
+            $pangkat = trim($str('pangkat_ruang', 80) . ($gol !== '' ? ' (' . $gol . ')' : ''));
+            $history = [];
+            foreach (['riwayat_pendidikan' => 'Riwayat Pendidikan', 'riwayat_pekerjaan' => 'Riwayat Pekerjaan'] as $k => $title) {
+                $html = (string) ($r[$k] ?? '');
+                if ($html === '') {
+                    continue;
+                }
+                preg_match_all('#<li[^>]*>(.*?)</li>#is', $html, $mm);
+                $items = array_values(array_filter(array_map(static fn ($x) => mb_substr(self::clean(strip_tags($x)), 0, 300), $mm[1] ?: [strip_tags($html)])));
+                if ($items) {
+                    $history[$title] = array_slice($items, 0, 40);
+                }
+            }
+            $out[$id] = [
+                'photo_url' => $foto !== '' ? 'https://img.badilag.net/cache/foto_formal/300/' . $foto : '',
+                'name'      => $str('nama_gelar'),
+                'jabatan'   => $str('jabatan'),
+                'pangkat'   => $pangkat,
+                'tmt'       => $tmt,
+                'agama_jk'  => trim($str('agama', 40) . (($jk = $str('jenis_kelamin', 20)) !== '' ? ' | ' . $jk : ''), ' |'),
+                'history'   => $history,
+            ];
+        }
+
+        return $out;
     }
 
     /** @return array<string,array> profil per nomor pegawai (dari nama berkas foto) */
@@ -600,7 +670,7 @@ class SimtepaStructure
         $f = $this->path($code);
         $d = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
 
-        return is_array($d) && ! empty($d['tree']) ? $d : null;
+        return is_array($d) && (! empty($d['tree']) || ! empty($d['people'])) ? $d : null;
     }
 
     private function state(string $code): array

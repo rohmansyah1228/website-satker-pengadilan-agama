@@ -480,7 +480,7 @@
     }
 
     // ------------------------------------------------------------ BAGAN STRUKTUR DARI SIMTEPA
-    const SIMTEPA_RE = /^https?:\/\/simtepa\.mahkamahagung\.go\.id\/share\/(?:struktur_organisasi|profil_[a-z]+\/html)\/([a-f0-9]{32})\/?(?:[?#].*)?$/i;
+    const SIMTEPA_RE = /^https?:\/\/simtepa\.mahkamahagung\.go\.id\/share\/(?:struktur_organisasi|profil_[a-z]+\/(?:html|json))\/([a-f0-9]{32})\/?(?:[?#].*)?$/i;
     function simtepaBlock(d) {
         const allG = Object.keys(cfg.simtepaGroups || {});
         const st = { url: d.url || '', heading: d.heading || '', view: d.view === 'kartu' ? 'kartu' : 'bagan', groups: (d.groups && d.groups.length ? d.groups : allG).slice() };

@@ -143,6 +143,11 @@ foreach ($people as $id => $p) {
             Sumber: <a href="<?= esc($b['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-pa-primary">SIMTEPA Mahkamah Agung</a>, diperbarui <?= esc(\App\Libraries\SimtepaMirror::tanggal((int) $data['fetched_at'])) ?>
         </p>
         <script type="application/json" data-org-data><?= json_encode($detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <?php elseif (! $root): ?>
+        <div class="alert alert-light border small mb-0">
+            <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i> Bagan struktur organisasi belum dapat diambil dari SIMTEPA. Silakan coba beberapa saat lagi atau
+            <a href="<?= esc($b['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-pa-primary fw-semibold">lihat di SIMTEPA</a>.
+        </div>
     <?php else: ?>
         <div class="org-tools d-flex flex-wrap align-items-center gap-2 mb-2">
             <span class="small fw-semibold text-secondary text-uppercase">Tampilan:</span>
