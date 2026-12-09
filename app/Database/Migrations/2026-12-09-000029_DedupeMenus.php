@@ -9,7 +9,8 @@ use CodeIgniter\Database\Migration;
  * - menu "Beranda" (tautan "/") di tingkat atas: disisakan satu;
  * - menu bagian wajib (mis. "Profil Pengadilan") yang kembar dan tidak punya sub-menu: dihapus,
  *   yang punya sub-menu tetap dipertahankan.
- * Menu yang masih punya sub-menu tidak pernah dihapus.
+ * Hanya menu bawaan (wajib SK) yang labelnya sama persis dengan menu yang disimpan; menu buatan admin
+ * dan menu yang masih punya sub-menu tidak pernah dihapus.
  */
 class DedupeMenus extends Migration
 {
@@ -25,7 +26,7 @@ class DedupeMenus extends Migration
 
             $groups = [];
             foreach ($rows as $r) {
-                if ($r['type'] === 'route' && in_array(trim((string) $r['url']), ['/', ''], true)) {
+                if ($r['type'] === 'route' && trim((string) $r['url']) === '/') {
                     $groups['home'][] = $r;
                 } elseif ($r['type'] === 'section' && (string) $r['section'] !== '') {
                     $groups['sec:' . $r['section']][] = $r;
@@ -40,8 +41,10 @@ class DedupeMenus extends Migration
                 // yang disimpan: paling banyak sub-menu, lalu yang aktif, lalu yang paling awal dibuat
                 usort($list, static fn ($a, $b) => [$kids[(int) $b['id']] ?? 0, (int) $b['is_active'], -(int) $b['id']]
                     <=> [$kids[(int) $a['id']] ?? 0, (int) $a['is_active'], -(int) $a['id']]);
+                $keep = mb_strtolower(trim((string) $list[0]['label']));
                 foreach (array_slice($list, 1) as $r) {
-                    if (empty($kids[(int) $r['id']])) {
+                    if (empty($kids[(int) $r['id']]) && (int) $r['is_required'] === 1
+                        && mb_strtolower(trim((string) $r['label'])) === $keep) {
                         $drop[] = (int) $r['id'];
                     }
                 }
