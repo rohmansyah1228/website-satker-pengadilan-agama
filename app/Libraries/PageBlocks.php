@@ -222,7 +222,7 @@ class PageBlocks
                             // kartu: jabatan isian admin untuk kelompok Pejabat Fungsional / Pelaksana
                             'add_fungsional'  => \App\Libraries\SimtepaStructure::lines($b['add_fungsional'] ?? []),
                             'to_pelaksana'    => \App\Libraries\SimtepaStructure::lines($b['to_pelaksana'] ?? []),
-                            'manual'          => $this->simtepaManual($b['manual'] ?? []),
+                            'manual'          => $this->simtepaManual($b['manual'] ?? [], $n, $errors),
                         ];
                         break;
 
@@ -540,10 +540,14 @@ class PageBlocks
     }
 
     /** Kartu tambahan manual (mis. jabatan kosong): kelompok, jabatan, nama (dikosongkan = jabatan kosong), pangkat. */
-    private function simtepaManual($rows): array
+    private function simtepaManual($rows, string $n = '', array &$errors = []): array
     {
         $out = [];
-        foreach (array_slice(is_array($rows) ? array_values($rows) : [], 0, 50) as $r) {
+        $std = [];
+        foreach (\App\Libraries\SimtepaStructure::GROUPS as $k => $l) {
+            $std[mb_strtolower($l)] = $k;
+        }
+        foreach (array_slice(is_array($rows) ? array_values($rows) : [], 0, 50) as $ri => $r) {
             if (! is_array($r)) {
                 continue;
             }
@@ -555,7 +559,16 @@ class PageBlocks
             $label = '';
             if (($r['group'] ?? '') === 'lain') { // kelompok buatan sendiri, mis. "Fungsional Tertentu"
                 $label = $this->str($r['group_label'] ?? '', 80);
-                $g     = $label !== '' ? 'lain' : 'pelaksana';
+                if ($label === '') {
+                    $errors[] = "{$n} (tambahan manual), baris " . ($ri + 1) . " “{$jab}”: isi nama kelompok, atau pilih salah satu kelompok yang ada.";
+                    continue;
+                }
+                $g = 'lain';
+                // nama sama dengan kelompok bawaan (mis. "Hakim") → digabung ke kelompok itu, bukan bagian ganda
+                $std2 = $std[mb_strtolower($label)] ?? null;
+                if ($std2 !== null) {
+                    [$g, $label] = [$std2, ''];
+                }
             }
             $out[] = ['group' => $g, 'group_label' => $label, 'jabatan' => $jab, 'nama' => $this->str($r['nama'] ?? '', 150), 'pangkat' => $this->str($r['pangkat'] ?? '', 80)];
         }

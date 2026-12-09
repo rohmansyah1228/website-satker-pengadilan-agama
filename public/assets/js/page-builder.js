@@ -533,8 +533,8 @@
         const manList = h('div', { class: 'd-flex flex-column gap-2 mb-2' });
         const manRow = (m) => {
             const g = select(Object.assign({}, cfg.simtepaGroups || {}, { lain: 'Kelompok lain (ketik sendiri)…' }), m.group);
-            const gl = h('input', { type: 'text', class: 'form-control form-control-sm mt-1', maxlength: 80, placeholder: 'Nama kelompok, mis. Fungsional Tertentu', value: m.group_label, 'aria-label': 'Nama kelompok', hidden: m.group !== 'lain', list: 'pbOwnGroups' });
-            gl.addEventListener('input', () => { m.group_label = gl.value; dirty = true; refreshOwn(); });
+            const gl = h('input', { type: 'text', class: 'form-control form-control-sm mt-1' + (m.group === 'lain' && !m.group_label.trim() && m.jabatan.trim() ? ' is-invalid' : ''), maxlength: 80, placeholder: 'Nama kelompok, mis. Fungsional Tertentu', value: m.group_label, 'aria-label': 'Nama kelompok', hidden: m.group !== 'lain', list: 'pbOwnGroups' });
+            gl.addEventListener('input', () => { m.group_label = gl.value; gl.classList.toggle('is-invalid', !gl.value.trim() && !!m.jabatan.trim()); dirty = true; refreshOwn(); });
             const inp = (key, ph, label, max) => {
                 const x = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: max, placeholder: ph, value: m[key], 'aria-label': label });
                 x.addEventListener('input', () => { m[key] = x.value; dirty = true; });
@@ -556,7 +556,9 @@
         let ownList = document.getElementById('pbOwnGroups');
         if (!ownList) { ownList = h('datalist', { id: 'pbOwnGroups' }); document.body.append(ownList); }
         function refreshOwn() {
-            const names = [...new Set([...document.querySelectorAll('[aria-label="Nama kelompok"]')].map((x) => x.value.trim()).filter(Boolean))];
+            const seen = new Set();
+            const names = [...document.querySelectorAll('[aria-label="Nama kelompok"]')].map((x) => x.value.trim())
+                .filter((v) => v && !seen.has(v.toLowerCase()) && seen.add(v.toLowerCase()));
             ownList.replaceChildren(...names.map((n) => h('option', { value: n })));
         }
         st.manual.forEach((m) => manList.append(manRow(m)));
