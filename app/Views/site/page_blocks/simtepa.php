@@ -113,7 +113,7 @@ foreach ($people as $id => $p) {
         <?php
         $byGroup = [];
         foreach ($people as $id => $p) {
-            $byGroup[$p['group'] ?? \App\Libraries\SimtepaStructure::groupOf($p)][] = $id;
+            $byGroup[\App\Libraries\SimtepaStructure::groupOf($p)][] = $id; // dihitung ulang: aturan kelompok bisa berubah tanpa menunggu pembaruan data
         }
         $pos = array_flip(array_map('strval', array_keys($people))); // urutan di bagan SIMTEPA
         foreach ($byGroup as &$ids) {
@@ -136,7 +136,7 @@ foreach ($people as $id => $p) {
                                     <span class="emp-card__img org-person__img org-person__ini" aria-hidden="true"><?= esc($initials($p['name'])) ?></span>
                                 <?php endif ?>
                                 <h3 class="emp-card__name"><?= esc($p['name']) ?></h3>
-                                <?php $jab = $p['jabatan'] !== '' ? $p['jabatan'] : ($p['role'] ?? ''); ?>
+                                <?php $jab = $p['jabatan'] !== '' ? $p['jabatan'] : (preg_match('/^(fungsional\s*&\s*pelaksana|kelompok jabatan fungsional|\d+\s*-\s*\d+)$/i', (string) ($p['role'] ?? '')) ? '' : (string) ($p['role'] ?? '')); ?>
                                 <?php if ($jab !== ''): ?><div class="emp-card__job"><?= esc($jab) ?></div><?php endif ?>
                                 <?php if ($p['pangkat'] !== ''): ?><div class="emp-card__meta"><?= esc(str_replace(['(', ')'], ['/ ', ''], $p['pangkat'])) ?></div><?php endif ?>
                                 <?php if ($p['tmt'] !== ''): ?><div class="emp-card__meta">TMT: <?= esc($p['tmt']) ?></div><?php endif ?>

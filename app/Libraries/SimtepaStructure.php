@@ -34,8 +34,8 @@ class SimtepaStructure
         'hakim'           => 'Hakim',
         'kepaniteraan'    => 'Pejabat Kepaniteraan',
         'kesekretariatan' => 'Pejabat Kesekretariatan',
-        'fungsional'      => 'Panitera Pengganti & Juru Sita',
-        'pelaksana'       => 'Fungsional & Pelaksana',
+        'fungsional'      => 'Pejabat Fungsional',
+        'pelaksana'       => 'Pelaksana / Staf',
     ];
 
     /** @var callable|null pengganti pengambil HTTP untuk pengujian: fn(string $url): array{0:string,1:string,2:array} */
@@ -507,6 +507,9 @@ class SimtepaStructure
     }
 
     /** Kelompok tampilan kartu: dari halaman profil asalnya, atau dari jabatan di bagan. */
+    /** Jabatan fungsional tertentu (bukan pelaksana) yang mungkin tercantum di halaman profil pelaksana SIMTEPA. */
+    private const JF_RE = '/^(panitera pengganti|juru ?sita( pengganti)?|pranata komputer|arsiparis|pustakawan|(analis|pranata) (pengelolaan )?keuangan apbn|pengelola pengadaan barang|analis sumber daya manusia aparatur|(analis|pranata) sdm aparatur|pranata sumber daya manusia aparatur|perencana\b|statistisi|auditor|pranata hubungan masyarakat|penata kelola sistem dan teknologi informasi|analis kebijakan|penerjemah|mediator)/u';
+
     public static function groupOf(array $p): string
     {
         $jab = mb_strtolower(trim(($p['jabatan'] ?? '') !== '' ? $p['jabatan'] : ($p['role'] ?? '')));
@@ -538,7 +541,7 @@ class SimtepaStructure
             }
         }
 
-        return 'pelaksana';
+        return preg_match(self::JF_RE, $jab) ? 'fungsional' : 'pelaksana';
     }
 
     /** Kelompok bernomor ("1 - 10", "11 - 19") hanyalah halaman daftar: digabung. */
