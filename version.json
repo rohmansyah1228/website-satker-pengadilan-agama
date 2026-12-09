@@ -1,9 +1,22 @@
 {
-  "build": 45,
+  "build": 46,
   "version": "2026-12-09",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 46,
+      "name": "2.1.9",
+      "version": "2026-12-09",
+      "notes": "Kartu pegawai SIMTEPA: kelompok Pejabat Fungsional dan Pelaksana / Staf terpisah, kolom jabatan sendiri, tambahan manual untuk jabatan lowong (kartu Kosong); blok halaman tidak lagi error 500 bila isian tidak wajar",
+      "files": [
+        "app/Libraries/PageBlocks.php",
+        "app/Libraries/SimtepaStructure.php",
+        "app/Views/site/page_blocks/simtepa.php",
+        "public/assets/css/site.css",
+        "public/assets/js/page-builder.js"
+      ]
+    },
     {
       "build": 45,
       "name": "2.1.8",
@@ -813,5 +826,5 @@
       ]
     }
   ],
-  "name": "2.1.8"
+  "name": "2.1.9"
 }
