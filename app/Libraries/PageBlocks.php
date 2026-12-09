@@ -539,7 +539,7 @@ class PageBlocks
         return self::previewUrl($u) ?? $u;
     }
 
-    /** Kartu tambahan manual (mis. jabatan lowong): kelompok, jabatan, nama (kosong = lowong), pangkat. */
+    /** Kartu tambahan manual (mis. jabatan kosong): kelompok, jabatan, nama (dikosongkan = jabatan kosong), pangkat. */
     private function simtepaManual($rows): array
     {
         $out = [];

@@ -121,7 +121,7 @@ foreach ($people as $id => $p) {
             usort($ids, static fn ($x, $y) => [($people[$x]['ord'] ?? 0) ?: PHP_INT_MAX, $pos[(string) $x]] <=> [($people[$y]['ord'] ?? 0) ?: PHP_INT_MAX, $pos[(string) $y]]);
         }
         unset($ids);
-        // kartu tambahan manual (mis. jabatan lowong) di urutan akhir kelompoknya
+        // kartu tambahan manual (mis. jabatan kosong) di urutan akhir kelompoknya
         $manual = [];
         $groups = \App\Libraries\SimtepaStructure::GROUPS;
         $own    = [];  // kelompok buatan sendiri, tampil setelah kelompok bawaan (urut kemunculan)

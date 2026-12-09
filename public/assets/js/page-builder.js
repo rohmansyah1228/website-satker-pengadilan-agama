@@ -528,7 +528,7 @@
                 h('div', { class: 'col-md-6' }, field('Tambahkan ke "Pejabat Fungsional"', area('addF', 'Satu jabatan per baris, mis.\nPranata Komputer\nAnalis Hukum'))),
                 h('div', { class: 'col-md-6' }, field('Masukkan ke "Pelaksana / Staf"', area('toP', 'Satu jabatan per baris, mis.\nArsiparis')))),
             h('div', { class: 'form-text', text: 'Cukup awal nama jabatan; huruf besar/kecil tidak berpengaruh. Bawaan Pejabat Fungsional: Panitera Pengganti, Juru Sita (Pengganti), Pranata Komputer, Arsiparis, Pustakawan, Pranata/Analis Keuangan APBN, Pengelola Pengadaan Barang/Jasa, Analis SDM Aparatur, dll.' }));
-        // tambahan manual (mis. jabatan lowong yang tidak ada di SIMTEPA)
+        // tambahan manual (mis. jabatan kosong yang tidak ada di SIMTEPA)
         st.manual = (Array.isArray(d.manual) ? d.manual : []).map((m) => ({ group: m.group || 'fungsional', group_label: m.group_label || '', jabatan: m.jabatan || '', nama: m.nama || '', pangkat: m.pangkat || '' }));
         const manList = h('div', { class: 'd-flex flex-column gap-2 mb-2' });
         const manRow = (m) => {
@@ -546,7 +546,7 @@
             const row = h('div', { class: 'row g-1 align-items-center pb-2 border-bottom pb-manual' },
                 h('div', { class: 'col-sm-5' }, g, gl),
                 h('div', { class: 'col-sm-7' }, inp('jabatan', 'Jabatan, mis. Jurusita', 'Jabatan', 120)),
-                h('div', { class: 'col-sm-6' }, inp('nama', 'Nama (kosongkan bila lowong)', 'Nama', 150)),
+                h('div', { class: 'col-sm-6' }, inp('nama', 'Nama (kosongkan bila jabatan kosong)', 'Nama', 150)),
                 h('div', { class: 'col-9 col-sm-5' }, inp('pangkat', 'Pangkat/Gol. (opsional)', 'Pangkat/Golongan', 80)),
                 h('div', { class: 'col-3 col-sm-1 text-end' }, del));
             del.addEventListener('click', () => { st.manual.splice(st.manual.indexOf(m), 1); row.remove(); dirty = true; });
@@ -569,7 +569,7 @@
         } }, icon('bi-plus-lg'), ' Tambah baris');
         const manBox = h('div', { class: 'border rounded p-2 mb-2' },
             h('div', { class: 'small fw-semibold mb-1', text: 'Tambahan manual (opsional)' }),
-            h('div', { class: 'form-text mt-0 mb-2', text: 'Untuk jabatan yang tidak ada di SIMTEPA, mis. Jurusita yang sedang lowong. Nama dikosongkan → kartu bertuliskan "Kosong". Tampil di akhir kelompoknya. Pilih "Kelompok lain" untuk membuat kelompok sendiri, mis. Fungsional Tertentu (tampil setelah kelompok bawaan).' }),
+            h('div', { class: 'form-text mt-0 mb-2', text: 'Untuk jabatan yang tidak ada di SIMTEPA, mis. Jurusita yang sedang kosong (belum ada pejabatnya). Nama dikosongkan → kartu bertuliskan "Kosong". Tampil di akhir kelompoknya. Pilih "Kelompok lain" untuk membuat kelompok sendiri, mis. Fungsional Tertentu (tampil setelah kelompok bawaan).' }),
             manList, manAdd);
         function check() {
             const good = SIMTEPA_RE.test(st.url.trim());
