@@ -22,6 +22,7 @@ class PageBlocks
         'embed' => ['label' => 'Sematkan Halaman / Google Drive', 'icon' => 'bi-window-stack'],
         'monthly' => ['label' => 'Arsip Bulanan', 'icon' => 'bi-calendar3'],
         'downloads' => ['label' => 'Daftar Unduhan (Formulir/Berkas)', 'icon' => 'bi-download'],
+        'simtepa' => ['label' => 'Bagan Struktur dari SIMTEPA', 'icon' => 'bi-diagram-3'],
     ];
 
     public const MAX_DOWNLOADS = 300;
@@ -180,6 +181,20 @@ class PageBlocks
                     ];
                     break;
 
+                case 'simtepa':
+                    $code = \App\Libraries\SimtepaStructure::codeFromUrl($this->str($b['url'] ?? '', 500));
+                    if ($code === null) {
+                        $errors[] = "{$n} (bagan SIMTEPA): tautan tidak dikenali. Salin tautan halaman struktur organisasi dari SIMTEPA, mis. https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/kode-satker";
+                        break;
+                    }
+                    $out[] = [
+                        'type'    => 'simtepa',
+                        'url'     => \App\Libraries\SimtepaStructure::sourceUrl($code),
+                        'code'    => $code,
+                        'heading' => $this->str($b['heading'] ?? '', 200),
+                    ];
+                    break;
+
                 case 'monthly':
                     $year = (int) ($b['year'] ?? 0);
                     if ($year < 2000 || $year > 2100) {
@@ -309,6 +324,11 @@ class PageBlocks
                 $parts[] = '<p>' . esc($b['caption'] ?: $b['alt']) . '</p>';
             } elseif ($b['type'] === 'embed' && $b['heading'] !== '') {
                 $parts[] = '<h2>' . esc($b['heading']) . '</h2>';
+            } elseif ($b['type'] === 'simtepa') {
+                // nama pejabat ikut terindeks pencarian (bila data bagan sudah pernah diambil)
+                $d       = (new \App\Libraries\SimtepaStructure())->read((string) ($b['code'] ?? ''));
+                $parts[] = '<h2>' . esc($b['heading'] ?: 'Struktur Organisasi') . '</h2>'
+                    . ($d ? '<p>' . esc(implode(', ', array_filter(array_column($d['people'], 'name')))) . '</p>' : '');
             } elseif ($b['type'] === 'downloads') {
                 $lines = $b['heading'] !== '' ? ['<h2>' . esc($b['heading']) . '</h2>'] : [];
                 foreach (self::downloadTabs($b) as $t) {

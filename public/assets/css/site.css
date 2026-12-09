@@ -838,3 +838,102 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .archive-cats a:hover, .archive-tree a:hover { color: var(--pa-primary, #056e4f); }
 .archive-tree summary { cursor: pointer; padding: .2rem 0; list-style-position: inside; }
 .min-w-0 { min-width: 0; }
+
+/* ===== Bagan struktur organisasi dari SIMTEPA (blok simtepa) ===== */
+.org-block { --org-line: #0b6b4f; }
+.org-block:fullscreen { background: #f4f8f6; padding: 1.25rem; overflow: auto; }
+.org-block:fullscreen .org-scroll { max-height: none; }
+.org-hint { background: var(--pa-primary-light); border: 1px dashed #b9dccd; color: #2f5546; border-radius: .5rem; padding: .45rem .75rem; }
+.org-scroll { overflow: auto; border: 1px solid #e3ebe7; border-radius: .9rem; background: #fbfdfc; padding: 1.25rem .75rem; }
+.org-chart { min-width: max-content; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.org-card, .org-group { background: #fff; border: 1px solid #e1e8e4; border-radius: .6rem; box-shadow: 0 2px 8px rgba(0,0,0,.05); overflow: hidden; }
+.org-card__title { background: var(--pa-primary); color: #fff; font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; text-align: center; padding: .45rem .6rem; border-bottom: 3px solid var(--pa-secondary); line-height: 1.25; }
+.org-card__body { padding: .35rem; display: flex; flex-direction: column; }
+.org-person { display: flex; align-items: center; gap: .6rem; width: 100%; background: none; border: 0; border-radius: .45rem; padding: .4rem .45rem; text-align: left; color: inherit; cursor: pointer; }
+.org-person + .org-person { border-top: 1px solid #eef2f0; border-radius: 0; }
+.org-person:hover, .org-person:focus-visible { background: var(--pa-primary-light); }
+.org-person:focus-visible { outline: 2px solid var(--pa-primary); outline-offset: -2px; }
+.org-person__img { width: 44px; height: 52px; flex: 0 0 auto; object-fit: cover; object-position: top; border-radius: .35rem; border: 2px solid var(--pa-secondary); background: #e9efec; }
+.org-person__ini { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--pa-primary); font-size: .85rem; }
+.org-person__txt { display: flex; flex-direction: column; min-width: 0; }
+.org-person__name { font-weight: 600; font-size: .86rem; line-height: 1.25; color: #1d2b25; }
+.org-person__rank { font-size: .72rem; color: #6c7a73; margin-top: .1rem; }
+.org-person--lg .org-person__img { width: 60px; height: 72px; }
+.org-person--lg .org-person__name { font-size: 1rem; }
+.org-person--sm .org-person__img { width: 38px; height: 44px; }
+.org-person--sm .org-person__name { font-size: .8rem; }
+/* baris atas: Hakim — Ketua/Wakil — Hakim */
+.org-top { display: flex; align-items: flex-start; justify-content: center; gap: 4.5rem; position: relative; }
+.org-lead { width: 340px; display: flex; flex-direction: column; position: relative; z-index: 1; }
+.org-lead .org-card { border-radius: 0; }
+.org-lead .org-card:first-child { border-radius: .6rem .6rem 0 0; }
+.org-lead .org-card:last-child { border-radius: 0 0 .6rem .6rem; }
+.org-lead .org-card + .org-card { border-top: 0; }
+.org-side { width: 290px; position: relative; }
+.org-side--l::after, .org-side--r::after { content: ""; position: absolute; top: 3.2rem; width: 4.5rem; border-top: 2px dashed var(--org-line); }
+.org-side--l::after { left: 100%; }
+.org-side--r::after { right: 100%; }
+/* unit di bawah: Panitera, Sekretaris, ... */
+.org-units { display: flex; justify-content: center; align-items: flex-start; gap: 2.5rem; margin-top: 2.5rem; position: relative; padding-top: 1.5rem; }
+.org-units::before { content: ""; position: absolute; top: -2.5rem; left: 50%; height: 2.5rem; border-left: 2px solid var(--org-line); }
+.org-unit { position: relative; display: flex; flex-direction: column; align-items: center; }
+.org-unit::before { content: ""; position: absolute; top: -1.5rem; left: 50%; height: 1.5rem; border-left: 2px solid var(--org-line); }
+.org-unit::after { content: ""; position: absolute; top: -1.5rem; left: -1.25rem; right: -1.25rem; border-top: 2px solid var(--org-line); }
+.org-unit:first-child::after { left: 50%; }
+.org-unit:last-child::after { right: 50%; }
+.org-unit:only-child::after { display: none; }
+.org-unit > .org-card { width: 340px; }
+.org-subs { display: flex; gap: .9rem; margin-top: 1.5rem; position: relative; padding-top: 1.25rem; }
+.org-subs::before { content: ""; position: absolute; top: -1.5rem; left: 50%; height: 1.5rem; border-left: 2px solid var(--org-line); }
+.org-sub { position: relative; width: 200px; }
+.org-sub::before { content: ""; position: absolute; top: -1.25rem; left: 50%; height: 1.25rem; border-left: 2px solid var(--org-line); }
+.org-sub::after { content: ""; position: absolute; top: -1.25rem; left: -.45rem; right: -.45rem; border-top: 2px solid var(--org-line); }
+.org-sub:first-child::after { left: 50%; }
+.org-sub:last-child::after { right: 50%; }
+.org-sub:only-child::after { display: none; }
+.org-sub .org-card { height: 100%; }
+.org-sub .org-card__title { font-size: .7rem; min-height: 3.4rem; display: flex; align-items: center; justify-content: center; }
+.org-grp { margin-top: 1.25rem; width: 100%; position: relative; }
+.org-grp::before { content: ""; position: absolute; top: -1.25rem; left: 50%; height: 1.25rem; border-left: 2px dashed var(--org-line); }
+.org-group { width: 100%; }
+.org-group__body { display: flex; gap: 1rem; padding: .5rem .6rem .6rem; flex-wrap: wrap; }
+.org-group__col { flex: 1 1 200px; min-width: 200px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-content: start; }
+.org-group__label { grid-column: 1 / -1; font-weight: 700; font-size: .78rem; color: var(--pa-primary); border-bottom: 1px solid #e3ebe7; padding: .2rem .2rem .35rem; margin-bottom: .2rem; }
+.org-group .org-person + .org-person { border-top: 0; }
+.org-count { display: inline-block; background: var(--pa-secondary); color: #fff; border-radius: 1rem; font-size: .68rem; padding: 0 .45rem; margin-left: .25rem; vertical-align: middle; }
+/* HP: bertumpuk, tanpa garis */
+@media (max-width: 767.98px) {
+    .org-scroll { padding: .75rem .5rem; }
+    .org-chart { min-width: 0; }
+    .org-top { flex-direction: column; align-items: stretch; gap: .75rem; }
+    .org-lead, .org-side, .org-unit > .org-card, .org-sub { width: 100%; }
+    .org-lead { order: -1; }
+    .org-side--r .org-card__title { display: none; }
+    .org-side--r { margin-top: -.85rem; }
+    .org-side--r .org-card { border-top: 0; border-radius: 0 0 .6rem .6rem; }
+    .org-side--l .org-card { border-radius: .6rem .6rem 0 0; }
+    .org-side::after, .org-units::before, .org-unit::before, .org-unit::after, .org-subs::before, .org-sub::before, .org-sub::after, .org-grp::before { display: none; }
+    .org-units { flex-direction: column; align-items: stretch; gap: 1.5rem; margin-top: 1.5rem; padding-top: 0; }
+    .org-subs { flex-direction: column; gap: .6rem; margin-top: .6rem; padding-top: 0; }
+    .org-sub .org-card__title { min-height: 0; }
+    .org-grp { margin-top: .6rem; }
+    .org-tools .btn-group { display: none; }
+    .org-tools .small.text-uppercase { display: none; }
+}
+/* jendela detail profil */
+.org-dialog { border: 0; border-radius: 1rem; padding: 0; width: min(560px, 94vw); max-height: 88vh; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.org-dialog::backdrop { background: rgba(10, 30, 22, .55); }
+.org-dialog__head { display: flex; gap: 1rem; align-items: center; padding: 1.1rem 1.2rem; background: linear-gradient(135deg, var(--pa-primary), var(--pa-primary-dark)); color: #fff; position: sticky; top: 0; }
+.org-dialog__head h2 { color: #fff; }
+.org-dialog__img { width: 84px; height: 100px; object-fit: cover; object-position: top; border-radius: .6rem; border: 3px solid #fff; background: #e9efec; flex: 0 0 auto; }
+.org-dialog__img.org-person__ini { font-size: 1.5rem; }
+.org-dialog__job { font-size: .9rem; opacity: .92; margin-bottom: .35rem; }
+.org-dialog__rank { background: var(--pa-secondary); color: #fff; font-weight: 600; }
+.org-dialog__x { position: absolute; top: .6rem; right: .6rem; }
+.org-dialog__body { padding: 1rem 1.2rem 1.2rem; overflow: auto; }
+.org-dialog__facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; font-size: .9rem; margin-bottom: 1rem; }
+.org-dialog__facts dt { color: #6c7a73; font-weight: 600; }
+.org-dialog__facts dd { margin: 0; }
+.org-dialog__sec { margin-bottom: .9rem; }
+.org-dialog__sec h3 { color: var(--pa-primary); }
+.org-dialog__sec ol { padding-left: 1.2rem; margin: 0; font-size: .88rem; line-height: 1.6; }

@@ -1,0 +1,151 @@
+<?php
+/**
+ * Blok "Bagan Struktur dari SIMTEPA": bagan organisasi yang disusun otomatis dari SIMTEPA Mahkamah Agung.
+ *
+ * @var array $b ['code','url','heading']
+ */
+use App\Libraries\SimtepaStructure;
+
+$res    = (new SimtepaStructure())->load((string) $b['code']);
+$data   = $res['data'];
+$uid    = 'org' . substr(md5($b['code'] . ($b['heading'] ?? '')), 0, 6);
+$people = $data['people'] ?? [];
+
+/** Alamat foto: salinan lokal, atau foto asli dari Badilag bila belum tersalin. */
+$photo = static function (array $p): string {
+    if (! empty($p['photo']) && is_file(FCPATH . $p['photo'])) {
+        return base_url($p['photo']) . '?v=' . substr((string) filemtime(FCPATH . $p['photo']), -6);
+    }
+
+    return (string) ($p['photo_url'] ?? '');
+};
+$initials = static function (string $name): string {
+    $name  = preg_replace('/,.*$/', '', $name) ?? $name;
+    $words = array_values(array_filter(preg_split('/\s+/', trim((string) preg_replace('/^(dr|drs|hj?|ir)\.?\s+/i', '', $name))) ?: []));
+
+    return mb_strtoupper(mb_substr($words[0] ?? '?', 0, 1) . mb_substr($words[1] ?? '', 0, 1));
+};
+$person = static function (string $id, string $role, string $size = '') use ($people, $photo, $initials): string {
+    $p = $people[$id] ?? null;
+    if (! $p) {
+        return '';
+    }
+    $src = $photo($p);
+    $img = $src !== ''
+        ? '<img src="' . esc($src, 'attr') . '" alt="" loading="lazy" decoding="async" class="org-person__img" data-ini="' . esc($initials($p['name']), 'attr') . '">'
+        : '<span class="org-person__img org-person__ini" aria-hidden="true">' . esc($initials($p['name'])) . '</span>';
+
+    return '<button type="button" class="org-person' . ($size ? ' org-person--' . $size : '') . '" data-org-id="' . esc($id, 'attr') . '" data-org-role="' . esc($role, 'attr') . '" aria-haspopup="dialog">'
+        . $img . '<span class="org-person__txt"><span class="org-person__name">' . esc($p['name']) . '</span>'
+        . ($p['pangkat'] !== '' ? '<span class="org-person__rank">' . esc(str_replace(['(', ')'], ['/ ', ''], $p['pangkat'])) . '</span>' : '')
+        . '</span></button>';
+};
+$card = static function (array $n, string $mod = '', string $size = '') use ($person): string {
+    $html = '<div class="org-card' . ($mod ? ' org-card--' . $mod : '') . '"><div class="org-card__title">' . esc($n['label']) . '</div><div class="org-card__body">';
+    foreach ($n['persons'] as $id) {
+        $html .= $person($id, $n['label'], $size);
+    }
+
+    return $html . '</div></div>';
+};
+$groupBox = static function (array $n) use ($person): string {
+    $total = array_sum(array_map(static fn ($g) => count($g['persons']), $n['groups']));
+    $html  = '<div class="org-group"><div class="org-card__title">' . esc($n['label']) . ' <span class="org-count">' . $total . '</span></div><div class="org-group__body">';
+    foreach ($n['groups'] as $g) {
+        $html .= '<div class="org-group__col">' . ($g['label'] !== '' ? '<div class="org-group__label">' . esc($g['label']) . ' <span class="org-count">' . count($g['persons']) . '</span></div>' : '');
+        foreach ($g['persons'] as $id) {
+            $html .= $person($id, $g['label'] ?: $n['label'], 'sm');
+        }
+        $html .= '</div>';
+    }
+
+    return $html . '</div></div>';
+};
+
+// ---- susunan: Ketua (+Wakil, Hakim), lalu unit di bawahnya (Panitera, Sekretaris, ...)
+$root = $data['tree'][0] ?? null;
+$wakil = $hakim = null;
+$units = [];
+if ($root) {
+    foreach ($root['children'] as $c) {
+        if (! $wakil && preg_match('/^wakil\b/i', $c['label'])) {
+            $wakil = $c;
+        } elseif (! $hakim && preg_match('/^hakim\b/i', $c['label'])) {
+            $hakim = $c;
+        } else {
+            $units[] = $c;
+        }
+    }
+    if ($wakil) {
+        $units = array_merge($wakil['children'], $units);
+    }
+}
+$hakimL = $hakimR = [];
+if ($hakim) {
+    $half   = (int) ceil(count($hakim['persons']) / 2);
+    $hakimL = ['label' => $hakim['label'], 'persons' => array_slice($hakim['persons'], 0, $half)];
+    $hakimR = ['label' => $hakim['label'], 'persons' => array_slice($hakim['persons'], $half)];
+}
+$detail = [];
+foreach ($people as $id => $p) {
+    $detail[$id] = ['n' => $p['name'], 'j' => $p['jabatan'], 'p' => $p['pangkat'], 't' => $p['tmt'], 'a' => $p['agama_jk'], 'f' => $photo($p), 'h' => $p['history'] ?? []];
+}
+?>
+<div class="page-block org-block mb-4" id="<?= $uid ?>">
+    <?php if (($b['heading'] ?? '') !== ''): ?><h2 class="h5 fw-bold text-pa-primary mb-3"><?= esc($b['heading']) ?></h2><?php endif ?>
+    <?php if (! $data): ?>
+        <div class="alert alert-light border small mb-0">
+            <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i> Bagan struktur organisasi sedang tidak dapat dimuat dari SIMTEPA. Silakan coba beberapa saat lagi atau
+            <a href="<?= esc($b['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-pa-primary fw-semibold">lihat di SIMTEPA</a>.
+            <?php if (admin_user() && $res['error'] !== ''): ?><div class="text-danger mt-1">Keterangan untuk admin: <?= esc($res['error']) ?></div><?php endif ?>
+        </div>
+    <?php else: ?>
+        <div class="org-tools d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="small fw-semibold text-secondary text-uppercase">Tampilan:</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Ukuran bagan">
+                <button type="button" class="btn btn-outline-success active" data-org-zoom="0" aria-pressed="true" title="Sesuaikan dengan lebar layar">Pas</button>
+                <?php foreach ([100, 75, 50] as $z): ?><button type="button" class="btn btn-outline-success" data-org-zoom="<?= $z ?>" aria-pressed="false"><?= $z ?>%</button><?php endforeach ?>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-org-full><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> Layar penuh</button>
+        </div>
+        <p class="org-hint small mb-3"><i class="bi bi-hand-index me-1" aria-hidden="true"></i>Klik foto atau nama pejabat/pegawai untuk melihat detail profil.</p>
+        <div class="org-scroll" tabindex="0" aria-label="Bagan struktur organisasi (geser ke samping bila tidak muat)">
+            <div class="org-chart">
+                <?php if ($root): ?>
+                    <div class="org-top<?= $hakim ? ' has-hakim' : '' ?>">
+                        <?php if ($hakimL && $hakimL['persons']): ?><div class="org-side org-side--l"><?= $card($hakimL, 'side', 'sm') ?></div><?php endif ?>
+                        <div class="org-lead">
+                            <?= $card($root, 'lead', 'lg') ?>
+                            <?php if ($wakil): ?><?= $card($wakil, 'lead', 'lg') ?><?php endif ?>
+                        </div>
+                        <?php if ($hakimR && $hakimR['persons']): ?><div class="org-side org-side--r"><?= $card($hakimR, 'side', 'sm') ?></div><?php endif ?>
+                    </div>
+                    <?php if ($units): ?>
+                        <div class="org-units" style="--org-n: <?= count($units) ?>">
+                            <?php foreach ($units as $u): ?>
+                                <div class="org-unit">
+                                    <?php if ($u['groups']): ?>
+                                        <?= $groupBox($u) ?>
+                                    <?php else: ?>
+                                        <?= $card($u, 'unit') ?>
+                                        <?php $subs = array_filter($u['children'], static fn ($c) => ! $c['groups']); $grps = array_filter($u['children'], static fn ($c) => (bool) $c['groups']); ?>
+                                        <?php if ($subs): ?>
+                                            <div class="org-subs">
+                                                <?php foreach ($subs as $s): ?><div class="org-sub"><?= $card($s, 'sub', 'sm') ?></div><?php endforeach ?>
+                                            </div>
+                                        <?php endif ?>
+                                        <?php foreach ($grps as $g): ?><div class="org-grp"><?= $groupBox($g) ?></div><?php endforeach ?>
+                                    <?php endif ?>
+                                </div>
+                            <?php endforeach ?>
+                        </div>
+                    <?php endif ?>
+                <?php endif ?>
+            </div>
+        </div>
+        <p class="small text-secondary mt-2 mb-0">
+            Sumber: <a href="<?= esc($b['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-pa-primary">SIMTEPA Mahkamah Agung</a>, diperbarui <?= esc(\App\Libraries\SimtepaMirror::tanggal((int) $data['fetched_at'])) ?><?= ($data['legal'] ?? '') !== '' ? ' · Dasar hukum: ' . esc($data['legal']) : '' ?>
+        </p>
+        <script type="application/json" data-org-data><?= json_encode($detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <?php endif ?>
+</div>

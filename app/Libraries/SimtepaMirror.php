@@ -437,6 +437,12 @@ class SimtepaMirror
         return $body;
     }
 
+    /** Ambil halaman/berkas dari SIMTEPA & situs MA/Badilag (dipakai juga oleh SimtepaStructure). */
+    public function get(string $url, int $timeout = 10, int $max = 3145728): array
+    {
+        return $this->fetch($url, $timeout, $max);
+    }
+
     /** @return array{0:string,1:string,2:array<string,string>} isi, content-type, header (huruf kecil) */
     private function fetch(string $url, int $timeout, int $max = 3145728): array
     {

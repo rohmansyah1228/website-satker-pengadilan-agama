@@ -16,6 +16,14 @@
         + '<path d="M250 205l35-35 25 25 15-15 25 25"/></g><circle cx="328" cy="155" r="9" fill="#adb5bd"/></svg>');
     const markBroken = (img) => {
         if (!img || img.tagName !== 'IMG' || img.dataset.broken || !img.getAttribute('src') || img.src === BROKEN_IMG) return;
+        if (img.dataset.ini !== undefined) { // foto pegawai di bagan: ganti inisial nama
+            const s = document.createElement('span');
+            s.className = img.className + ' org-person__ini';
+            s.textContent = img.dataset.ini;
+            s.setAttribute('aria-hidden', 'true');
+            img.replaceWith(s);
+            return;
+        }
         img.dataset.broken = '1';
         img.classList.add('img-broken');
         img.removeAttribute('srcset');
@@ -325,6 +333,89 @@
         pv.addEventListener('click', (e) => { if (e.target === pv) pv.close(); });
         pv.addEventListener('close', () => { frame.src = 'about:blank'; opener && opener.focus(); });
     }
+
+    // ---------- Bagan struktur organisasi (blok "Bagan Struktur dari SIMTEPA") ----------
+    document.querySelectorAll('.org-block').forEach((blk) => {
+        const chart = blk.querySelector('.org-chart');
+        const scroll = blk.querySelector('.org-scroll');
+        const json = blk.querySelector('[data-org-data]');
+        if (!chart || !json) return;
+        let data = {};
+        try { data = JSON.parse(json.textContent); } catch (e) { return; }
+        // ukuran tampilan: 0 = pas dengan lebar kotak (50–100%)
+        const zoom = (z) => {
+            let f = z / 100;
+            if (!z) {
+                chart.style.zoom = 1;
+                f = Math.max(0.5, Math.min(1, (scroll.clientWidth - 24) / chart.scrollWidth));
+            }
+            chart.style.zoom = f;
+            blk.querySelectorAll('[data-org-zoom]').forEach((b) => { const on = +b.dataset.orgZoom === z; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+            scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
+        };
+        blk.querySelectorAll('[data-org-zoom]').forEach((b) => b.addEventListener('click', () => zoom(+b.dataset.orgZoom)));
+        const fit = () => zoom(window.matchMedia('(max-width: 767.98px)').matches ? 100 : 0);
+        let rz;
+        window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (blk.querySelector('[data-org-zoom="0"].active')) fit(); }, 200); });
+        document.addEventListener('fullscreenchange', () => { if (blk.querySelector('[data-org-zoom="0"].active')) setTimeout(fit, 100); });
+        requestAnimationFrame(fit);
+        // layar penuh
+        const full = blk.querySelector('[data-org-full]');
+        if (full) {
+            if (!blk.requestFullscreen) full.hidden = true;
+            full.addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : blk.requestFullscreen().catch(() => {}); });
+            document.addEventListener('fullscreenchange', () => {
+                const on = document.fullscreenElement === blk;
+                full.innerHTML = on ? '<i class="bi bi-fullscreen-exit" aria-hidden="true"></i> Keluar layar penuh' : '<i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> Layar penuh';
+            });
+        }
+        // detail profil
+        let dlg = document.getElementById('orgDialog');
+        if (!dlg) {
+            dlg = document.createElement('dialog');
+            dlg.id = 'orgDialog';
+            dlg.className = 'org-dialog';
+            dlg.setAttribute('aria-labelledby', 'orgDialogName');
+            document.body.append(dlg);
+            dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-org-close]')) dlg.close(); });
+        }
+        const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; };
+        chart.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-org-id]');
+            const p = btn && data[btn.dataset.orgId];
+            if (!p) return;
+            const head = el('div', 'org-dialog__head');
+            const close = el('button', 'btn btn-sm btn-light org-dialog__x');
+            close.type = 'button'; close.dataset.orgClose = ''; close.setAttribute('aria-label', 'Tutup'); close.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+            const ph = btn.querySelector('.org-person__img');
+            let pic;
+            if (ph && ph.tagName === 'IMG') { pic = el('img', 'org-dialog__img'); pic.src = ph.currentSrc || ph.src; pic.alt = 'Foto ' + p.n; }
+            else { pic = el('span', 'org-dialog__img org-person__ini', ph ? ph.textContent : ''); }
+            const who = el('div');
+            const nm = el('h2', 'h5 fw-bold mb-1', p.n); nm.id = 'orgDialogName';
+            who.append(nm, el('div', 'org-dialog__job', p.j || btn.dataset.orgRole || ''));
+            if (p.p) who.append(el('span', 'badge rounded-pill org-dialog__rank', p.p));
+            head.append(pic, who, close);
+            const body = el('div', 'org-dialog__body');
+            const facts = el('dl', 'org-dialog__facts');
+            [['TMT Jabatan Terakhir', p.t], ['Agama / Jenis Kelamin', p.a]].forEach(([k, v]) => { if (v) facts.append(el('dt', '', k), el('dd', '', v)); });
+            if (facts.children.length) body.append(facts);
+            Object.entries(p.h || {}).forEach(([k, items]) => {
+                const sec = el('section', 'org-dialog__sec');
+                sec.append(el('h3', 'h6 fw-bold', k));
+                const ol = el('ol');
+                items.forEach((it) => ol.append(el('li', '', it)));
+                sec.append(ol);
+                body.append(sec);
+            });
+            if (!body.children.length) body.append(el('p', 'text-secondary small mb-0', 'Rincian profil belum tersedia di SIMTEPA.'));
+            dlg.replaceChildren(head, body);
+            (document.fullscreenElement || document.body).append(dlg);
+            dlg.showModal();
+            close.focus();
+            dlg.addEventListener('close', () => btn.focus(), { once: true });
+        });
+    });
 
     // ---------- Popup pembuka (Pengaturan → Popup Pembuka) ----------
     const pop = document.getElementById('sitePopup');

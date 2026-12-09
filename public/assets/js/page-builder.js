@@ -479,6 +479,33 @@
         return el;
     }
 
+    // ------------------------------------------------------------ BAGAN STRUKTUR DARI SIMTEPA
+    const SIMTEPA_RE = /^https?:\/\/simtepa\.mahkamahagung\.go\.id\/share\/(?:struktur_organisasi|profil_[a-z]+\/html)\/([a-f0-9]{32})\/?(?:[?#].*)?$/i;
+    function simtepaBlock(d) {
+        const st = { url: d.url || '', heading: d.heading || '' };
+        const url = h('input', { type: 'text', inputmode: 'url', class: 'form-control font-monospace', value: st.url, placeholder: 'https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/…', spellcheck: 'false' });
+        const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, value: st.heading, placeholder: 'mis. Bagan Struktur Organisasi (opsional)' });
+        const ok = h('div', { class: 'small text-success mb-2', hidden: true }, icon('bi-check-circle-fill'), ' Tautan dikenali. Bagan, foto, pangkat & riwayat diambil otomatis dari SIMTEPA dan diperbarui tiap 6 jam.');
+        function check() {
+            const good = SIMTEPA_RE.test(st.url.trim());
+            url.classList.toggle('is-invalid', st.url.trim() !== '' && !good);
+            ok.hidden = !good;
+        }
+        url.addEventListener('input', () => { st.url = url.value; dirty = true; check(); el._refresh(); });
+        heading.addEventListener('input', () => { st.heading = heading.value; dirty = true; el._refresh(); });
+        const body = h('div', {},
+            field('Tautan struktur organisasi SIMTEPA', url, 'Buka SIMTEPA → Struktur Organisasi → salin tautan bagikan (share). Tautan profil SIMTEPA satker yang sama juga bisa dipakai. Bagan menyesuaikan sendiri bila ada mutasi/pegawai baru di SIMTEPA.'),
+            ok,
+            field('Judul (opsional)', heading));
+        const el = shell('simtepa', body, {
+            get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading }),
+            summary: () => st.heading || (SIMTEPA_RE.test(st.url.trim()) ? 'SIMTEPA · ' + st.url.trim().match(SIMTEPA_RE)[1].slice(0, 8) + '…' : '')
+        });
+        check();
+        el._focus = () => url.focus();
+        return el;
+    }
+
     // ------------------------------------------------------------ ARSIP BULANAN (tahun × baris × 12 bulan)
     const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     function monthlyBlock(d) {
@@ -725,7 +752,7 @@
     }
 
     // ------------------------------------------------------------ umum
-    const makers = { text: textBlock, table: tableBlock, image: imageBlock, embed: embedBlock, monthly: monthlyBlock, downloads: downloadsBlock };
+    const makers = { text: textBlock, table: tableBlock, image: imageBlock, embed: embedBlock, monthly: monthlyBlock, downloads: downloadsBlock, simtepa: simtepaBlock };
     function add(type, data, after, top) {
         const el = makers[type](data || {});
         if (after) after.after(el); else if (top) list.prepend(el); else list.append(el);
