@@ -514,11 +514,26 @@
                 });
                 return h('div', { class: 'form-check form-check-inline' }, cb, h('label', { class: 'form-check-label small', for: cb.id, text: l }));
             }));
+        const list = (v) => (Array.isArray(v) ? v : []).join('\n');
+        st.addF = list(d.add_fungsional); st.toP = list(d.to_pelaksana);
+        const area = (key, ph) => {
+            const t = h('textarea', { class: 'form-control form-control-sm', rows: 3, placeholder: ph, spellcheck: 'false' });
+            t.value = st[key];
+            t.addEventListener('input', () => { st[key] = t.value; dirty = true; });
+            return t;
+        };
+        const jabBox = h('div', { class: 'border rounded p-2 mb-2' },
+            h('div', { class: 'small fw-semibold mb-1', text: 'Jabatan sendiri (opsional)' }),
+            h('div', { class: 'row g-2' },
+                h('div', { class: 'col-md-6' }, field('Tambahkan ke "Pejabat Fungsional"', area('addF', 'Satu jabatan per baris, mis.\nPranata Komputer\nAnalis Hukum'))),
+                h('div', { class: 'col-md-6' }, field('Masukkan ke "Pelaksana / Staf"', area('toP', 'Satu jabatan per baris, mis.\nArsiparis')))),
+            h('div', { class: 'form-text', text: 'Cukup awal nama jabatan; huruf besar/kecil tidak berpengaruh. Bawaan Pejabat Fungsional: Panitera Pengganti, Juru Sita (Pengganti), Pranata Komputer, Arsiparis, Pustakawan, Pranata/Analis Keuangan APBN, Pengelola Pengadaan Barang/Jasa, Analis SDM Aparatur, dll.' }));
         function check() {
             const good = SIMTEPA_RE.test(st.url.trim());
             url.classList.toggle('is-invalid', st.url.trim() !== '' && !good);
             ok.hidden = !good;
             groupsBox.hidden = st.view !== 'kartu';
+            jabBox.hidden = st.view !== 'kartu';
             baganBox.hidden = st.view === 'kartu';
             bgFileBox.hidden = st.bg !== 'custom';
         }
@@ -530,10 +545,12 @@
             ok,
             field('Tampilan', view),
             groupsBox,
+            jabBox,
             baganBox,
             field('Judul (opsional)', heading));
         const el = shell('simtepa', body, {
-            get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups, show_fungsional: st.showF, show_pelaksana: st.showP, bg: st.bg, bg_src: st.bgSrc, bg_key: bgFile.files.length ? st.bgKey : '' }),
+            get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups, show_fungsional: st.showF, show_pelaksana: st.showP, bg: st.bg, bg_src: st.bgSrc, bg_key: bgFile.files.length ? st.bgKey : '',
+                add_fungsional: st.addF.split('\n').map((x) => x.trim()).filter(Boolean), to_pelaksana: st.toP.split('\n').map((x) => x.trim()).filter(Boolean) }),
             summary: () => (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan struktur') + (st.heading ? ' · ' + st.heading : '')
         });
         check();

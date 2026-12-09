@@ -218,6 +218,9 @@ class PageBlocks
                         'show_pelaksana'  => ! array_key_exists('show_pelaksana', $b) || ! empty($b['show_pelaksana']),
                         'bg'              => $bg,
                         'bg_src'          => $bgSrc,
+                        // kartu: jabatan isian admin untuk kelompok Pejabat Fungsional / Pelaksana
+                        'add_fungsional'  => \App\Libraries\SimtepaStructure::lines($b['add_fungsional'] ?? []),
+                        'to_pelaksana'    => \App\Libraries\SimtepaStructure::lines($b['to_pelaksana'] ?? []),
                     ];
                     break;
 

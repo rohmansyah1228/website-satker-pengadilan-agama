@@ -113,7 +113,7 @@ foreach ($people as $id => $p) {
         <?php
         $byGroup = [];
         foreach ($people as $id => $p) {
-            $byGroup[\App\Libraries\SimtepaStructure::groupOf($p)][] = $id; // dihitung ulang: aturan kelompok bisa berubah tanpa menunggu pembaruan data
+            $byGroup[\App\Libraries\SimtepaStructure::groupOf($p, $b['add_fungsional'] ?? [], $b['to_pelaksana'] ?? [])][] = $id; // dihitung ulang: aturan kelompok bisa berubah tanpa menunggu pembaruan data
         }
         $pos = array_flip(array_map('strval', array_keys($people))); // urutan di bagan SIMTEPA
         foreach ($byGroup as &$ids) {

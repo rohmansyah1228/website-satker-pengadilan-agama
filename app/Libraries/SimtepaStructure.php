@@ -510,9 +510,53 @@ class SimtepaStructure
     /** Jabatan fungsional tertentu (bukan pelaksana) yang mungkin tercantum di halaman profil pelaksana SIMTEPA. */
     private const JF_RE = '/^(panitera pengganti|juru ?sita( pengganti)?|pranata komputer|arsiparis|pustakawan|(analis|pranata) (pengelolaan )?keuangan apbn|pengelola pengadaan barang|analis sumber daya manusia aparatur|(analis|pranata) sdm aparatur|pranata sumber daya manusia aparatur|perencana\b|statistisi|auditor|pranata hubungan masyarakat|penata kelola sistem dan teknologi informasi|analis kebijakan|penerjemah|mediator)/u';
 
-    public static function groupOf(array $p): string
+    /**
+     * @param list<string> $addJF  jabatan tambahan (isian admin) yang dimasukkan ke Pejabat Fungsional
+     * @param list<string> $toStaf jabatan (isian admin) yang dimasukkan ke Pelaksana / Staf
+     */
+    public static function groupOf(array $p, array $addJF = [], array $toStaf = []): string
     {
         $jab = mb_strtolower(trim(($p['jabatan'] ?? '') !== '' ? $p['jabatan'] : ($p['role'] ?? '')));
+        $g   = self::baseGroup($p, $jab);
+        if ($g === 'fungsional' || $g === 'pelaksana') {
+            $hit = static function (array $list) use ($jab): bool {
+                foreach ($list as $x) {
+                    $x = mb_strtolower(trim((string) $x));
+                    if ($x !== '' && str_starts_with($jab, $x)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            };
+            if ($hit($toStaf)) {
+                return 'pelaksana';
+            }
+            if ($hit($addJF)) {
+                return 'fungsional';
+            }
+        }
+
+        return $g;
+    }
+
+    /** Daftar jabatan dari isian admin (satu per baris), dibersihkan. */
+    public static function lines($v): array
+    {
+        $list = is_array($v) ? $v : preg_split('/\r\n|\r|\n|,|;/', (string) $v);
+        $out  = [];
+        foreach ($list ?: [] as $x) {
+            $x = mb_substr(self::clean((string) $x), 0, 100);
+            if ($x !== '' && ! in_array(mb_strtolower($x), array_map('mb_strtolower', $out), true)) {
+                $out[] = $x;
+            }
+        }
+
+        return array_slice($out, 0, 50);
+    }
+
+    private static function baseGroup(array $p, string $jab): string
+    {
         $src = (string) ($p['src'] ?? '');
         if (in_array($src, ['ketua', 'wakil', 'hakim'], true)) {
             return $src;
