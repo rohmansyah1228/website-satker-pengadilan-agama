@@ -484,6 +484,15 @@
     function simtepaBlock(d) {
         const allG = Object.keys(cfg.simtepaGroups || {});
         const st = { url: d.url || '', heading: d.heading || '', view: d.view === 'kartu' ? 'kartu' : 'bagan', groups: (d.groups && d.groups.length ? d.groups : allG).slice() };
+        st.showF = d.show_fungsional !== false; st.showP = d.show_pelaksana !== false;
+        const chk = (label, key) => {
+            const cb = h('input', { type: 'checkbox', class: 'form-check-input', id: 'pbg' + (fieldSeq++), checked: st[key] });
+            cb.addEventListener('change', () => { st[key] = cb.checked; dirty = true; });
+            return h('div', { class: 'form-check' }, cb, h('label', { class: 'form-check-label small', for: cb.id, text: label }));
+        };
+        const baganBox = h('div', { class: 'border rounded p-2 mb-2' }, h('div', { class: 'small fw-semibold mb-1', text: 'Kotak kelompok di bagan' }),
+            chk('Tampilkan Kelompok Jabatan Fungsional (Panitera Pengganti & Juru Sita)', 'showF'),
+            chk('Tampilkan Fungsional & Pelaksana', 'showP'));
         const url = h('input', { type: 'text', inputmode: 'url', class: 'form-control font-monospace', value: st.url, placeholder: 'https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/…', spellcheck: 'false' });
         const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, value: st.heading, placeholder: 'mis. Bagan Struktur Organisasi (opsional)' });
         const ok = h('div', { class: 'small text-success mb-2', hidden: true }, icon('bi-check-circle-fill'), ' Tautan dikenali. Nama, foto, pangkat & riwayat diambil otomatis dari SIMTEPA dan diperbarui tiap 6 jam.');
@@ -502,6 +511,7 @@
             url.classList.toggle('is-invalid', st.url.trim() !== '' && !good);
             ok.hidden = !good;
             groupsBox.hidden = st.view !== 'kartu';
+            baganBox.hidden = st.view === 'kartu';
         }
         url.addEventListener('input', () => { st.url = url.value; dirty = true; check(); el._refresh(); });
         heading.addEventListener('input', () => { st.heading = heading.value; dirty = true; el._refresh(); });
@@ -511,9 +521,10 @@
             ok,
             field('Tampilan', view),
             groupsBox,
+            baganBox,
             field('Judul (opsional)', heading));
         const el = shell('simtepa', body, {
-            get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups }),
+            get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups, show_fungsional: st.showF, show_pelaksana: st.showP }),
             summary: () => (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan struktur') + (st.heading ? ' · ' + st.heading : '')
         });
         check();

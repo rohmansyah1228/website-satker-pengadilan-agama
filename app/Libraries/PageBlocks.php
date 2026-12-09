@@ -196,6 +196,9 @@ class PageBlocks
                         'heading' => $this->str($b['heading'] ?? '', 200),
                         'view'    => ($b['view'] ?? '') === 'kartu' ? 'kartu' : 'bagan',
                         'groups'  => $groups ?: $allG,
+                        // bagan: kotak kelompok di bawah Panitera / Sekretaris boleh disembunyikan
+                        'show_fungsional' => ! array_key_exists('show_fungsional', $b) || ! empty($b['show_fungsional']),
+                        'show_pelaksana'  => ! array_key_exists('show_pelaksana', $b) || ! empty($b['show_pelaksana']),
                     ];
                     break;
 

@@ -62,6 +62,11 @@ $groupBox = static function (array $n) use ($person): string {
     return $html . '</div></div>';
 };
 
+/** Kotak kelompok di bagan: "Fungsional & Pelaksana" atau "Kelompok Jabatan Fungsional" (PP & JS) dapat disembunyikan. */
+$showGroup = static function (array $n) use ($b): bool {
+    return preg_match('/pelaksana/i', $n['label']) ? ($b['show_pelaksana'] ?? true) : ($b['show_fungsional'] ?? true);
+};
+
 // ---- susunan: Ketua (+Wakil, Hakim), lalu unit di bawahnya (Panitera, Sekretaris, ...)
 $root = $data['tree'][0] ?? null;
 $wakil = $hakim = null;
@@ -80,6 +85,7 @@ if ($root) {
         $units = array_merge($wakil['children'], $units);
     }
 }
+$units = array_values(array_filter($units, static fn ($u) => ! $u['groups'] || $showGroup($u)));
 $hakimL = $hakimR = [];
 if ($hakim) {
     $half   = (int) ceil(count($hakim['persons']) / 2);
@@ -174,10 +180,10 @@ foreach ($people as $id => $p) {
                             <?php foreach ($units as $u): ?>
                                 <div class="org-unit">
                                     <?php if ($u['groups']): ?>
-                                        <?= $groupBox($u) ?>
+                                        <?php if ($showGroup($u)): ?><?= $groupBox($u) ?><?php endif ?>
                                     <?php else: ?>
                                         <?= $card($u, 'unit') ?>
-                                        <?php $subs = array_filter($u['children'], static fn ($c) => ! $c['groups']); $grps = array_filter($u['children'], static fn ($c) => (bool) $c['groups']); ?>
+                                        <?php $subs = array_filter($u['children'], static fn ($c) => ! $c['groups']); $grps = array_filter($u['children'], static fn ($c) => $c['groups'] && $showGroup($c)); ?>
                                         <?php if ($subs): ?>
                                             <div class="org-subs">
                                                 <?php foreach ($subs as $s): ?><div class="org-sub"><?= $card($s, 'sub', 'sm') ?></div><?php endforeach ?>
