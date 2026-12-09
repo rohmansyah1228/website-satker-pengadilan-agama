@@ -1,12 +1,12 @@
 <?php
 use App\Libraries\PageBlocks;
 $base = site_url("{$page['section']}/{$page['slug']}");
-/** Tautan profil: tautan SIMTEPA (dibuka di penampil popup) atau halaman profil internal. */
+/** Tautan profil: tautan SIMTEPA (dibuka di penampil popup; salinan cadangan bila SIMTEPA mati) atau halaman profil internal. */
 $profile = static function (array $e) use ($base): array {
     $ext = ! empty($e['profile_url']) ? PageBlocks::cleanUrl((string) $e['profile_url']) : null;
 
     return $ext
-        ? ['href' => $ext, 'attrs' => ' data-preview="' . esc(PageBlocks::previewUrl($ext) ?? $ext, 'attr') . '" data-preview-title="' . esc($e['name'], 'attr') . '" target="_blank" rel="noopener noreferrer"']
+        ? ['href' => $ext, 'attrs' => ' data-preview="' . esc(\App\Libraries\SimtepaMirror::isSimtepa($ext) ? site_url('profil-simtepa/' . $e['id']) : (PageBlocks::previewUrl($ext) ?? $ext), 'attr') . '" data-preview-title="' . esc($e['name'], 'attr') . '" target="_blank" rel="noopener noreferrer"']
         : ['href' => $base . '/' . $e['id'], 'attrs' => ''];
 };
 $mode = ($page['module_param'] ?? '') === 'tabel' ? 'tabel' : 'kartu';

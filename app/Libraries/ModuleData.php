@@ -41,6 +41,8 @@ class ModuleData
                 foreach ($rows as $r) {
                     $by[$r['grp']][] = $r;
                 }
+                // salinan cadangan profil SIMTEPA disiapkan di latar belakang
+                \App\Libraries\SimtepaMirror::warmLater(array_column($rows, 'profile_url'));
 
                 return ['groups' => $by, 'labels' => employee_groups()];
 
