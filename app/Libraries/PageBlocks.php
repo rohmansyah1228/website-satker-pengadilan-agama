@@ -222,6 +222,7 @@ class PageBlocks
                             // kartu: jabatan isian admin untuk kelompok Pejabat Fungsional / Pelaksana
                             'add_fungsional'  => \App\Libraries\SimtepaStructure::lines($b['add_fungsional'] ?? []),
                             'to_pelaksana'    => \App\Libraries\SimtepaStructure::lines($b['to_pelaksana'] ?? []),
+                            'manual'          => $this->simtepaManual($b['manual'] ?? []),
                         ];
                         break;
 
@@ -536,6 +537,25 @@ class PageBlocks
         }
 
         return self::previewUrl($u) ?? $u;
+    }
+
+    /** Kartu tambahan manual (mis. jabatan lowong): kelompok, jabatan, nama (kosong = lowong), pangkat. */
+    private function simtepaManual($rows): array
+    {
+        $out = [];
+        foreach (array_slice(is_array($rows) ? array_values($rows) : [], 0, 50) as $r) {
+            if (! is_array($r)) {
+                continue;
+            }
+            $jab = $this->str($r['jabatan'] ?? '', 120);
+            if ($jab === '') {
+                continue;
+            }
+            $g     = is_string($r['group'] ?? null) && isset(\App\Libraries\SimtepaStructure::GROUPS[$r['group']]) ? $r['group'] : 'pelaksana';
+            $out[] = ['group' => $g, 'jabatan' => $jab, 'nama' => $this->str($r['nama'] ?? '', 150), 'pangkat' => $this->str($r['pangkat'] ?? '', 80)];
+        }
+
+        return $out;
     }
 
     private function str($v, int $max): string

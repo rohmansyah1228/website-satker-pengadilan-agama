@@ -24,7 +24,8 @@ $photo = static function (array $p): string {
 };
 $initials = static function (string $name): string {
     $name  = preg_replace('/,.*$/', '', $name) ?? $name;
-    $words = array_values(array_filter(preg_split('/\s+/', trim((string) preg_replace('/^(dr|drs|hj?|ir)\.?\s+/i', '', $name))) ?: []));
+    $name  = (string) preg_replace('/[^\p{L}\s]+/u', ' ', (string) preg_replace('/^(dr|drs|hj?|ir)\.?\s+/i', '', $name));
+    $words = array_values(array_filter(preg_split('/\s+/', trim($name)) ?: []));
 
     return mb_strtoupper(mb_substr($words[0] ?? '?', 0, 1) . mb_substr($words[1] ?? '', 0, 1));
 };
@@ -120,6 +121,12 @@ foreach ($people as $id => $p) {
             usort($ids, static fn ($x, $y) => [($people[$x]['ord'] ?? 0) ?: PHP_INT_MAX, $pos[(string) $x]] <=> [($people[$y]['ord'] ?? 0) ?: PHP_INT_MAX, $pos[(string) $y]]);
         }
         unset($ids);
+        // kartu tambahan manual (mis. jabatan lowong) di urutan akhir kelompoknya
+        $manual = [];
+        foreach ($b['manual'] ?? [] as $mi => $m) {
+            $byGroup[$m['group']][] = 'm' . $mi;
+            $manual['m' . $mi]      = $m;
+        }
         $shown = 0;
         ?>
         <?php foreach (\App\Libraries\SimtepaStructure::GROUPS as $gk => $gl): ?>
@@ -127,7 +134,17 @@ foreach ($people as $id => $p) {
             <section class="emp-sec mb-4" aria-labelledby="<?= $uid . '-' . $gk ?>">
                 <h2 class="h5 fw-bold text-dark mb-3" id="<?= $uid . '-' . $gk ?>"><?= esc($gl) ?></h2>
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
-                    <?php foreach ($byGroup[$gk] as $id): $p = $people[$id]; $src = $photo($p); ?>
+                    <?php foreach ($byGroup[$gk] as $id): ?>
+                        <?php if (isset($manual[$id])): $m = $manual[$id]; ?>
+                            <div class="col">
+                                <div class="emp-card emp-card--manual h-100<?= $m['nama'] === '' ? ' emp-card--vacant' : '' ?>">
+                                    <span class="emp-card__img org-person__img org-person__ini" aria-hidden="true"><?= $m['nama'] === '' ? '<i class="bi bi-person"></i>' : esc($initials($m['nama'])) ?></span>
+                                    <h3 class="emp-card__name"><?= $m['nama'] === '' ? '<span class="text-secondary fst-italic">Kosong</span>' : esc($m['nama']) ?></h3>
+                                    <div class="emp-card__job"><?= esc($m['jabatan']) ?></div>
+                                    <?php if ($m['pangkat'] !== ''): ?><div class="emp-card__meta"><?= esc($m['pangkat']) ?></div><?php endif ?>
+                                </div>
+                            </div>
+                        <?php continue; endif; $p = $people[$id]; $src = $photo($p); ?>
                         <div class="col">
                             <div class="emp-card h-100">
                                 <?php if ($src !== ''): ?>

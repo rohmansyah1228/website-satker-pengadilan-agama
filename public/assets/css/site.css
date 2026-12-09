@@ -949,6 +949,9 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .emp-card__meta { font-size: .82rem; color: #66756e; margin-bottom: .2rem; }
 .emp-card__btn { margin-top: auto; font-weight: 600; }
 .emp-card > :nth-last-child(2) { margin-bottom: .85rem; }
+.emp-card--manual > :last-child { margin-bottom: 0; }
+.emp-card--vacant { border-style: dashed; background: #fbfcfb; }
+.emp-card--vacant .emp-card__img { border-color: #cfd8d3; color: #9aa8a1; font-size: 2.6rem; }
 @media (max-width: 575.98px) {
     .emp-card { padding: 1rem .6rem; }
     .emp-card__img { width: 84px; height: 84px; }
