@@ -40,6 +40,31 @@ class Compliance
         return $rows;
     }
 
+    /** Jumlah pegawai dari SIMTEPA bila halaman memakai mode/blok SIMTEPA; null bila tidak memakai SIMTEPA. */
+    private function simtepaPeople(string $page, $db): ?int
+    {
+        [$sec, $slug] = array_pad(explode('/', $page, 2), 2, '');
+        $p            = $db->table('pages')->where(['section' => $sec, 'slug' => $slug])->get()->getRowArray();
+        if (! $p) {
+            return null;
+        }
+        $code = str_starts_with((string) $p['module_param'], 'simtepa:') ? substr((string) $p['module_param'], 8) : null;
+        if ($code === null) {
+            foreach ((new PageBlocks())->decode($p) as $b) {
+                if ($b['type'] === 'simtepa') {
+                    $code = (string) $b['code'];
+                    break;
+                }
+            }
+        }
+        if ($code === null) {
+            return null;
+        }
+        $d = (new SimtepaStructure())->read($code);
+
+        return $d ? count($d['people']) : 0;
+    }
+
     public function summary(array $rows): array
     {
         $s = ['ok' => 0, 'kurang' => 0, 'kosong' => 0, 'total' => count($rows)];
@@ -113,6 +138,9 @@ class Compliance
 
             case 'table':
                 [$table, $kind] = array_pad(explode(':', $arg, 2), 2, null);
+                if ($table === 'employees' && ($sim = $this->simtepaPeople($page, $db)) !== null) {
+                    return $sim ? ['ok', 'Diambil otomatis dari SIMTEPA: ' . $sim . ' pejabat/pegawai.'] : ['kurang', 'Halaman memakai data SIMTEPA, tetapi datanya belum berhasil diambil. Buka halamannya sekali, lalu periksa tautan SIMTEPA.'];
+                }
                 $b              = $db->table($table);
                 if ($kind) {
                     $b->where('kind', $kind);

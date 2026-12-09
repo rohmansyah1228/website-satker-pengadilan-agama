@@ -25,7 +25,7 @@ $back     = site_url($page['section'] . '/' . $page['slug']);
 </head>
 <body class="org-page">
     <header class="org-page__bar">
-        <a href="<?= esc($back, 'attr') ?>" class="btn btn-sm btn-light"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke <?= esc($page['title']) ?></a>
+        <a href="<?= esc($back, 'attr') ?>" class="btn btn-sm btn-light"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali<span class="org-page__back-txt"> ke <?= esc($page['title']) ?></span></a>
         <h1 class="h6 fw-bold mb-0 text-white text-truncate"><?= esc($b['heading'] ?: 'Bagan Struktur Organisasi') ?> · <?= esc($siteName) ?></h1>
     </header>
     <main class="org-page__main">

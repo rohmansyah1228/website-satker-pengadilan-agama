@@ -25,13 +25,7 @@ class SimtepaProfile extends BaseController
         $st = $m->check($url);
 
         $later = static function () use ($m, $url, $st) {
-            register_shutdown_function(static function () use ($m, $url, $st) {
-                if (function_exists('fastcgi_finish_request')) {
-                    fastcgi_finish_request(); // pengunjung tidak menunggu
-                }
-                @set_time_limit(90);
-                $m->refresh($url, $st['html']);
-            });
+            SimtepaMirror::afterResponse(static fn () => $m->refresh($url, $st['html']));
         };
 
         if ($st['live']) {

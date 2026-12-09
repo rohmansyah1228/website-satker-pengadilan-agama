@@ -43,6 +43,9 @@ class SimtepaStructure
 
     private string $dir;
 
+    /** Batas waktu (microtime) seluruh pengambilan; null = tanpa batas total. */
+    private ?float $deadline = null;
+
     public function __construct(?string $dir = null)
     {
         $this->dir = $dir ?? WRITEPATH . 'simtepa';
@@ -81,14 +84,19 @@ class SimtepaStructure
             }
             try {
                 @set_time_limit(60);
+                $this->deadline = microtime(true) + 20; // pengunjung pertama tidak menunggu lebih dari ±20 detik
                 $data = $this->refresh($code, false);
             } catch (\Throwable $e) {
                 return ['data' => null, 'error' => $e->getMessage()];
+            } finally {
+                $this->deadline = null;
             }
             $this->later($code); // foto
         } elseif ($now - (int) ($data['fetched_at'] ?? 0) >= self::REFRESH && $now - (int) ($state['failed_at'] ?? 0) >= self::RETRY) {
             $this->later($code);
-        } elseif ($this->missingPhotos($data)) {
+        } elseif ($this->missingPhotos($data) && $now - (int) ($state['photos_at'] ?? 0) >= 3600) {
+            // foto yang belum tersalin dicoba lagi paling sering sejam sekali (foto yang hilang di Badilag tidak dicoba terus)
+            $this->saveState($code, ['photos_at' => $now]);
             $this->later($code, false);
         }
 
@@ -252,7 +260,8 @@ class SimtepaStructure
                 continue;
             }
             $str   = static fn ($k, $max = 200) => mb_substr(self::clean((string) ($r[$k] ?? '')), 0, $max);
-            $foto  = preg_replace('/[^\w.-]/', '', (string) ($r['FotoFormal'] ?? '') ?: (string) ($r['FotoPegawai'] ?? ''));
+            $foto  = (string) ($r['FotoFormal'] ?? '') ?: (string) ($r['FotoPegawai'] ?? '');
+            $foto  = preg_match('/^\d+\.(jpe?g|png|gif|webp)$/i', $foto) ? $foto : '';
             $id    = preg_match('/^(\d+)\./', $foto, $m) ? $m[1] : (preg_match('/^(\d+)\./', (string) ($r['FotoPegawai'] ?? ''), $m) ? $m[1] : 'n:' . self::normName($str('nama_gelar')));
             $tmt   = $str('tmt_jabatan_terakhir', 20);
             if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $tmt, $d) && (int) $d[2] >= 1 && (int) $d[2] <= 12) {
@@ -267,7 +276,8 @@ class SimtepaStructure
                     continue;
                 }
                 preg_match_all('#<li[^>]*>(.*?)</li>#is', $html, $mm);
-                $items = array_values(array_filter(array_map(static fn ($x) => mb_substr(self::clean(strip_tags($x)), 0, 300), $mm[1] ?: [strip_tags($html)])));
+                $plain = static fn ($x) => mb_substr(self::clean(strip_tags((string) preg_replace('#<(script|style)\b.*?</\1>#is', '', $x))), 0, 300);
+                $items = array_values(array_filter(array_map($plain, $mm[1] ?: [$html])));
                 if ($items) {
                     $history[$title] = array_slice($items, 0, 40);
                 }
@@ -608,14 +618,9 @@ class SimtepaStructure
         }
         $queued[$code] = true;
         $self = $this;
-        register_shutdown_function(static function () use ($self, $code, $full) {
-            if (function_exists('fastcgi_finish_request')) {
-                fastcgi_finish_request();
-            } elseif (PHP_SAPI !== 'cli') {
-                return;
-            }
-            @set_time_limit(180);
+        SimtepaMirror::afterResponse(static function () use ($self, $code, $full) {
             try {
+                $self->setDeadline(120);
                 if ($full) {
                     $self->refresh($code, true);
                 } else {
@@ -631,14 +636,27 @@ class SimtepaStructure
         });
     }
 
+    public function setDeadline(?int $seconds): void
+    {
+        $this->deadline = $seconds === null ? null : microtime(true) + $seconds;
+    }
+
     /** @return array{0:string,1:string,2:array} */
     private function fetch(string $url, int $max = 3145728): array
     {
+        $timeout = 15;
+        if ($this->deadline !== null) {
+            $left = $this->deadline - microtime(true);
+            if ($left < 2) {
+                throw new RuntimeException('SIMTEPA terlalu lama merespons (batas waktu habis).');
+            }
+            $timeout = (int) min(15, floor($left));
+        }
         if (self::$fetcher) {
             return (self::$fetcher)($url);
         }
 
-        return (new SimtepaMirror())->get($url, 15, $max);
+        return (new SimtepaMirror())->get($url, $timeout, $max);
     }
 
     private function dom(string $html): DOMXPath
@@ -684,7 +702,7 @@ class SimtepaStructure
     private function saveState(string $code, array $s): void
     {
         try {
-            $this->write($this->dir . '/struktur-' . $code . '.state', (string) json_encode($s));
+            $this->write($this->dir . '/struktur-' . $code . '.state', (string) json_encode($s + $this->state($code)));
         } catch (\Throwable) {
         }
     }

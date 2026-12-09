@@ -370,6 +370,8 @@
                 const old = chart.style.zoom;
                 chart.style.zoom = 1;
                 chart.classList.add('org-capture'); // latar & tepi gambar diatur lewat CSS agar ikut tersalin
+                blk.classList.add('org-desktop');   // di HP pun gambar memakai susunan bagan lengkap
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
                 try {
                     const url = await window.htmlToImage.toPng(chart, {
                         pixelRatio: 2,
@@ -386,6 +388,7 @@
                     alert('Gambar gagal dibuat. Gunakan tombol Cetak / Simpan PDF sebagai gantinya.');
                 } finally {
                     chart.classList.remove('org-capture');
+                    blk.classList.remove('org-desktop');
                     chart.style.zoom = old;
                     dl.disabled = false; dl.innerHTML = label;
                 }

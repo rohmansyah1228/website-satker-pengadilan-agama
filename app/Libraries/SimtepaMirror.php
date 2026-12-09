@@ -142,13 +142,7 @@ class SimtepaMirror
             return;
         }
         $done = true;
-        register_shutdown_function(static function () use ($m, $todo) {
-            if (function_exists('fastcgi_finish_request')) {
-                fastcgi_finish_request(); // pengunjung tidak menunggu
-            } elseif (PHP_SAPI !== 'cli') {
-                return; // tanpa FPM salinan dibuat saat tombol profil diklik
-            }
-            @set_time_limit(90);
+        self::afterResponse(static function () use ($m, $todo) {
             $st             = $m->state($todo);
             $st['tried_at'] = time();
             try {
@@ -157,6 +151,34 @@ class SimtepaMirror
                 return;
             }
             $m->refresh($todo);
+        });
+    }
+
+    /**
+     * Jalankan pekerjaan setelah halaman terkirim ke pengunjung (pengunjung tidak menunggu).
+     * PHP-FPM: fastcgi_finish_request; LiteSpeed: litespeed_finish_request; lainnya (mod_php):
+     * keluaran dikirim dulu (flush) lalu pekerjaan dijalankan.
+     */
+    public static function afterResponse(callable $job): void
+    {
+        register_shutdown_function(static function () use ($job) {
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            } elseif (function_exists('litespeed_finish_request')) {
+                litespeed_finish_request();
+            } elseif (PHP_SAPI !== 'cli') {
+                ignore_user_abort(true);
+                while (ob_get_level() > 0) {
+                    @ob_end_flush();
+                }
+                @flush();
+            }
+            @set_time_limit(180);
+            try {
+                $job();
+            } catch (\Throwable $e) {
+                log_message('warning', 'Pekerjaan latar SIMTEPA gagal: ' . $e->getMessage());
+            }
         });
     }
 

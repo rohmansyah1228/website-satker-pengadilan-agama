@@ -11,7 +11,7 @@ $res    = (new SimtepaStructure())->load((string) $b['code']);
 $bgUrl  = ($b['bg'] ?? '') === 'custom' && ! empty($b['bg_src']) && is_file(FCPATH . ltrim($b['bg_src'], '/')) ? media_url($b['bg_src']) : '';
 $chartUrl = ! $full && ! empty($page['section']) ? site_url($page['section'] . '/' . $page['slug'] . '/bagan') . (! empty($blockIndex) ? '?b=' . (int) $blockIndex : '') : '';
 $data   = $res['data'];
-$uid    = 'org' . substr(md5($b['code'] . ($b['heading'] ?? '')), 0, 6);
+$uid    = 'org' . substr(md5($b['code'] . ($b['heading'] ?? '') . ($b['view'] ?? '')), 0, 6) . (int) ($blockIndex ?? 0);
 $people = $data['people'] ?? [];
 
 /** Alamat foto: salinan lokal, atau foto asli dari Badilag bila belum tersalin. */
