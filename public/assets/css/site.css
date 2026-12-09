@@ -969,3 +969,11 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
     .org-scroll--bg { padding: 6mm !important; }
     .org-card__title, .org-count, .org-person__img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Jadwal sidang di beranda: di HP tinggi dibatasi & bisa digulir, judul kolom tetap terlihat */
+.hearing-scroll-hint { display: none; }
+@media (max-width: 767.98px) {
+    .hearing-scroll { max-height: 22rem; overflow: auto; border: 1px solid #e3ebe7; border-radius: .5rem; -webkit-overflow-scrolling: touch; }
+    .hearing-scroll thead th { position: sticky; top: 0; z-index: 1; }
+    .hearing-scroll-hint { display: inline; }
+}
