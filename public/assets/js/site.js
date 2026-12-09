@@ -339,9 +339,10 @@
         const chart = blk.querySelector('.org-chart');
         const scroll = blk.querySelector('.org-scroll');
         const json = blk.querySelector('[data-org-data]');
-        if (!chart || !json) return;
+        if (!json) return;
         let data = {};
         try { data = JSON.parse(json.textContent); } catch (e) { return; }
+        if (chart) {
         // ukuran tampilan: 0 = pas dengan lebar kotak (50–100%)
         const zoom = (z) => {
             let f = z / 100;
@@ -369,6 +370,7 @@
                 full.innerHTML = on ? '<i class="bi bi-fullscreen-exit" aria-hidden="true"></i> Keluar layar penuh' : '<i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> Layar penuh';
             });
         }
+        }
         // detail profil
         let dlg = document.getElementById('orgDialog');
         if (!dlg) {
@@ -380,14 +382,14 @@
             dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-org-close]')) dlg.close(); });
         }
         const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; };
-        chart.addEventListener('click', (e) => {
+        blk.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-org-id]');
             const p = btn && data[btn.dataset.orgId];
             if (!p) return;
             const head = el('div', 'org-dialog__head');
             const close = el('button', 'btn btn-sm btn-light org-dialog__x');
             close.type = 'button'; close.dataset.orgClose = ''; close.setAttribute('aria-label', 'Tutup'); close.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
-            const ph = btn.querySelector('.org-person__img');
+            const ph = btn.querySelector('.org-person__img') || (btn.closest('.emp-card') && btn.closest('.emp-card').querySelector('.org-person__img'));
             let pic;
             if (ph && ph.tagName === 'IMG') { pic = el('img', 'org-dialog__img'); pic.src = ph.currentSrc || ph.src; pic.alt = 'Foto ' + p.n; }
             else { pic = el('span', 'org-dialog__img org-person__ini', ph ? ph.textContent : ''); }

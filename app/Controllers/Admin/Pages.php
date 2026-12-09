@@ -210,7 +210,7 @@ class Pages extends AdminController
             $data['slug']         = strtolower($post['slug'] ?: url_title($post['title'], '-', true)) ?: 'halaman';
             $data['module']       = $post['module'] ?? '';
             $data['module_param'] = $data['module'] === 'documents' || $data['module'] === 'survei' ? implode(',', (array) ($post['doc_codes'] ?? []))
-                : ($data['module'] === 'pegawai' && ($post['employee_view'] ?? '') === 'tabel' ? 'tabel'
+                : ($data['module'] === 'pegawai' ? $this->employeeParam($post)
                 : (in_array($data['module'], ['pengaduan', 'hukdis'], true) ? $this->complaintParam($post)
                 : ($data['module'] === 'agenda' ? \App\Libraries\Agenda::paramFromPost($post) : '')));
 
@@ -222,13 +222,18 @@ class Pages extends AdminController
                 return $this->form(array_merge($old, $post), $id, ['slug' => 'Alamat halaman sudah dipakai pada bagian ini.']);
             }
         } elseif ($old['module'] === 'pegawai') {
-            $data['module_param'] = ($post['employee_view'] ?? '') === 'tabel' ? 'tabel' : '';
+            $data['module_param'] = $this->employeeParam($post);
         } elseif (in_array($old['module'], ['pengaduan', 'hukdis'], true)) {
             $data['module_param'] = $this->complaintParam($post);
         } elseif ($old['module'] === 'documents' && isset($post['doc_codes'])) {
             // halaman wajib: jenis dokumen bawaan tetap, boleh ditambah jenis lain
             $base                 = array_filter(explode(',', (string) $old['module_param']));
             $data['module_param'] = implode(',', array_unique(array_merge($base, (array) $post['doc_codes'])));
+        }
+
+        if ((($data['module'] ?? $old['module'] ?? '') === 'pegawai') && ($post['employee_view'] ?? '') === 'simtepa'
+            && ! \App\Libraries\SimtepaStructure::codeFromUrl((string) ($post['simtepa_url'] ?? ''))) {
+            return $this->form(array_merge($old, $post), $id, ['simtepa_url' => 'Tautan SIMTEPA tidak dikenali. Salin tautan Struktur Organisasi atau profil dari SIMTEPA, mis. https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/kode-satker']);
         }
 
         // ---- isi halaman (blok) ----
@@ -338,5 +343,18 @@ class Pages extends AdminController
         $chosen = array_map('strval', (array) ($post['complaint_kinds'] ?? []));
 
         return implode(',', array_filter(array_keys(complaint_kinds()), static fn ($k) => in_array($k, $chosen, true)));
+    }
+
+    /** Tampilan modul pegawai: '' (kartu), 'tabel', atau 'simtepa:{kode satker}'. */
+    private function employeeParam(array $post): string
+    {
+        $v = (string) ($post['employee_view'] ?? '');
+        if ($v === 'simtepa') {
+            $code = \App\Libraries\SimtepaStructure::codeFromUrl((string) ($post['simtepa_url'] ?? ''));
+
+            return $code ? 'simtepa:' . $code : '';
+        }
+
+        return $v === 'tabel' ? 'tabel' : '';
     }
 }

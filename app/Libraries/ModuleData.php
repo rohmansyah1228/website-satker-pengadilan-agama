@@ -36,6 +36,9 @@ class ModuleData
                 return ['groups' => $groups];
 
             case 'pegawai':
+                if (str_starts_with($param, 'simtepa:')) {
+                    return ['simtepa' => substr($param, 8), 'groups' => ['simtepa' => [1]], 'labels' => []];
+                }
                 $rows = $db->table('employees')->where('is_active', 1)->orderBy('sort')->orderBy('name')->get()->getResultArray();
                 $by   = [];
                 foreach ($rows as $r) {

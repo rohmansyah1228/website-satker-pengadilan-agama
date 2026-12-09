@@ -32,6 +32,10 @@
                 // Modul tanpa data disembunyikan bila halaman sudah punya isi sendiri
                 $hasOwnContent = (bool) $blocks;
                 $showModule    = $page['module'] && ! ($hasOwnContent && \App\Libraries\ModuleData::isEmpty($page['module'], $moduleData));
+                // halaman Profil Pegawai yang sudah memakai kartu pegawai dari SIMTEPA: daftar pegawai isian tidak diulang
+                if ($page['module'] === 'pegawai' && array_filter($blocks, static fn ($x) => $x['type'] === 'simtepa' && ($x['view'] ?? '') === 'kartu')) {
+                    $showModule = false;
+                }
                 ?>
                 <?php if ($showModule): ?>
                     <?= view('site/modules/' . $page['module'], $moduleData + ['page' => $page]) ?>

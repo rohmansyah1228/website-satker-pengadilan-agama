@@ -83,19 +83,19 @@
                     <div class="pb-add pb-add-top" role="group" aria-label="Tambah blok di atas">
                         <span class="small fw-semibold text-secondary me-1"><i class="bi bi-arrow-up-short" aria-hidden="true"></i> Tambah blok di atas:</span>
                         <?php foreach ($blockTypes as $k => $t): ?>
-                            <button type="button" class="btn btn-sm btn-outline-success" data-pb-add="<?= $k ?>" data-pb-where="top"><i class="bi <?= $t['icon'] ?>" aria-hidden="true"></i> <?= esc($k === 'embed' ? 'Sematkan' : ($k === 'downloads' ? 'Daftar Unduhan' : ($k === 'simtepa' ? 'Bagan SIMTEPA' : $t['label']))) ?><span class="visually-hidden"> di atas</span></button>
+                            <button type="button" class="btn btn-sm btn-outline-success" data-pb-add="<?= $k ?>" data-pb-where="top"><i class="bi <?= $t['icon'] ?>" aria-hidden="true"></i> <?= esc($k === 'embed' ? 'Sematkan' : ($k === 'downloads' ? 'Daftar Unduhan' : ($k === 'simtepa' ? 'SIMTEPA (otomatis)' : $t['label']))) ?><span class="visually-hidden"> di atas</span></button>
                         <?php endforeach ?>
                     </div>
                     <div id="pbList" class="pb-list" data-media="<?= esc(base_url(), 'attr') ?>"></div>
                     <div class="pb-add pb-add-bottom" role="group" aria-label="Tambah blok di bawah">
                         <span class="small fw-semibold text-secondary me-1"><i class="bi bi-arrow-down-short" aria-hidden="true"></i> Tambah blok di bawah:</span>
                         <?php foreach ($blockTypes as $k => $t): ?>
-                            <button type="button" class="btn btn-sm btn-outline-success" data-pb-add="<?= $k ?>" data-pb-where="bottom"><i class="bi <?= $t['icon'] ?>" aria-hidden="true"></i> <?= esc($k === 'embed' ? 'Sematkan' : ($k === 'downloads' ? 'Daftar Unduhan' : ($k === 'simtepa' ? 'Bagan SIMTEPA' : $t['label']))) ?><span class="visually-hidden"> di bawah</span></button>
+                            <button type="button" class="btn btn-sm btn-outline-success" data-pb-add="<?= $k ?>" data-pb-where="bottom"><i class="bi <?= $t['icon'] ?>" aria-hidden="true"></i> <?= esc($k === 'embed' ? 'Sematkan' : ($k === 'downloads' ? 'Daftar Unduhan' : ($k === 'simtepa' ? 'SIMTEPA (otomatis)' : $t['label']))) ?><span class="visually-hidden"> di bawah</span></button>
                         <?php endforeach ?>
                     </div>
                     <input type="hidden" name="blocks_json" id="pbJson" value="">
                     <script type="application/json" id="pbData"><?= json_encode(array_values($blocks), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
-                    <script type="application/json" id="pbConfig"><?= json_encode(['types' => $blockTypes, 'sizes' => $sizes, 'aligns' => $aligns], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+                    <script type="application/json" id="pbConfig"><?= json_encode(['types' => $blockTypes, 'sizes' => $sizes, 'aligns' => $aligns, 'simtepaGroups' => \App\Libraries\SimtepaStructure::GROUPS], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
                 </fieldset>
                 <div class="mb-0">
                     <label for="image" class="form-label fw-semibold">Gambar Sampul Halaman <span class="fw-normal text-secondary">(opsional)</span></label>
@@ -131,9 +131,20 @@
                 <div class="mb-3" data-show-when="module=pegawai">
                     <label for="employee_view" class="form-label fw-semibold">Tampilan daftar pegawai</label>
                     <select id="employee_view" name="employee_view" class="form-select">
-                        <option value="kartu"<?= ($page['module_param'] ?? '') !== 'tabel' ? ' selected' : '' ?>>Kartu berfoto</option>
-                        <option value="tabel"<?= ($page['module_param'] ?? '') === 'tabel' ? ' selected' : '' ?>>Tabel dengan tombol Detail</option>
+                        <?php
+                        $empParam = (string) ($page['module_param'] ?? '');
+                        $empView  = (string) ($page['employee_view'] ?? (str_starts_with($empParam, 'simtepa:') ? 'simtepa' : ($empParam === 'tabel' ? 'tabel' : 'kartu')));
+                        $empUrl   = (string) ($page['simtepa_url'] ?? (str_starts_with($empParam, 'simtepa:') ? \App\Libraries\SimtepaStructure::sourceUrl(substr($empParam, 8)) : ''));
+                        ?>
+                        <option value="kartu"<?= $empView === 'kartu' ? ' selected' : '' ?>>Kartu berfoto</option>
+                        <option value="tabel"<?= $empView === 'tabel' ? ' selected' : '' ?>>Tabel dengan tombol Detail</option>
+                        <option value="simtepa"<?= $empView === 'simtepa' ? ' selected' : '' ?>>Otomatis dari SIMTEPA (kartu per kelompok)</option>
                     </select>
+                    <div class="mt-2" data-show-when="employee_view=simtepa">
+                        <label for="simtepa_url" class="form-label small fw-semibold mb-1">Tautan SIMTEPA satker</label>
+                        <input type="url" id="simtepa_url" name="simtepa_url" class="form-control form-control-sm font-monospace" value="<?= esc($empUrl, 'attr') ?>" placeholder="https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/…" spellcheck="false">
+                        <div class="form-text">Tempel tautan <b>Struktur Organisasi</b> atau salah satu tautan <b>profil</b> SIMTEPA satker ini. Kartu Ketua, Wakil Ketua, Hakim, Pejabat Kepaniteraan, Pejabat Kesekretariatan, dan lainnya, lengkap dengan foto, pangkat, TMT &amp; riwayat, disusun otomatis dan diperbarui tiap 6 jam. Data isian Pejabat &amp; Pegawai tidak ditampilkan.</div>
+                    </div>
                     <div class="form-text">Setiap pegawai punya halaman profil sendiri. Data diisi di <?php if (can(config('AdminResources')->resources['pegawai']['roles'] ?? [])): ?><a href="<?= admin_url('data/pegawai') ?>">Pejabat &amp; Pegawai</a><?php else: ?>menu Pejabat &amp; Pegawai (Operator Kesekretariatan)<?php endif ?>.</div>
                 </div>
                 <?php $agOpt = \App\Libraries\Agenda::options(($page['module'] ?? '') === 'agenda' ? (string) ($page['module_param'] ?? '') : ''); ?>

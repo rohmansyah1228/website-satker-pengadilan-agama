@@ -27,6 +27,17 @@ class SimtepaStructure
 
     private const PHOTO_DIR = 'uploads/simtepa';
 
+    /** Kelompok pegawai untuk tampilan kartu (urut tampil). */
+    public const GROUPS = [
+        'ketua'           => 'Ketua',
+        'wakil'           => 'Wakil Ketua',
+        'hakim'           => 'Hakim',
+        'kepaniteraan'    => 'Pejabat Kepaniteraan',
+        'kesekretariatan' => 'Pejabat Kesekretariatan',
+        'fungsional'      => 'Panitera Pengganti & Juru Sita',
+        'pelaksana'       => 'Fungsional & Pelaksana',
+    ];
+
     /** @var callable|null pengganti pengambil HTTP untuk pengujian: fn(string $url): array{0:string,1:string,2:array} */
     public static $fetcher = null;
 
@@ -128,10 +139,13 @@ class SimtepaStructure
         }
 
         $profiles = [];
+        $ord      = 0;
         foreach (self::PROFILE_PAGES as $p) {
             try {
                 [$ph] = $this->fetch('https://simtepa.mahkamahagung.go.id/share/' . $p . '/html/' . $code);
-                $profiles += $this->parseProfiles($ph);
+                foreach ($this->parseProfiles($ph) as $pid => $pr) {
+                    $profiles[$pid] ??= $pr + ['src' => substr($p, 7), 'ord' => ++$ord];
+                }
             } catch (\Throwable $e) {
                 log_message('info', 'Profil SIMTEPA ' . $p . ' tidak terambil: ' . $e->getMessage());
             }
@@ -143,13 +157,28 @@ class SimtepaStructure
             $byName[self::normName($pr['name'])] = $pid;
         }
         $people = [];
+        $used   = [];
         foreach ($parsed['people'] as $id => $p) {
-            $pr = $profiles[$id] ?? $profiles[$p['photo_id']] ?? (isset($byName[self::normName($p['name'])]) ? $profiles[$byName[self::normName($p['name'])]] : null);
-            if ($pr) {
-                $p = array_merge($p, array_filter($pr, static fn ($v) => $v !== '' && $v !== []));
-                $p['name'] = $parsed['people'][$id]['name'] ?: $pr['name'];
+            $pid = isset($profiles[$id]) ? $id : (isset($profiles[$p['photo_id']]) ? $p['photo_id'] : ($byName[self::normName($p['name'])] ?? null));
+            if ($pid !== null) {
+                $pr         = $profiles[$pid];
+                $used[$pid] = true;
+                $p          = array_merge($p, array_filter($pr, static fn ($v) => $v !== '' && $v !== [] && $v !== null));
+                $p['name']  = $parsed['people'][$id]['name'] ?: $pr['name'];
+                if ($p['photo_url'] === '' && ! empty($pr['photo_url'])) {
+                    $p['photo_url'] = $pr['photo_url'];
+                }
             }
+            $p['group'] = self::groupOf($p);
             $people[$id] = $p;
+        }
+        // pegawai yang hanya ada di halaman profil (belum masuk bagan)
+        foreach ($profiles as $pid => $pr) {
+            if (! isset($used[$pid]) && ! isset($people[$pid])) {
+                $p           = ['id' => (string) $pid, 'photo_id' => ctype_digit((string) $pid) ? (string) $pid : '', 'photo' => '', 'role' => ''] + $pr;
+                $p['group']  = self::groupOf($p);
+                $people[$pid] = $p;
+            }
         }
 
         return [
@@ -244,6 +273,7 @@ class SimtepaStructure
                 }
             }
             $out[$id] = [
+                'photo_url' => $img instanceof DOMElement && self::photoAllowed(trim($img->getAttribute('src'))) ? trim($img->getAttribute('src')) : '',
                 'name'     => mb_substr($name, 0, 200),
                 'jabatan'  => mb_substr($jab, 0, 200),
                 'pangkat'  => mb_substr($pangkat, 0, 100),
@@ -333,14 +363,14 @@ class SimtepaStructure
                     while ($box && ! $box instanceof DOMElement) {
                         $box = $box->nextSibling;
                     }
-                    $ids = $box ? $this->persons($box, $xp, $people) : [];
+                    $ids = $box ? $this->persons($box, $xp, $people, preg_match('/^\s*\d+\s*-\s*\d+\s*$/', self::clean($glabel)) ? $label : (self::clean($glabel) ?: $label)) : [];
                     if ($ids) {
                         $groups[] = ['label' => mb_substr(self::clean($glabel), 0, 120), 'persons' => $ids];
                     }
                 }
                 $groups = self::mergeRanges($groups);
             } else {
-                $persons = $this->persons($a, $xp, $people);
+                $persons = $this->persons($a, $xp, $people, $label);
             }
         }
 
@@ -364,7 +394,7 @@ class SimtepaStructure
     }
 
     /** @return list<string> nomor pegawai, sekaligus mengisi $people */
-    private function persons(DOMElement $scope, DOMXPath $xp, array &$people): array
+    private function persons(DOMElement $scope, DOMXPath $xp, array &$people, string $role = ''): array
     {
         $ids = [];
         foreach ($xp->query('.//font[contains(concat(" ", normalize-space(@class), " "), " detail ")] | .//*[@data-id_pegawai]', $scope) as $f) {
@@ -379,7 +409,7 @@ class SimtepaStructure
             }
             $text = self::clean($f->textContent);
             if (! isset($people[$id])) {
-                $people[$id] = ['id' => $id, 'name' => '', 'photo_id' => $photoId, 'photo_url' => '', 'photo' => '', 'jabatan' => '', 'pangkat' => '', 'tmt' => '', 'agama_jk' => '', 'history' => []];
+                $people[$id] = ['id' => $id, 'name' => '', 'photo_id' => $photoId, 'photo_url' => '', 'photo' => '', 'jabatan' => '', 'pangkat' => '', 'tmt' => '', 'agama_jk' => '', 'history' => [], 'role' => mb_substr($role, 0, 160), 'src' => '', 'ord' => 0];
             }
             if ($text !== '' && $people[$id]['name'] === '') {
                 $people[$id]['name'] = mb_substr($text, 0, 200);
@@ -394,6 +424,41 @@ class SimtepaStructure
         }
 
         return $ids;
+    }
+
+    /** Kelompok tampilan kartu: dari halaman profil asalnya, atau dari jabatan di bagan. */
+    public static function groupOf(array $p): string
+    {
+        $jab = mb_strtolower(trim(($p['jabatan'] ?? '') !== '' ? $p['jabatan'] : ($p['role'] ?? '')));
+        $src = (string) ($p['src'] ?? '');
+        if (in_array($src, ['ketua', 'wakil', 'hakim'], true)) {
+            return $src;
+        }
+        if ($src === '' || $src === 'kepaniteraan' || $src === 'kesekretariatan') {
+            if (preg_match('/^ketua\b/', $jab) && $src === '') {
+                return 'ketua';
+            }
+            if (preg_match('/^wakil ketua\b/', $jab) && $src === '') {
+                return 'wakil';
+            }
+            if (preg_match('/^hakim\b/', $jab) && $src === '') {
+                return 'hakim';
+            }
+            if (preg_match('/^panitera(\s+muda\b.*)?$/u', $jab)) {
+                return 'kepaniteraan';
+            }
+            if (preg_match('/^(sekretaris|kepala (sub ?bagian|subbagian|bagian))\b/u', $jab)) {
+                return 'kesekretariatan';
+            }
+            if (preg_match('/panitera pengganti|juru ?sita/u', $jab) || $src === 'kepaniteraan') {
+                return 'fungsional';
+            }
+            if ($src === 'kesekretariatan') {
+                return 'kesekretariatan';
+            }
+        }
+
+        return 'pelaksana';
     }
 
     /** Kelompok bernomor ("1 - 10", "11 - 19") hanyalah halaman daftar: digabung. */

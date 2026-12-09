@@ -22,7 +22,7 @@ class PageBlocks
         'embed' => ['label' => 'Sematkan Halaman / Google Drive', 'icon' => 'bi-window-stack'],
         'monthly' => ['label' => 'Arsip Bulanan', 'icon' => 'bi-calendar3'],
         'downloads' => ['label' => 'Daftar Unduhan (Formulir/Berkas)', 'icon' => 'bi-download'],
-        'simtepa' => ['label' => 'Bagan Struktur dari SIMTEPA', 'icon' => 'bi-diagram-3'],
+        'simtepa' => ['label' => 'Struktur & Pegawai dari SIMTEPA', 'icon' => 'bi-diagram-3'],
     ];
 
     public const MAX_DOWNLOADS = 300;
@@ -187,11 +187,15 @@ class PageBlocks
                         $errors[] = "{$n} (bagan SIMTEPA): tautan tidak dikenali. Salin tautan halaman struktur organisasi dari SIMTEPA, mis. https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/kode-satker";
                         break;
                     }
-                    $out[] = [
+                    $allG   = array_keys(\App\Libraries\SimtepaStructure::GROUPS);
+                    $groups = array_values(array_intersect($allG, array_map('strval', (array) ($b['groups'] ?? []))));
+                    $out[]  = [
                         'type'    => 'simtepa',
                         'url'     => \App\Libraries\SimtepaStructure::sourceUrl($code),
                         'code'    => $code,
                         'heading' => $this->str($b['heading'] ?? '', 200),
+                        'view'    => ($b['view'] ?? '') === 'kartu' ? 'kartu' : 'bagan',
+                        'groups'  => $groups ?: $allG,
                     ];
                     break;
 

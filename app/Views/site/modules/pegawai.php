@@ -1,3 +1,6 @@
+<?php if (! empty($simtepa)): ?>
+<?= view('site/page_blocks/simtepa', ['b' => ['type' => 'simtepa', 'code' => $simtepa, 'url' => \App\Libraries\SimtepaStructure::sourceUrl($simtepa), 'heading' => '', 'view' => 'kartu', 'groups' => array_keys(\App\Libraries\SimtepaStructure::GROUPS)]]) ?>
+<?php return; endif ?>
 <?php
 use App\Libraries\PageBlocks;
 $base = site_url("{$page['section']}/{$page['slug']}");

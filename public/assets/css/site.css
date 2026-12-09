@@ -937,3 +937,18 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .org-dialog__sec { margin-bottom: .9rem; }
 .org-dialog__sec h3 { color: var(--pa-primary); }
 .org-dialog__sec ol { padding-left: 1.2rem; margin: 0; font-size: .88rem; line-height: 1.6; }
+/* kartu pegawai dari SIMTEPA (blok simtepa, tampilan kartu) */
+.emp-card { background: #fff; border: 1px solid #e3ebe7; border-radius: .9rem; padding: 1.25rem .9rem 1.1rem; display: flex; flex-direction: column; align-items: center; text-align: center; transition: box-shadow .2s, transform .2s; }
+.emp-card:hover { box-shadow: 0 8px 24px rgba(5, 110, 79, .12); transform: translateY(-2px); }
+.emp-card__img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid var(--pa-secondary); padding: 3px; background: #fff; margin-bottom: .85rem; }
+.emp-card__img.org-person__ini { font-size: 1.6rem; background: var(--pa-primary-light); }
+.emp-card__name { font-size: .98rem; font-weight: 700; color: #1d2b25; margin: 0 0 .25rem; line-height: 1.3; }
+.emp-card__job { font-size: .85rem; font-weight: 600; color: var(--pa-primary); margin-bottom: .45rem; }
+.emp-card__meta { font-size: .82rem; color: #66756e; margin-bottom: .2rem; }
+.emp-card__btn { margin-top: auto; font-weight: 600; }
+.emp-card > :nth-last-child(2) { margin-bottom: .85rem; }
+@media (max-width: 575.98px) {
+    .emp-card { padding: 1rem .6rem; }
+    .emp-card__img { width: 84px; height: 84px; }
+    .emp-card__name { font-size: .88rem; }
+}

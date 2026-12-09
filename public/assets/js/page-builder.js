@@ -482,24 +482,39 @@
     // ------------------------------------------------------------ BAGAN STRUKTUR DARI SIMTEPA
     const SIMTEPA_RE = /^https?:\/\/simtepa\.mahkamahagung\.go\.id\/share\/(?:struktur_organisasi|profil_[a-z]+\/html)\/([a-f0-9]{32})\/?(?:[?#].*)?$/i;
     function simtepaBlock(d) {
-        const st = { url: d.url || '', heading: d.heading || '' };
+        const allG = Object.keys(cfg.simtepaGroups || {});
+        const st = { url: d.url || '', heading: d.heading || '', view: d.view === 'kartu' ? 'kartu' : 'bagan', groups: (d.groups && d.groups.length ? d.groups : allG).slice() };
         const url = h('input', { type: 'text', inputmode: 'url', class: 'form-control font-monospace', value: st.url, placeholder: 'https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/…', spellcheck: 'false' });
         const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, value: st.heading, placeholder: 'mis. Bagan Struktur Organisasi (opsional)' });
-        const ok = h('div', { class: 'small text-success mb-2', hidden: true }, icon('bi-check-circle-fill'), ' Tautan dikenali. Bagan, foto, pangkat & riwayat diambil otomatis dari SIMTEPA dan diperbarui tiap 6 jam.');
+        const ok = h('div', { class: 'small text-success mb-2', hidden: true }, icon('bi-check-circle-fill'), ' Tautan dikenali. Nama, foto, pangkat & riwayat diambil otomatis dari SIMTEPA dan diperbarui tiap 6 jam.');
+        const view = select({ bagan: 'Bagan struktur organisasi', kartu: 'Kartu pegawai per kelompok (Ketua, Hakim, Pejabat Kepaniteraan, …)' }, st.view);
+        const groupsBox = h('div', { class: 'border rounded p-2 mb-2' }, h('div', { class: 'small fw-semibold mb-1', text: 'Kelompok yang ditampilkan' }),
+            ...Object.entries(cfg.simtepaGroups || {}).map(([k, l]) => {
+                const cb = h('input', { type: 'checkbox', class: 'form-check-input', id: 'pbg' + (fieldSeq++), checked: st.groups.includes(k) });
+                cb.addEventListener('change', () => {
+                    st.groups = allG.filter((g) => g === k ? cb.checked : st.groups.includes(g));
+                    dirty = true;
+                });
+                return h('div', { class: 'form-check form-check-inline' }, cb, h('label', { class: 'form-check-label small', for: cb.id, text: l }));
+            }));
         function check() {
             const good = SIMTEPA_RE.test(st.url.trim());
             url.classList.toggle('is-invalid', st.url.trim() !== '' && !good);
             ok.hidden = !good;
+            groupsBox.hidden = st.view !== 'kartu';
         }
         url.addEventListener('input', () => { st.url = url.value; dirty = true; check(); el._refresh(); });
         heading.addEventListener('input', () => { st.heading = heading.value; dirty = true; el._refresh(); });
+        view.addEventListener('change', () => { st.view = view.value; dirty = true; check(); el._refresh(); });
         const body = h('div', {},
-            field('Tautan struktur organisasi SIMTEPA', url, 'Buka SIMTEPA → Struktur Organisasi → salin tautan bagikan (share). Tautan profil SIMTEPA satker yang sama juga bisa dipakai. Bagan menyesuaikan sendiri bila ada mutasi/pegawai baru di SIMTEPA.'),
+            field('Tautan struktur organisasi SIMTEPA', url, 'Buka SIMTEPA → Struktur Organisasi → salin tautan bagikan (share). Tautan profil SIMTEPA satker yang sama juga bisa dipakai. Tampilan menyesuaikan sendiri bila ada mutasi/pegawai baru di SIMTEPA.'),
             ok,
+            field('Tampilan', view),
+            groupsBox,
             field('Judul (opsional)', heading));
         const el = shell('simtepa', body, {
-            get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading }),
-            summary: () => st.heading || (SIMTEPA_RE.test(st.url.trim()) ? 'SIMTEPA · ' + st.url.trim().match(SIMTEPA_RE)[1].slice(0, 8) + '…' : '')
+            get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups }),
+            summary: () => (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan struktur') + (st.heading ? ' · ' + st.heading : '')
         });
         check();
         el._focus = () => url.focus();

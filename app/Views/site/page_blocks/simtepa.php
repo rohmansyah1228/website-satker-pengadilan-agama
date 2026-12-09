@@ -88,17 +88,61 @@ if ($hakim) {
 }
 $detail = [];
 foreach ($people as $id => $p) {
-    $detail[$id] = ['n' => $p['name'], 'j' => $p['jabatan'], 'p' => $p['pangkat'], 't' => $p['tmt'], 'a' => $p['agama_jk'], 'f' => $photo($p), 'h' => $p['history'] ?? []];
+    $detail[$id] = ['n' => $p['name'], 'j' => $p['jabatan'] !== '' ? $p['jabatan'] : ($p['role'] ?? ''), 'p' => $p['pangkat'], 't' => $p['tmt'], 'a' => $p['agama_jk'], 'f' => $photo($p), 'h' => $p['history'] ?? []];
 }
 ?>
 <div class="page-block org-block mb-4" id="<?= $uid ?>">
     <?php if (($b['heading'] ?? '') !== ''): ?><h2 class="h5 fw-bold text-pa-primary mb-3"><?= esc($b['heading']) ?></h2><?php endif ?>
+    <?php $isCards = ($b['view'] ?? 'bagan') === 'kartu'; ?>
     <?php if (! $data): ?>
         <div class="alert alert-light border small mb-0">
-            <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i> Bagan struktur organisasi sedang tidak dapat dimuat dari SIMTEPA. Silakan coba beberapa saat lagi atau
+            <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i> <?= $isCards ? 'Data pejabat dan pegawai' : 'Bagan struktur organisasi' ?> sedang tidak dapat dimuat dari SIMTEPA. Silakan coba beberapa saat lagi atau
             <a href="<?= esc($b['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-pa-primary fw-semibold">lihat di SIMTEPA</a>.
             <?php if (admin_user() && $res['error'] !== ''): ?><div class="text-danger mt-1">Keterangan untuk admin: <?= esc($res['error']) ?></div><?php endif ?>
         </div>
+    <?php elseif ($isCards): ?>
+        <?php
+        $byGroup = [];
+        foreach ($people as $id => $p) {
+            $byGroup[$p['group'] ?? \App\Libraries\SimtepaStructure::groupOf($p)][] = $id;
+        }
+        $pos = array_flip(array_map('strval', array_keys($people))); // urutan di bagan SIMTEPA
+        foreach ($byGroup as &$ids) {
+            usort($ids, static fn ($x, $y) => [($people[$x]['ord'] ?? 0) ?: PHP_INT_MAX, $pos[(string) $x]] <=> [($people[$y]['ord'] ?? 0) ?: PHP_INT_MAX, $pos[(string) $y]]);
+        }
+        unset($ids);
+        $shown = 0;
+        ?>
+        <?php foreach (\App\Libraries\SimtepaStructure::GROUPS as $gk => $gl): ?>
+            <?php if (! in_array($gk, $b['groups'] ?? [$gk], true) || empty($byGroup[$gk])) continue; $shown++; ?>
+            <section class="emp-sec mb-4" aria-labelledby="<?= $uid . '-' . $gk ?>">
+                <h2 class="h5 fw-bold text-dark mb-3" id="<?= $uid . '-' . $gk ?>"><?= esc($gl) ?></h2>
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+                    <?php foreach ($byGroup[$gk] as $id): $p = $people[$id]; $src = $photo($p); ?>
+                        <div class="col">
+                            <div class="emp-card h-100">
+                                <?php if ($src !== ''): ?>
+                                    <img src="<?= esc($src, 'attr') ?>" alt="Foto <?= esc($p['name'], 'attr') ?>" class="emp-card__img org-person__img" loading="lazy" decoding="async" data-ini="<?= esc($initials($p['name']), 'attr') ?>">
+                                <?php else: ?>
+                                    <span class="emp-card__img org-person__img org-person__ini" aria-hidden="true"><?= esc($initials($p['name'])) ?></span>
+                                <?php endif ?>
+                                <h3 class="emp-card__name"><?= esc($p['name']) ?></h3>
+                                <?php $jab = $p['jabatan'] !== '' ? $p['jabatan'] : ($p['role'] ?? ''); ?>
+                                <?php if ($jab !== ''): ?><div class="emp-card__job"><?= esc($jab) ?></div><?php endif ?>
+                                <?php if ($p['pangkat'] !== ''): ?><div class="emp-card__meta"><?= esc(str_replace(['(', ')'], ['/ ', ''], $p['pangkat'])) ?></div><?php endif ?>
+                                <?php if ($p['tmt'] !== ''): ?><div class="emp-card__meta">TMT: <?= esc($p['tmt']) ?></div><?php endif ?>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-4 mt-auto emp-card__btn" data-org-id="<?= esc($id, 'attr') ?>" data-org-role="<?= esc($jab, 'attr') ?>" aria-haspopup="dialog" aria-label="Detil profil <?= esc($p['name'], 'attr') ?>">Detil</button>
+                            </div>
+                        </div>
+                    <?php endforeach ?>
+                </div>
+            </section>
+        <?php endforeach ?>
+        <?php if (! $shown): ?><p class="text-secondary small">Belum ada data pegawai pada kelompok yang dipilih.</p><?php endif ?>
+        <p class="small text-secondary mt-2 mb-0">
+            Sumber: <a href="<?= esc($b['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-pa-primary">SIMTEPA Mahkamah Agung</a>, diperbarui <?= esc(\App\Libraries\SimtepaMirror::tanggal((int) $data['fetched_at'])) ?>
+        </p>
+        <script type="application/json" data-org-data><?= json_encode($detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
     <?php else: ?>
         <div class="org-tools d-flex flex-wrap align-items-center gap-2 mb-2">
             <span class="small fw-semibold text-secondary text-uppercase">Tampilan:</span>
