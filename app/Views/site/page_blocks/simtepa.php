@@ -71,58 +71,6 @@ $showGroup = static function (array $n) use ($b): bool {
     return preg_match('/pelaksana/i', $n['label']) ? ($b['show_pelaksana'] ?? true) : ($b['show_fungsional'] ?? true);
 };
 
-/**
- * Kotak "Fungsional & Pelaksana" di bagan: satu (seperti SIMTEPA) | dua kotak (Pejabat Fungsional + Pelaksana / Staf)
- * | dikelompokkan per jabatan. Mengembalikan daftar kotak (node) untuk ditampilkan.
- */
-$splitGroup = static function (array $n) use ($b, $people): array {
-    $mode = $b['pelaksana_split'] ?? 'satu';
-    if ($mode === 'satu' || ! preg_match('/pelaksana/i', $n['label'])) {
-        return [$n];
-    }
-    $ids = [];
-    foreach ($n['groups'] as $g) {
-        $ids = array_merge($ids, $g['persons']);
-    }
-    $ids = array_values(array_unique($ids));
-    $jab = static fn ($id) => ($people[$id]['jabatan'] ?? '') !== '' ? $people[$id]['jabatan'] : 'Lainnya';
-    if ($mode === 'jabatan') {
-        $by = [];
-        foreach ($ids as $id) {
-            $by[$jab($id)][] = $id;
-        }
-        if (isset($by['Lainnya'])) { // tanpa jabatan → paling akhir
-            $by += ['Lainnya' => $by['Lainnya']];
-            $tmp = $by['Lainnya'];
-            unset($by['Lainnya']);
-            $by['Lainnya'] = $tmp;
-        }
-        $groups = [];
-        foreach ($by as $label => $list) {
-            $groups[] = ['label' => $label, 'persons' => $list];
-        }
-
-        return [['label' => $n['label'], 'persons' => [], 'groups' => $groups, 'children' => []]];
-    }
-    $f = $p = [];
-    foreach ($ids as $id) {
-        $grp = isset($people[$id]) ? \App\Libraries\SimtepaStructure::groupOf($people[$id], $b['add_fungsional'] ?? [], $b['to_pelaksana'] ?? []) : 'pelaksana';
-        if ($grp === 'fungsional') {
-            $f[] = $id;
-        } else {
-            $p[] = $id;
-        }
-    }
-    $out = [];
-    foreach (['Pejabat Fungsional' => $f, 'Pelaksana / Staf' => $p] as $label => $list) {
-        if ($list) {
-            $out[] = ['label' => $label, 'persons' => [], 'groups' => [['label' => '', 'persons' => $list]], 'children' => []];
-        }
-    }
-
-    return $out ?: [$n];
-};
-
 // ---- susunan: Ketua (+Wakil, Hakim), lalu unit di bawahnya (Panitera, Sekretaris, ...)
 $root = $data['tree'][0] ?? null;
 $wakil = $hakim = null;
@@ -280,7 +228,7 @@ foreach ($people as $id => $p) {
                             <?php foreach ($units as $u): ?>
                                 <div class="org-unit">
                                     <?php if ($u['groups']): ?>
-                                        <?php if ($showGroup($u)): ?><div class="org-grp-row"><?php foreach ($splitGroup($u) as $sg): ?><?= $groupBox($sg) ?><?php endforeach ?></div><?php endif ?>
+                                        <?php if ($showGroup($u)): ?><?= $groupBox($u) ?><?php endif ?>
                                     <?php else: ?>
                                         <?= $card($u, 'unit') ?>
                                         <?php $subs = array_filter($u['children'], static fn ($c) => ! $c['groups']); $grps = array_filter($u['children'], static fn ($c) => $c['groups'] && $showGroup($c)); ?>
@@ -289,7 +237,7 @@ foreach ($people as $id => $p) {
                                                 <?php foreach ($subs as $s): ?><div class="org-sub"><?= $card($s, 'sub', 'sm') ?></div><?php endforeach ?>
                                             </div>
                                         <?php endif ?>
-                                        <?php foreach ($grps as $g): ?><div class="org-grp org-grp-row"><?php foreach ($splitGroup($g) as $sg): ?><?= $groupBox($sg) ?><?php endforeach ?></div><?php endforeach ?>
+                                        <?php foreach ($grps as $g): ?><div class="org-grp"><?= $groupBox($g) ?></div><?php endforeach ?>
                                     <?php endif ?>
                                 </div>
                             <?php endforeach ?>

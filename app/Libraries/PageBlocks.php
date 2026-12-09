@@ -224,8 +224,6 @@ class PageBlocks
                             'add_fungsional'  => \App\Libraries\SimtepaStructure::lines($b['add_fungsional'] ?? []),
                             'to_pelaksana'    => \App\Libraries\SimtepaStructure::lines($b['to_pelaksana'] ?? []),
                             'manual'          => $this->simtepaManual($b['manual'] ?? [], $n, $errors),
-                            // bagan: kotak "Fungsional & Pelaksana" satu / dua kotak / per jabatan
-                            'pelaksana_split' => in_array($b['pelaksana_split'] ?? '', ['dua', 'jabatan'], true) ? $b['pelaksana_split'] : 'satu',
                         ];
                         break;
 
