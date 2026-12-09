@@ -865,10 +865,8 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 /* baris atas: Hakim — Ketua/Wakil — Hakim */
 .org-top { display: flex; align-items: flex-start; justify-content: center; gap: 4.5rem; position: relative; }
 .org-lead { width: 340px; display: flex; flex-direction: column; position: relative; z-index: 1; }
-.org-lead .org-card { border-radius: 0; }
-.org-lead .org-card:first-child { border-radius: .6rem .6rem 0 0; }
-.org-lead .org-card:last-child { border-radius: 0 0 .6rem .6rem; }
-.org-lead .org-card + .org-card { border-top: 0; }
+/* Ketua dan Wakil Ketua: dua kotak dengan garis tanggung jawab di antaranya (seperti SIMTEPA) */
+.org-lead__line { align-self: center; width: 0; height: 1.75rem; border-left: 2px solid var(--org-line); }
 .org-side { width: 290px; position: relative; }
 .org-side--l::after, .org-side--r::after { content: ""; position: absolute; top: 3.2rem; width: 4.5rem; border-top: 2px dashed var(--org-line); }
 .org-side--l::after { left: 100%; }

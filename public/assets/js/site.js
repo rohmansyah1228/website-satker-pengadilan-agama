@@ -373,19 +373,30 @@
                 blk.classList.add('org-desktop');   // di HP pun gambar memakai susunan bagan lengkap
                 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
                 try {
-                    const url = await window.htmlToImage.toPng(chart, {
-                        pixelRatio: 2,
+                    // beberapa percobaan: ekstensi browser (penerjemah, pembaca layar, dll.) bisa menyisipkan CSS/huruf
+                    // dari luar website yang membuat pembuatan gambar gagal → coba lagi tanpa menanam huruf, lalu resolusi lebih kecil
+                    const base = {
                         backgroundColor: '#ffffff',
                         imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
                         width: chart.scrollWidth,
-                        height: chart.scrollHeight
-                    });
+                        height: chart.scrollHeight,
+                        filter: (n) => !(n.tagName && (n.tagName.includes('-') || /^(SCRIPT|NOSCRIPT|IFRAME)$/.test(n.tagName))),
+                        cacheBust: false
+                    };
+                    const tries = [{ pixelRatio: 2 }, { pixelRatio: 2, skipFonts: true }, { pixelRatio: 1, skipFonts: true }];
+                    let url = null, lastErr = null;
+                    for (const t of tries) {
+                        try { url = await window.htmlToImage.toPng(chart, Object.assign({}, base, t)); if (url && url.length > 2000) break; url = null; }
+                        catch (e) { lastErr = e; if (window.console) console.warn('Unduh bagan: percobaan gagal', t, e); }
+                    }
+                    if (!url) throw lastErr || new Error('gambar kosong');
                     const a = document.createElement('a');
                     a.href = url;
                     a.download = (document.title.split(' — ').pop() || 'struktur-organisasi').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-struktur-organisasi.png';
                     document.body.append(a); a.click(); a.remove();
                 } catch (e) {
-                    alert('Gambar gagal dibuat. Gunakan tombol Cetak / Simpan PDF sebagai gantinya.');
+                    const why = e && (e.message || (e.type ? 'event ' + e.type + (e.target && e.target.src ? ' ' + String(e.target.src).slice(0, 80) : '') : String(e)));
+                    alert('Gambar gagal dibuat. Coba matikan sementara ekstensi browser (mis. penerjemah/pembaca layar) atau gunakan tombol Cetak / Simpan PDF.\n\nKeterangan teknis: ' + (why || '-'));
                 } finally {
                     chart.classList.remove('org-capture');
                     blk.classList.remove('org-desktop');

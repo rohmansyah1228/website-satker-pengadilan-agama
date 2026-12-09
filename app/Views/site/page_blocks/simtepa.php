@@ -219,7 +219,7 @@ foreach ($people as $id => $p) {
                         <?php if ($hakimL && $hakimL['persons']): ?><div class="org-side org-side--l"><?= $card($hakimL, 'side', 'sm') ?></div><?php endif ?>
                         <div class="org-lead">
                             <?= $card($root, 'lead', 'lg') ?>
-                            <?php if ($wakil): ?><?= $card($wakil, 'lead', 'lg') ?><?php endif ?>
+                            <?php if ($wakil): ?><div class="org-lead__line" aria-hidden="true"></div><?= $card($wakil, 'lead', 'lg') ?><?php endif ?>
                         </div>
                         <?php if ($hakimR && $hakimR['persons']): ?><div class="org-side org-side--r"><?= $card($hakimR, 'side', 'sm') ?></div><?php endif ?>
                     </div>
