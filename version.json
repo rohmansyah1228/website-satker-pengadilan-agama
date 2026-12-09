@@ -1,9 +1,38 @@
 {
-  "build": 44,
-  "version": "2026-12-04",
+  "build": 45,
+  "version": "2026-12-09",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 45,
+      "name": "2.1.8",
+      "version": "2026-12-09",
+      "notes": "Struktur & pegawai otomatis dari SIMTEPA: bagan struktur organisasi (gambar latar opsional, halaman bagan tersendiri, unduh PNG & cetak PDF), kartu Profil Pejabat & Pegawai per kelompok, data dari JSON SIMTEPA; popup profil SIMTEPA kini tampil (SIMTEPA menolak dibingkai) dengan salinan cadangan saat SIMTEPA mati",
+      "files": [
+        "app/Config/AdminResources.php",
+        "app/Config/Routes.php",
+        "app/Controllers/Admin/Pages.php",
+        "app/Controllers/SimtepaProfile.php",
+        "app/Controllers/Site.php",
+        "app/Libraries/Compliance.php",
+        "app/Libraries/ModuleData.php",
+        "app/Libraries/PageBlocks.php",
+        "app/Libraries/SimtepaMirror.php",
+        "app/Libraries/SimtepaStructure.php",
+        "app/Views/admin/pages/form.php",
+        "app/Views/site/chart_full.php",
+        "app/Views/site/employee.php",
+        "app/Views/site/modules/pegawai.php",
+        "app/Views/site/page.php",
+        "app/Views/site/page_blocks/simtepa.php",
+        "public/assets/css/site.css",
+        "public/assets/js/page-builder.js",
+        "public/assets/js/site.js",
+        "public/assets/vendor/html-to-image/LICENSE",
+        "public/assets/vendor/html-to-image/html-to-image.js"
+      ]
+    },
     {
       "build": 44,
       "name": "2.1.7",
@@ -784,5 +813,5 @@
       ]
     }
   ],
-  "name": "2.1.7"
+  "name": "2.1.8"
 }
