@@ -123,16 +123,25 @@ foreach ($people as $id => $p) {
         unset($ids);
         // kartu tambahan manual (mis. jabatan lowong) di urutan akhir kelompoknya
         $manual = [];
+        $groups = \App\Libraries\SimtepaStructure::GROUPS;
+        $own    = [];  // kelompok buatan sendiri, tampil setelah kelompok bawaan (urut kemunculan)
         foreach ($b['manual'] ?? [] as $mi => $m) {
-            $byGroup[$m['group']][] = 'm' . $mi;
-            $manual['m' . $mi]      = $m;
+            $gk = $m['group'];
+            if ($gk === 'lain' && ($m['group_label'] ?? '') !== '') {
+                $gk = 'lain:' . mb_strtolower($m['group_label']);
+                $own[$gk] ??= $m['group_label'];
+            }
+            $byGroup[$gk][]    = 'm' . $mi;
+            $manual['m' . $mi] = $m;
         }
-        $shown = 0;
+        $showKeys = array_merge($b['groups'] ?? array_keys($groups), array_keys($own));
+        $groups  += $own;
+        $shown    = 0;
         ?>
-        <?php foreach (\App\Libraries\SimtepaStructure::GROUPS as $gk => $gl): ?>
-            <?php if (! in_array($gk, $b['groups'] ?? [$gk], true) || empty($byGroup[$gk])) continue; $shown++; ?>
-            <section class="emp-sec mb-4" aria-labelledby="<?= $uid . '-' . $gk ?>">
-                <h2 class="h5 fw-bold text-dark mb-3" id="<?= $uid . '-' . $gk ?>"><?= esc($gl) ?></h2>
+        <?php foreach ($groups as $gk => $gl): ?>
+            <?php if (! in_array($gk, $showKeys, true) || empty($byGroup[$gk])) continue; $shown++; $secId = $uid . '-' . substr(md5($gk), 0, 8); ?>
+            <section class="emp-sec mb-4" aria-labelledby="<?= $secId ?>">
+                <h2 class="h5 fw-bold text-dark mb-3" id="<?= $secId ?>"><?= esc($gl) ?></h2>
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
                     <?php foreach ($byGroup[$gk] as $id): ?>
                         <?php if (isset($manual[$id])): $m = $manual[$id]; ?>

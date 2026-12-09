@@ -529,20 +529,22 @@
                 h('div', { class: 'col-md-6' }, field('Masukkan ke "Pelaksana / Staf"', area('toP', 'Satu jabatan per baris, mis.\nArsiparis')))),
             h('div', { class: 'form-text', text: 'Cukup awal nama jabatan; huruf besar/kecil tidak berpengaruh. Bawaan Pejabat Fungsional: Panitera Pengganti, Juru Sita (Pengganti), Pranata Komputer, Arsiparis, Pustakawan, Pranata/Analis Keuangan APBN, Pengelola Pengadaan Barang/Jasa, Analis SDM Aparatur, dll.' }));
         // tambahan manual (mis. jabatan lowong yang tidak ada di SIMTEPA)
-        st.manual = (Array.isArray(d.manual) ? d.manual : []).map((m) => ({ group: m.group || 'fungsional', jabatan: m.jabatan || '', nama: m.nama || '', pangkat: m.pangkat || '' }));
+        st.manual = (Array.isArray(d.manual) ? d.manual : []).map((m) => ({ group: m.group || 'fungsional', group_label: m.group_label || '', jabatan: m.jabatan || '', nama: m.nama || '', pangkat: m.pangkat || '' }));
         const manList = h('div', { class: 'd-flex flex-column gap-2 mb-2' });
         const manRow = (m) => {
-            const g = select(cfg.simtepaGroups || {}, m.group);
+            const g = select(Object.assign({}, cfg.simtepaGroups || {}, { lain: 'Kelompok lain (ketik sendiri)…' }), m.group);
+            const gl = h('input', { type: 'text', class: 'form-control form-control-sm mt-1', maxlength: 80, placeholder: 'Nama kelompok, mis. Fungsional Tertentu', value: m.group_label, 'aria-label': 'Nama kelompok', hidden: m.group !== 'lain', list: 'pbOwnGroups' });
+            gl.addEventListener('input', () => { m.group_label = gl.value; dirty = true; refreshOwn(); });
             const inp = (key, ph, label, max) => {
                 const x = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: max, placeholder: ph, value: m[key], 'aria-label': label });
                 x.addEventListener('input', () => { m[key] = x.value; dirty = true; });
                 return x;
             };
             g.setAttribute('aria-label', 'Kelompok');
-            g.addEventListener('change', () => { m.group = g.value; dirty = true; });
+            g.addEventListener('change', () => { m.group = g.value; gl.hidden = g.value !== 'lain'; if (!gl.hidden) gl.focus(); dirty = true; });
             const del = h('button', { type: 'button', class: 'btn btn-sm btn-outline-danger', title: 'Hapus baris', 'aria-label': 'Hapus baris' }, icon('bi-x-lg'));
             const row = h('div', { class: 'row g-1 align-items-center pb-2 border-bottom pb-manual' },
-                h('div', { class: 'col-sm-5' }, g),
+                h('div', { class: 'col-sm-5' }, g, gl),
                 h('div', { class: 'col-sm-7' }, inp('jabatan', 'Jabatan, mis. Jurusita', 'Jabatan', 120)),
                 h('div', { class: 'col-sm-6' }, inp('nama', 'Nama (kosongkan bila lowong)', 'Nama', 150)),
                 h('div', { class: 'col-9 col-sm-5' }, inp('pangkat', 'Pangkat/Gol. (opsional)', 'Pangkat/Golongan', 80)),
@@ -550,15 +552,24 @@
             del.addEventListener('click', () => { st.manual.splice(st.manual.indexOf(m), 1); row.remove(); dirty = true; });
             return row;
         };
+        // usulan nama kelompok yang sudah diketik (agar baris berikutnya tinggal pilih)
+        let ownList = document.getElementById('pbOwnGroups');
+        if (!ownList) { ownList = h('datalist', { id: 'pbOwnGroups' }); document.body.append(ownList); }
+        function refreshOwn() {
+            const names = [...new Set([...document.querySelectorAll('[aria-label="Nama kelompok"]')].map((x) => x.value.trim()).filter(Boolean))];
+            ownList.replaceChildren(...names.map((n) => h('option', { value: n })));
+        }
         st.manual.forEach((m) => manList.append(manRow(m)));
+        setTimeout(refreshOwn, 0);
         const manAdd = h('button', { type: 'button', class: 'btn btn-sm btn-outline-success', onclick: () => {
             if (st.manual.length >= 50) { alert('Maksimal 50 baris tambahan.'); return; }
-            const m = { group: 'fungsional', jabatan: '', nama: '', pangkat: '' };
+            const last = st.manual[st.manual.length - 1];
+            const m = { group: last ? last.group : 'fungsional', group_label: last ? last.group_label : '', jabatan: '', nama: '', pangkat: '' }; // ikut kelompok baris sebelumnya
             st.manual.push(m); const r = manRow(m); manList.append(r); r.querySelector('input').focus(); dirty = true;
         } }, icon('bi-plus-lg'), ' Tambah baris');
         const manBox = h('div', { class: 'border rounded p-2 mb-2' },
             h('div', { class: 'small fw-semibold mb-1', text: 'Tambahan manual (opsional)' }),
-            h('div', { class: 'form-text mt-0 mb-2', text: 'Untuk jabatan yang tidak ada di SIMTEPA, mis. Jurusita yang sedang lowong. Nama dikosongkan → kartu bertuliskan "Kosong". Tampil di akhir kelompoknya.' }),
+            h('div', { class: 'form-text mt-0 mb-2', text: 'Untuk jabatan yang tidak ada di SIMTEPA, mis. Jurusita yang sedang lowong. Nama dikosongkan → kartu bertuliskan "Kosong". Tampil di akhir kelompoknya. Pilih "Kelompok lain" untuk membuat kelompok sendiri, mis. Fungsional Tertentu (tampil setelah kelompok bawaan).' }),
             manList, manAdd);
         function check() {
             const good = SIMTEPA_RE.test(st.url.trim());
@@ -585,7 +596,7 @@
         const el = shell('simtepa', body, {
             get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups, show_fungsional: st.showF, show_pelaksana: st.showP, bg: st.bg, bg_src: st.bgSrc, bg_key: bgFile.files.length ? st.bgKey : '',
                 add_fungsional: st.addF.split('\n').map((x) => x.trim()).filter(Boolean), to_pelaksana: st.toP.split('\n').map((x) => x.trim()).filter(Boolean),
-                manual: st.manual.filter((m) => m.jabatan.trim()).map((m) => ({ group: m.group, jabatan: m.jabatan.trim(), nama: m.nama.trim(), pangkat: m.pangkat.trim() })) }),
+                manual: st.manual.filter((m) => m.jabatan.trim()).map((m) => ({ group: m.group, group_label: m.group === 'lain' ? m.group_label.trim() : '', jabatan: m.jabatan.trim(), nama: m.nama.trim(), pangkat: m.pangkat.trim() })) }),
             summary: () => (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan struktur') + (st.heading ? ' · ' + st.heading : '')
         });
         check();

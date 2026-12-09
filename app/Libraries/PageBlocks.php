@@ -552,7 +552,12 @@ class PageBlocks
                 continue;
             }
             $g     = is_string($r['group'] ?? null) && isset(\App\Libraries\SimtepaStructure::GROUPS[$r['group']]) ? $r['group'] : 'pelaksana';
-            $out[] = ['group' => $g, 'jabatan' => $jab, 'nama' => $this->str($r['nama'] ?? '', 150), 'pangkat' => $this->str($r['pangkat'] ?? '', 80)];
+            $label = '';
+            if (($r['group'] ?? '') === 'lain') { // kelompok buatan sendiri, mis. "Fungsional Tertentu"
+                $label = $this->str($r['group_label'] ?? '', 80);
+                $g     = $label !== '' ? 'lain' : 'pelaksana';
+            }
+            $out[] = ['group' => $g, 'group_label' => $label, 'jabatan' => $jab, 'nama' => $this->str($r['nama'] ?? '', 150), 'pangkat' => $this->str($r['pangkat'] ?? '', 80)];
         }
 
         return $out;
