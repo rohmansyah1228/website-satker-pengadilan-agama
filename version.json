@@ -1,9 +1,21 @@
 {
-  "build": 47,
+  "build": 48,
   "version": "2026-12-09",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 48,
+      "name": "2.2.1",
+      "version": "2026-12-09",
+      "notes": "Bagan struktur SIMTEPA: garis Ketua–Wakil Ketua dan garis ke kotak kelompok seperti SIMTEPA, unduh PNG lebih tahan ekstensi browser, cetak/PDF muat satu halaman A3; Pemeriksaan Keamanan tidak lagi menandai folder data writable/simtepa",
+      "files": [
+        "app/Libraries/SecurityScan.php",
+        "app/Views/site/page_blocks/simtepa.php",
+        "public/assets/css/site.css",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 47,
       "name": "2.2.0",
@@ -838,5 +850,5 @@
       ]
     }
   ],
-  "name": "2.2.0"
+  "name": "2.2.1"
 }
