@@ -72,6 +72,30 @@ class SatkerSeeder extends Seeder
         }
 
         // ---------------- Halaman wajib + menu ----------------
+        // Hanya bila menu & halaman masih kosong: instalasi yang diulang (mis. tombol Pasang ditekan lagi
+        // setelah gagal menulis .env) tidak boleh menambah menu "Beranda" dobel.
+        if (! $this->db->table('menus')->countAllResults() && ! $this->db->table('pages')->countAllResults()) {
+            $this->db->transStart();
+            $this->seedMenus($s, $now);
+            $this->db->transComplete();
+        }
+
+        // ---------------- Pintasan beranda ----------------
+        if (! $this->db->table('shortcuts')->countAllResults()) {
+            $this->seedShortcuts();
+        }
+
+        // ---------------- Slider (maks. 5) ----------------
+        if (! $this->db->table('sliders')->countAllResults()) {
+            $this->seedSliders();
+        }
+
+        // ---------------- Super Admin ----------------
+        $this->seedAdmin($now);
+    }
+
+    private function seedMenus(SiteStructure $s, string $now): void
+    {
         $content = $this->defaultContent();
         $menu    = $this->db->table('menus');
         $menu->insert(['label' => 'Beranda', 'type' => 'route', 'url' => '/', 'sort' => 1, 'is_required' => 1, 'is_active' => 1]);
@@ -98,8 +122,10 @@ class SatkerSeeder extends Seeder
             }
         }
         $menu->insert(['label' => 'Berita & Publikasi', 'type' => 'route', 'url' => '/berita', 'sort' => ++$sort, 'is_required' => 1, 'is_active' => 1]);
+    }
 
-        // ---------------- Pintasan beranda ----------------
+    private function seedShortcuts(): void
+    {
         $shortcuts = [
             ['SIPP', 'Sistem Informasi Penelusuran Perkara & Jadwal Sidang', 'bi-search', '{sipp_url}'],
             ['e-Court MA RI', 'Pendaftaran, Pembayaran & Persidangan Elektronik', 'bi-laptop', '{ecourt_url}'],
@@ -109,8 +135,10 @@ class SatkerSeeder extends Seeder
         foreach ($shortcuts as $n => [$t, $d, $ic, $u]) {
             $this->db->table('shortcuts')->insert(['title' => $t, 'description' => $d, 'icon' => $ic, 'url' => $u, 'sort' => $n + 1, 'is_active' => 1]);
         }
+    }
 
-        // ---------------- Slider (maks. 5) ----------------
+    private function seedSliders(): void
+    {
         $img     = $this->placeholderImages();
         $sliders = [
             ['PORTAL PELAYANAN DIGITAL PERADILAN AGAMA', 'Pelayanan Peradilan yang Cepat, Transparan & Akuntabel',
@@ -130,8 +158,10 @@ class SatkerSeeder extends Seeder
                 'sort' => $n + 1, 'is_active' => 1,
             ]);
         }
+    }
 
-        // ---------------- Super Admin ----------------
+    private function seedAdmin(string $now): void
+    {
         if ($this->db->table('users')->countAllResults() === 0) {
             $password = env('SEED_ADMIN_PASSWORD') ?: bin2hex(random_bytes(6)) . 'A!';
             $this->db->table('users')->insert([
