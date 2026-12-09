@@ -1,9 +1,19 @@
 {
-  "build": 50,
+  "build": 51,
   "version": "2026-12-09",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 51,
+      "name": "2.2.4",
+      "version": "2026-12-09",
+      "notes": "Pembersih menu dobel dimatikan; menu yang terlanjur terhapus di 2.2.2-2.2.3 dikembalikan otomatis dari cadangan Sebelum Update (tercatat di Log Aktivitas)",
+      "files": [
+        "app/Database/Migrations/2026-12-09-000029_DedupeMenus.php",
+        "app/Database/Migrations/2026-12-10-000030_RestoreMenus.php"
+      ]
+    },
     {
       "build": 50,
       "name": "2.2.3",
@@ -873,5 +883,5 @@
       ]
     }
   ],
-  "name": "2.2.3"
+  "name": "2.2.4"
 }
