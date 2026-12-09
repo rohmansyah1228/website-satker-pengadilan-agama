@@ -24,7 +24,7 @@ class SecurityScan
 
     /** Folder yang dilewati (isi milik satker / cadangan / sementara). */
     private const SKIP = ['.git', 'node_modules', 'writable/cache', 'writable/session', 'writable/logs', 'writable/backups',
-        'writable/karantina', 'writable/debugbar'];
+        'writable/karantina', 'writable/debugbar', 'writable/simtepa']; // simtepa: salinan & data SIMTEPA (bukan kode, tidak bisa dibuka dari web)
 
     /** Ekstensi yang dapat dijalankan server / disalahgunakan bila disisipkan. */
     private const SCRIPT = '/\.(php\d?|phtml|phar|pht|phps|inc|shtml|cgi|pl|py|asp|aspx|jsp|sh)$/i';
