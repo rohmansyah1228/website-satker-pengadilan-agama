@@ -1,9 +1,21 @@
 {
-  "build": 46,
+  "build": 47,
   "version": "2026-12-09",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 47,
+      "name": "2.2.0",
+      "version": "2026-12-09",
+      "notes": "Kartu pegawai SIMTEPA: kelompok buatan sendiri (mis. Fungsional Tertentu) di tambahan manual, kelompok PPNPN / Honorer, data profil_fungsional & profil_ppnpn SIMTEPA otomatis dipakai bila aktif; perbaikan nama kelompok ganda & baris tanpa kelompok; bagan struktur tetap apa adanya dari SIMTEPA",
+      "files": [
+        "app/Libraries/PageBlocks.php",
+        "app/Libraries/SimtepaStructure.php",
+        "app/Views/site/page_blocks/simtepa.php",
+        "public/assets/js/page-builder.js"
+      ]
+    },
     {
       "build": 46,
       "name": "2.1.9",
@@ -826,5 +838,5 @@
       ]
     }
   ],
-  "name": "2.1.9"
+  "name": "2.2.0"
 }
