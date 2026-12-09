@@ -8,11 +8,14 @@ use DOMXPath;
 use RuntimeException;
 
 /**
- * Salinan cadangan halaman profil SIMTEPA (simtepa.mahkamahagung.go.id/share/...).
+ * Salinan halaman profil SIMTEPA (simtepa.mahkamahagung.go.id/share/...) untuk popup profil pegawai.
  *
- * - Saat SIMTEPA dapat diakses, pengunjung diarahkan ke halaman aslinya, dan website menyimpan salinannya
- *   (paling lama sekali sehari per halaman): skrip dibuang, CSS & gambar dari SIMTEPA ditanam ke dalam berkas.
- * - Saat SIMTEPA mati / lambat / menolak ditampilkan, popup menampilkan salinan terakhir beserta tanggalnya.
+ * SIMTEPA mengirim "X-Frame-Options: SAMEORIGIN", sehingga browser menolak menampilkannya di dalam website lain
+ * (popup kosong / ikon halaman rusak). Karena itu website menyimpan salinannya (skrip dibuang, CSS & foto
+ * ditanam ke dalam berkas) dan menampilkannya di popup:
+ * - SIMTEPA dapat diakses: salinan diperbarui berkala (SNAPSHOT_EVERY); bila SIMTEPA kelak mengizinkan
+ *   dibingkai, pengunjung langsung diarahkan ke halaman aslinya.
+ * - SIMTEPA mati / lambat: salinan terakhir ditampilkan dengan keterangan tanggalnya.
  *
  * Salinan disajikan dengan Content-Security-Policy "sandbox" sehingga isinya tidak dapat menjalankan skrip
  * di domain website.
@@ -25,7 +28,13 @@ class SimtepaMirror
     private const CHECK_EVERY = 300;
 
     /** Umur salinan sebelum diperbarui (detik). */
-    private const SNAPSHOT_EVERY = 86400;
+    private const SNAPSHOT_EVERY = 21600;
+
+    /** Host aset yang boleh ditanam (foto pegawai di img.badilag.net, ikon di cdn.jsdelivr.net). */
+    private const ASSET_HOSTS = ['mahkamahagung.go.id', 'badilag.net', 'cdn.jsdelivr.net'];
+
+    /** Stylesheet yang tidak berguna tanpa skrip (dilewati agar salinan ringan; pace menampilkan bilah muat). */
+    private const SKIP_CSS = '#(/(plugins|pace|sweetalert2?|bootstrap-table|jvectormap|datatables?)[/.@-]|/template_v2/css/icons\.css$)#i';
 
     private const MAX_ASSET = 1048576;      // 1 MB per berkas CSS/gambar
 
@@ -65,10 +74,11 @@ class SimtepaMirror
     }
 
     /**
-     * Status halaman: ['live' => bool, 'snap_at' => int|null, 'stale' => bool].
-     * Memeriksa SIMTEPA bila pemeriksaan terakhir sudah lewat CHECK_EVERY detik.
+     * Status halaman. Memeriksa SIMTEPA bila pemeriksaan terakhir sudah lewat CHECK_EVERY detik.
+     * - reachable: SIMTEPA merespons dengan isi profil;
+     * - live: dapat diakses DAN boleh ditampilkan di dalam website (tanpa X-Frame-Options).
      *
-     * @return array{live:bool,snap_at:int|null,need_snapshot:bool,html:string|null}
+     * @return array{live:bool,reachable:bool,snap_at:int|null,need_snapshot:bool,html:string|null}
      */
     public function check(string $url): array
     {
@@ -82,14 +92,13 @@ class SimtepaMirror
                 if (! str_contains($type, 'html') || ! $this->hasContent($body)) {
                     throw new RuntimeException('isi halaman kosong');
                 }
-                if ($this->refusesFrame($headers)) {
-                    throw new RuntimeException('SIMTEPA menolak ditampilkan di dalam website');
-                }
-                $state['live']  = true;
-                $state['error'] = '';
-                $html           = $body;
+                $state['reachable'] = true;
+                $state['live']      = ! $this->refusesFrame($headers);
+                $state['error']     = '';
+                $html               = $body;
             } catch (\Throwable $e) {
-                $state['live']  = false;
+                $state['reachable'] = false;
+                $state['live']      = false;
                 $state['error'] = mb_substr($e->getMessage(), 0, 200);
                 log_message('info', 'SIMTEPA tidak dapat diakses (' . $url . '): ' . $e->getMessage());
             }
@@ -99,8 +108,9 @@ class SimtepaMirror
 
         return [
             'live'          => (bool) ($state['live'] ?? false),
+            'reachable'     => (bool) ($state['reachable'] ?? false),
             'snap_at'       => $snapAt,
-            'need_snapshot' => ! empty($state['live']) && ($snapAt === null || $now - $snapAt >= self::SNAPSHOT_EVERY),
+            'need_snapshot' => ! empty($state['reachable']) && ($snapAt === null || $now - $snapAt >= self::SNAPSHOT_EVERY),
             'html'          => $html,
         ];
     }
@@ -123,7 +133,7 @@ class SimtepaMirror
         foreach ($urls as $u) {
             $st = $m->state($u);
             $at = (int) ($st['snap_at'] ?? 0);
-            if (time() - $at >= self::SNAPSHOT_EVERY && time() - (int) ($st['tried_at'] ?? 0) >= 3600) {
+            if (time() - $at >= self::SNAPSHOT_EVERY && time() - (int) ($st['tried_at'] ?? 0) >= 1800) {
                 $todo = $u;
                 break;
             }
@@ -231,9 +241,10 @@ class SimtepaMirror
             /** @var DOMElement $link */
             $rel  = strtolower($link->getAttribute('rel'));
             $href = $this->absolute($link->getAttribute('href'), $url);
-            if (str_contains($rel, 'stylesheet') && $href && ($css = $this->asset($href, 'css')) !== null) {
+            if (str_contains($rel, 'stylesheet') && $href && ! preg_match(self::SKIP_CSS, (string) parse_url($href, PHP_URL_PATH))
+                && ($css = $this->asset($href, 'css')) !== null) {
                 $style = $doc->createElement('style');
-                $style->appendChild($doc->createTextNode($this->inlineCss($css, $href)));
+                $style->appendChild($doc->createTextNode($this->inlineCss($css, $href, true)));
                 $link->parentNode->replaceChild($style, $link);
             } else {
                 $link->parentNode?->removeChild($link);
@@ -288,14 +299,18 @@ class SimtepaMirror
         return "<!DOCTYPE html>\n" . preg_replace('/^<!DOCTYPE[^>]*>\s*/i', '', (string) $out);
     }
 
-    /** Tampilkan salinan dengan keterangan di bagian atas. */
-    public static function withBanner(string $snapshot, int $snapAt, string $url): string
+    /** Tampilkan salinan dengan keterangan di bagian atas ($down: SIMTEPA sedang tidak dapat diakses). */
+    public static function withBanner(string $snapshot, int $snapAt, string $url, bool $down = true): string
     {
-        $tgl    = self::tanggal($snapAt);
-        $banner = '<div style="position:sticky;top:0;z-index:2147483647;background:#fff3cd;color:#664d03;border-bottom:1px solid #ffda6a;'
-            . 'padding:8px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">'
-            . '<b>SIMTEPA sedang tidak dapat diakses.</b> Ditampilkan salinan tersimpan per ' . esc($tgl) . '. '
-            . '<a href="' . esc($url, 'attr') . '" target="_blank" rel="noopener noreferrer" style="color:#664d03;text-decoration:underline">Coba buka SIMTEPA</a></div>';
+        $tgl  = self::tanggal($snapAt);
+        $font = 'font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+        $banner = $down
+            ? '<div style="position:sticky;top:0;z-index:2147483647;background:#fff3cd;color:#664d03;border-bottom:1px solid #ffda6a;padding:8px 14px;' . $font . '">'
+                . '<b>SIMTEPA sedang tidak dapat diakses.</b> Ditampilkan salinan tersimpan per ' . esc($tgl) . '. '
+                . '<a href="' . esc($url, 'attr') . '" target="_blank" rel="noopener noreferrer" style="color:#664d03;text-decoration:underline">Coba buka SIMTEPA</a></div>'
+            : '<div style="background:#eef5f0;color:#3d5245;border-bottom:1px solid #d3e3d8;padding:6px 14px;' . $font . '">'
+                . 'Sumber: SIMTEPA Mahkamah Agung, diperbarui ' . esc($tgl) . '. '
+                . '<a href="' . esc($url, 'attr') . '" target="_blank" rel="noopener noreferrer" style="color:#0b6b3a">Lihat di SIMTEPA</a></div>';
 
         return str_replace('<!--SIMTEPA-SALINAN-->', $banner, $snapshot);
     }
@@ -328,15 +343,20 @@ class SimtepaMirror
         return (bool) preg_match("/frame-ancestors\\s+('none'|'self')\\s*(;|$)/", $csp);
     }
 
-    private function inlineCss(string $css, string $base): string
+    /** $fontsOnly: untuk berkas CSS umum hanya font woff2 yang ditanam (gambar latar halaman login, bendera, dll. tidak dipakai profil). */
+    private function inlineCss(string $css, string $base, bool $fontsOnly = false): string
     {
         $css = preg_replace('/@import\s+[^;]+;/i', '', $css) ?? '';
         $css = preg_replace('/expression\s*\(/i', '(', $css) ?? '';
 
-        return preg_replace_callback('/url\(\s*([\'"]?)([^\'")]+)\1\s*\)/i', function ($m) use ($base) {
+        return preg_replace_callback('/url\(\s*([\'"]?)([^\'")]+)\1\s*\)/i', function ($m) use ($base, $fontsOnly) {
             $ref = trim($m[2]);
             if (str_starts_with(strtolower($ref), 'data:image/') || str_starts_with(strtolower($ref), 'data:font/') || str_starts_with(strtolower($ref), 'data:application/font')) {
                 return $m[0];
+            }
+            if (preg_match('/\.(eot|ttf|otf|woff)([?#]|$)/i', $ref) || preg_match('/\.svg[?]?[^#]*#/i', $ref)
+                || ($fontsOnly && ! preg_match('/\.woff2([?#]|$)/i', $ref))) {
+                return 'none'; // cukup woff2 (didukung semua browser modern) agar salinan ringan
             }
             $abs  = $this->absolute($ref, $base);
             $data = $abs ? $this->dataUri($abs) : null;
@@ -385,8 +405,12 @@ class SimtepaMirror
     private function asset(string $url, string $kind, ?string &$type = null): ?string
     {
         $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        if ($host !== 'mahkamahagung.go.id' && ! str_ends_with($host, '.mahkamahagung.go.id')) {
-            return null; // aset dari luar SIMTEPA/MA tidak diambil
+        $ok   = false;
+        foreach (self::ASSET_HOSTS as $h) {
+            $ok = $ok || $host === $h || str_ends_with($host, '.' . $h);
+        }
+        if (! $ok) {
+            return null; // aset dari situs lain tidak diambil
         }
         $key = $kind . '|' . $url;
         if (array_key_exists($key, $this->assetCache)) {
