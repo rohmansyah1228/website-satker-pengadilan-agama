@@ -485,6 +485,9 @@
         const allG = Object.keys(cfg.simtepaGroups || {});
         const st = { url: d.url || '', heading: d.heading || '', view: d.view === 'kartu' ? 'kartu' : 'bagan', groups: (d.groups && d.groups.length ? d.groups : allG).slice() };
         st.showF = d.show_fungsional !== false; st.showP = d.show_pelaksana !== false;
+        st.split = ['dua', 'jabatan'].includes(d.pelaksana_split) ? d.pelaksana_split : 'satu';
+        const splitSel = select({ satu: 'Satu kotak (seperti SIMTEPA)', dua: 'Dua kotak: Pejabat Fungsional & Pelaksana / Staf', jabatan: 'Satu kotak, dikelompokkan per jabatan' }, st.split);
+        splitSel.addEventListener('change', () => { st.split = splitSel.value; dirty = true; check(); });
         st.bg = d.bg === 'custom' ? 'custom' : 'none'; st.bgSrc = d.bg_src || ''; st.bgKey = nid();
         const bgSel = select({ none: 'Tanpa gambar latar', custom: 'Gambar latar sendiri (unggah, mis. foto gedung kantor)' }, st.bg);
         const bgFile = h('input', { type: 'file', name: 'block_file[' + st.bgKey + ']', accept: 'image/jpeg,image/png,image/webp', class: 'form-control form-control-sm' });
@@ -500,6 +503,7 @@
         const baganBox = h('div', { class: 'border rounded p-2 mb-2' }, h('div', { class: 'small fw-semibold mb-1', text: 'Kotak kelompok di bagan' }),
             chk('Tampilkan Kelompok Jabatan Fungsional (Panitera Pengganti & Juru Sita)', 'showF'),
             chk('Tampilkan Fungsional & Pelaksana', 'showP'),
+            h('div', { class: 'mt-2' }, field('Susunan kotak "Fungsional & Pelaksana"', splitSel)),
             h('div', { class: 'mt-2' }, field('Gambar latar bagan (opsional)', bgSel), bgFileBox));
         const url = h('input', { type: 'text', inputmode: 'url', class: 'form-control font-monospace', value: st.url, placeholder: 'https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/…', spellcheck: 'false' });
         const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, value: st.heading, placeholder: 'mis. Bagan Struktur Organisasi (opsional)' });
@@ -578,7 +582,7 @@
             url.classList.toggle('is-invalid', st.url.trim() !== '' && !good);
             ok.hidden = !good;
             groupsBox.hidden = st.view !== 'kartu';
-            jabBox.hidden = st.view !== 'kartu';
+            jabBox.hidden = !(st.view === 'kartu' || st.split === 'dua'); // dipakai juga oleh bagan dua kotak
             manBox.hidden = st.view !== 'kartu';
             baganBox.hidden = st.view === 'kartu';
             bgFileBox.hidden = st.bg !== 'custom';
@@ -598,6 +602,7 @@
         const el = shell('simtepa', body, {
             get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups, show_fungsional: st.showF, show_pelaksana: st.showP, bg: st.bg, bg_src: st.bgSrc, bg_key: bgFile.files.length ? st.bgKey : '',
                 add_fungsional: st.addF.split('\n').map((x) => x.trim()).filter(Boolean), to_pelaksana: st.toP.split('\n').map((x) => x.trim()).filter(Boolean),
+                pelaksana_split: st.split,
                 manual: st.manual.filter((m) => m.jabatan.trim()).map((m) => ({ group: m.group, group_label: m.group === 'lain' ? m.group_label.trim() : '', jabatan: m.jabatan.trim(), nama: m.nama.trim(), pangkat: m.pangkat.trim() })) }),
             summary: () => (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan struktur') + (st.heading ? ' · ' + st.heading : '')
         });

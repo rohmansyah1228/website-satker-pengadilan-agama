@@ -214,6 +214,7 @@ class PageBlocks
                             'heading' => $this->str($b['heading'] ?? '', 200),
                             'view'    => ($b['view'] ?? '') === 'kartu' ? 'kartu' : 'bagan',
                             'groups'  => $groups ?: $allG,
+                            'groups_v' => 2, // daftar kelompok versi 2 (ada PPNPN / Honorer)
                             // bagan: kotak kelompok di bawah Panitera / Sekretaris boleh disembunyikan
                             'show_fungsional' => ! array_key_exists('show_fungsional', $b) || ! empty($b['show_fungsional']),
                             'show_pelaksana'  => ! array_key_exists('show_pelaksana', $b) || ! empty($b['show_pelaksana']),
@@ -223,6 +224,8 @@ class PageBlocks
                             'add_fungsional'  => \App\Libraries\SimtepaStructure::lines($b['add_fungsional'] ?? []),
                             'to_pelaksana'    => \App\Libraries\SimtepaStructure::lines($b['to_pelaksana'] ?? []),
                             'manual'          => $this->simtepaManual($b['manual'] ?? [], $n, $errors),
+                            // bagan: kotak "Fungsional & Pelaksana" satu / dua kotak / per jabatan
+                            'pelaksana_split' => in_array($b['pelaksana_split'] ?? '', ['dua', 'jabatan'], true) ? $b['pelaksana_split'] : 'satu',
                         ];
                         break;
 

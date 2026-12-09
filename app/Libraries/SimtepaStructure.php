@@ -23,7 +23,9 @@ class SimtepaStructure
 
     private const RETRY = 1800;    // jeda mencoba lagi setelah gagal
 
-    private const PROFILE_PAGES = ['profil_ketua', 'profil_wakil', 'profil_hakim', 'profil_kepaniteraan', 'profil_kesekretariatan', 'profil_pelaksana'];
+    /** Halaman profil SIMTEPA (urut: pegawai yang tercantum di dua halaman masuk ke yang lebih dulu).
+     *  profil_fungsional & profil_ppnpn sudah ada di menu SIMTEPA; bila belum aktif (404) dilewati. */
+    private const PROFILE_PAGES = ['profil_ketua', 'profil_wakil', 'profil_hakim', 'profil_kepaniteraan', 'profil_kesekretariatan', 'profil_fungsional', 'profil_pelaksana', 'profil_ppnpn'];
 
     private const PHOTO_DIR = 'uploads/simtepa';
 
@@ -36,6 +38,7 @@ class SimtepaStructure
         'kesekretariatan' => 'Pejabat Kesekretariatan',
         'fungsional'      => 'Pejabat Fungsional',
         'pelaksana'       => 'Pelaksana / Staf',
+        'ppnpn'           => 'PPNPN / Honorer',
     ];
 
     /** @var callable|null pengganti pengambil HTTP untuk pengujian: fn(string $url): array{0:string,1:string,2:array} */
@@ -561,8 +564,8 @@ class SimtepaStructure
     private static function baseGroup(array $p, string $jab): string
     {
         $src = (string) ($p['src'] ?? '');
-        if (in_array($src, ['ketua', 'wakil', 'hakim'], true)) {
-            return $src;
+        if (in_array($src, ['ketua', 'wakil', 'hakim', 'fungsional', 'ppnpn'], true)) {
+            return $src; // langsung dari halaman profil SIMTEPA-nya
         }
         if ($src === '' || $src === 'kepaniteraan' || $src === 'kesekretariatan') {
             if (preg_match('/^ketua\b/', $jab) && $src === '') {

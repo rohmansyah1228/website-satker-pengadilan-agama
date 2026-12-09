@@ -896,6 +896,8 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .org-grp { margin-top: 1.25rem; width: 100%; position: relative; }
 .org-grp::before { content: ""; position: absolute; top: -1.25rem; left: 50%; height: 1.25rem; border-left: 2px dashed var(--org-line); }
 .org-group { width: 100%; }
+.org-grp-row { display: flex; gap: .9rem; align-items: stretch; }
+.org-grp-row > .org-group { flex: 1 1 0; min-width: 0; }
 .org-group__body { display: flex; gap: 1rem; padding: .5rem .6rem .6rem; flex-wrap: wrap; }
 .org-group__col { flex: 1 1 200px; min-width: 200px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-content: start; }
 .org-group__label { grid-column: 1 / -1; font-weight: 700; font-size: .78rem; color: var(--pa-primary); border-bottom: 1px solid #e3ebe7; padding: .2rem .2rem .35rem; margin-bottom: .2rem; }
@@ -919,6 +921,7 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
     .org-block:not(.org-desktop) .org-subs { flex-direction: column; gap: .6rem; margin-top: .6rem; padding-top: 0; }
     .org-block:not(.org-desktop) .org-sub .org-card__title { min-height: 0; }
     .org-block:not(.org-desktop) .org-grp { margin-top: .6rem; }
+    .org-block:not(.org-desktop) .org-grp-row { flex-direction: column; gap: .6rem; }
     .org-block:not(.org-desktop) .org-tools .btn-group { display: none; }
     .org-block:not(.org-desktop) .org-tools .small.text-uppercase { display: none; }
 }
