@@ -1,9 +1,23 @@
 {
-  "build": 48,
+  "build": 49,
   "version": "2026-12-09",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 49,
+      "name": "2.2.2",
+      "version": "2026-12-09",
+      "notes": "Bagan SIMTEPA di HP tampil seperti di komputer; jadwal sidang di beranda bisa digulir di HP; instalasi ulang tidak lagi membuat menu Beranda dobel dan menu dobel dibersihkan otomatis",
+      "files": [
+        "app/Database/Migrations/2026-12-09-000029_DedupeMenus.php",
+        "app/Database/Seeds/SatkerSeeder.php",
+        "app/Views/site/blocks/hearings.php",
+        "app/Views/site/page_blocks/simtepa.php",
+        "public/assets/css/site.css",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 48,
       "name": "2.2.1",
@@ -850,5 +864,5 @@
       ]
     }
   ],
-  "name": "2.2.1"
+  "name": "2.2.2"
 }
