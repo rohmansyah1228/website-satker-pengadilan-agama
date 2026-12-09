@@ -81,244 +81,250 @@ class PageBlocks
 
         foreach (array_values($raw) as $i => $b) {
             $n    = 'Blok #' . ($i + 1);
-            $type = is_array($b) ? (string) ($b['type'] ?? '') : '';
+            $type = is_array($b) && is_string($b['type'] ?? null) ? $b['type'] : '';
 
-            switch ($type) {
-                case 'text':
-                    $html = $purifier->clean((string) ($b['html'] ?? ''));
-                    if (html_has_content($html)) { // blok yang hanya berisi iframe/gambar tetap disimpan
-                        $out[] = ['type' => 'text', 'html' => $html];
-                    }
-                    break;
+            try {
+                switch ($type) {
+                    case 'text':
+                        $html = $purifier->clean((string) ($b['html'] ?? ''));
+                        if (html_has_content($html)) { // blok yang hanya berisi iframe/gambar tetap disimpan
+                            $out[] = ['type' => 'text', 'html' => $html];
+                        }
+                        break;
 
-                case 'table':
-                    $cols = [];
-                    foreach (array_slice((array) ($b['cols'] ?? []), 0, self::MAX_COLS) as $c) {
-                        $kind   = ($c['kind'] ?? '') === 'link' ? 'link' : 'text';
-                        $col    = [
-                            'label'  => $this->str($c['label'] ?? '', 120),
-                            'kind'   => $kind,
-                            'button' => $kind === 'link' ? ($this->str($c['button'] ?? '', 30) ?: 'Lihat') : '',
+                    case 'table':
+                        $cols = [];
+                        foreach (array_slice((array) ($b['cols'] ?? []), 0, self::MAX_COLS) as $c) {
+                            $kind   = ($c['kind'] ?? '') === 'link' ? 'link' : 'text';
+                            $col    = [
+                                'label'  => $this->str($c['label'] ?? '', 120),
+                                'kind'   => $kind,
+                                'button' => $kind === 'link' ? ($this->str($c['button'] ?? '', 30) ?: 'Lihat') : '',
+                            ];
+                            if ($kind === 'link') {
+                                $col['open']   = isset(self::OPEN_MODES[$c['open'] ?? '']) ? $c['open'] : 'popup';
+                                $col['newtab'] = ! array_key_exists('newtab', $c) || ! empty($c['newtab']);
+                            }
+                            $cols[] = $col;
+                        }
+                        if (! $cols) {
+                            break;
+                        }
+                        $rows = [];
+                        foreach (array_slice((array) ($b['rows'] ?? []), 0, self::MAX_ROWS) as $r) {
+                            $r   = array_values((array) $r);
+                            $row = [];
+                            foreach ($cols as $ci => $c) {
+                                $v = $this->str($r[$ci] ?? '', $c['kind'] === 'link' ? 2000 : 1000);
+                                if ($c['kind'] === 'link' && $v !== '' && self::cleanUrl($v) === null) {
+                                    $errors[] = "{$n} (tabel), kolom “{$c['label']}”: tautan “" . mb_strimwidth($v, 0, 60, '…') . '” tidak valid. Gunakan alamat lengkap, mis. https://drive.google.com/…';
+                                }
+                                $row[] = $c['kind'] === 'link' ? (self::cleanUrl($v) ?? '') : $v;
+                            }
+                            if (implode('', $row) !== '') {
+                                $rows[] = $row;
+                            }
+                        }
+                        $out[] = [
+                            'type'     => 'table',
+                            'heading'  => $this->str($b['heading'] ?? '', 200),
+                            'numbered' => ! empty($b['numbered']),
+                            'cols'     => $cols,
+                            'rows'     => $rows,
                         ];
-                        if ($kind === 'link') {
-                            $col['open']   = isset(self::OPEN_MODES[$c['open'] ?? '']) ? $c['open'] : 'popup';
-                            $col['newtab'] = ! array_key_exists('newtab', $c) || ! empty($c['newtab']);
-                        }
-                        $cols[] = $col;
-                    }
-                    if (! $cols) {
                         break;
-                    }
-                    $rows = [];
-                    foreach (array_slice((array) ($b['rows'] ?? []), 0, self::MAX_ROWS) as $r) {
-                        $r   = array_values((array) $r);
-                        $row = [];
-                        foreach ($cols as $ci => $c) {
-                            $v = $this->str($r[$ci] ?? '', $c['kind'] === 'link' ? 2000 : 1000);
-                            if ($c['kind'] === 'link' && $v !== '' && self::cleanUrl($v) === null) {
-                                $errors[] = "{$n} (tabel), kolom “{$c['label']}”: tautan “" . mb_strimwidth($v, 0, 60, '…') . '” tidak valid. Gunakan alamat lengkap, mis. https://drive.google.com/…';
-                            }
-                            $row[] = $c['kind'] === 'link' ? (self::cleanUrl($v) ?? '') : $v;
-                        }
-                        if (implode('', $row) !== '') {
-                            $rows[] = $row;
-                        }
-                    }
-                    $out[] = [
-                        'type'     => 'table',
-                        'heading'  => $this->str($b['heading'] ?? '', 200),
-                        'numbered' => ! empty($b['numbered']),
-                        'cols'     => $cols,
-                        'rows'     => $rows,
-                    ];
-                    break;
 
-                case 'image':
-                    $key = preg_replace('/[^a-z0-9]/i', '', (string) ($b['key'] ?? ''));
-                    $src = (string) ($b['src'] ?? '');
-                    $failed = false;
-                    try {
-                        $new = $key !== '' ? $upload($key) : null;
-                    } catch (RuntimeException $e) {
-                        $errors[] = "{$n} (gambar): " . $e->getMessage();
-                        $new      = null;
-                        $failed   = true;
-                    }
-                    if ($new) {
-                        $src = $new;
-                    } elseif (! in_array($src, $oldImages, true)) {
-                        $src = '';
-                    }
-                    if ($src === '') {
-                        if (! $failed) {
-                            $errors[] = "{$n} (gambar): pilih berkas gambar atau hapus blok ini.";
-                        }
-                        break;
-                    }
-                    $link  = $this->str($b['link'] ?? '', 2000);
-                    $out[] = [
-                        'type'    => 'image',
-                        'src'     => $src,
-                        'alt'     => $this->str($b['alt'] ?? '', 200),
-                        'caption' => $this->str($b['caption'] ?? '', 300),
-                        'link'    => $link !== '' ? (self::cleanUrl($link) ?? '') : '',
-                        'size'    => isset(self::SIZES[$b['size'] ?? '']) ? $b['size'] : 'full',
-                        'align'   => isset(self::ALIGNS[$b['align'] ?? '']) ? $b['align'] : 'center',
-                    ];
-                    break;
-
-                case 'embed':
-                    $url = self::cleanUrl($this->str($b['url'] ?? '', 2000));
-                    if ($url === null) {
-                        $errors[] = "{$n} (sematan): alamat tidak valid. Gunakan alamat lengkap yang diawali https://";
-                        break;
-                    }
-                    $out[] = [
-                        'type'    => 'embed',
-                        'url'     => $url,
-                        'heading' => $this->str($b['heading'] ?? '', 200),
-                        'height'  => max(200, min(2000, (int) ($b['height'] ?? 0) ?: 640)),
-                    ];
-                    break;
-
-                case 'simtepa':
-                    $code = \App\Libraries\SimtepaStructure::codeFromUrl($this->str($b['url'] ?? '', 500));
-                    if ($code === null) {
-                        $errors[] = "{$n} (bagan SIMTEPA): tautan tidak dikenali. Salin tautan halaman struktur organisasi dari SIMTEPA, mis. https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/kode-satker";
-                        break;
-                    }
-                    // latar bagan (opsional): none | custom (gambar unggahan sendiri)
-                    $bg    = ($b['bg'] ?? '') === 'custom' ? 'custom' : 'none';
-                    $bgSrc = '';
-                    if ($bg === 'custom') {
-                        $bkey = preg_replace('/[^a-z0-9]/i', '', (string) ($b['bg_key'] ?? ''));
+                    case 'image':
+                        $key = preg_replace('/[^a-z0-9]/i', '', (string) ($b['key'] ?? ''));
+                        $src = (string) ($b['src'] ?? '');
+                        $failed = false;
                         try {
-                            $bgSrc = ($bkey !== '' ? $upload($bkey) : null) ?? '';
+                            $new = $key !== '' ? $upload($key) : null;
                         } catch (RuntimeException $e) {
-                            $errors[] = "{$n} (latar bagan): " . $e->getMessage();
+                            $errors[] = "{$n} (gambar): " . $e->getMessage();
+                            $new      = null;
+                            $failed   = true;
                         }
-                        if ($bgSrc === '' && in_array((string) ($b['bg_src'] ?? ''), $oldImages, true)) {
-                            $bgSrc = (string) $b['bg_src'];
+                        if ($new) {
+                            $src = $new;
+                        } elseif (! in_array($src, $oldImages, true)) {
+                            $src = '';
                         }
-                        if ($bgSrc === '') {
-                            $bg = 'none';
-                        }
-                    }
-                    $allG   = array_keys(\App\Libraries\SimtepaStructure::GROUPS);
-                    $groups = array_values(array_intersect($allG, array_map('strval', (array) ($b['groups'] ?? []))));
-                    $out[]  = [
-                        'type'    => 'simtepa',
-                        'url'     => \App\Libraries\SimtepaStructure::sourceUrl($code),
-                        'code'    => $code,
-                        'heading' => $this->str($b['heading'] ?? '', 200),
-                        'view'    => ($b['view'] ?? '') === 'kartu' ? 'kartu' : 'bagan',
-                        'groups'  => $groups ?: $allG,
-                        // bagan: kotak kelompok di bawah Panitera / Sekretaris boleh disembunyikan
-                        'show_fungsional' => ! array_key_exists('show_fungsional', $b) || ! empty($b['show_fungsional']),
-                        'show_pelaksana'  => ! array_key_exists('show_pelaksana', $b) || ! empty($b['show_pelaksana']),
-                        'bg'              => $bg,
-                        'bg_src'          => $bgSrc,
-                        // kartu: jabatan isian admin untuk kelompok Pejabat Fungsional / Pelaksana
-                        'add_fungsional'  => \App\Libraries\SimtepaStructure::lines($b['add_fungsional'] ?? []),
-                        'to_pelaksana'    => \App\Libraries\SimtepaStructure::lines($b['to_pelaksana'] ?? []),
-                    ];
-                    break;
-
-                case 'monthly':
-                    $year = (int) ($b['year'] ?? 0);
-                    if ($year < 2000 || $year > 2100) {
-                        $year = (int) date('Y');
-                    }
-                    $rows = [];
-                    foreach (array_slice((array) ($b['rows'] ?? []), 0, self::MAX_MONTHLY_ROWS) as $r) {
-                        $label = $this->str($r['label'] ?? '', 120);
-                        $links = [];
-                        $src   = array_values((array) ($r['links'] ?? []));
-                        for ($m = 0; $m < 12; $m++) {
-                            $v = $this->str($src[$m] ?? '', 2000);
-                            if ($v !== '' && self::cleanUrl($v) === null) {
-                                $errors[] = "{$n} (arsip bulanan), " . ($label ?: 'baris') . ' ' . self::MONTHS[$m + 1] . ': tautan “' . mb_strimwidth($v, 0, 60, '…') . '” tidak valid. Gunakan alamat lengkap, mis. https://drive.google.com/…';
+                        if ($src === '') {
+                            if (! $failed) {
+                                $errors[] = "{$n} (gambar): pilih berkas gambar atau hapus blok ini.";
                             }
-                            $links[] = $v !== '' ? (self::cleanUrl($v) ?? '') : '';
+                            break;
                         }
-                        if ($label !== '' || implode('', $links) !== '') {
-                            $rows[] = ['label' => $label, 'links' => $links];
-                        }
-                    }
-                    if (! $rows) {
-                        $errors[] = "{$n} (arsip bulanan): isi minimal satu baris (mis. SERAPAN 01) atau hapus blok ini.";
+                        $link  = $this->str($b['link'] ?? '', 2000);
+                        $out[] = [
+                            'type'    => 'image',
+                            'src'     => $src,
+                            'alt'     => $this->str($b['alt'] ?? '', 200),
+                            'caption' => $this->str($b['caption'] ?? '', 300),
+                            'link'    => $link !== '' ? (self::cleanUrl($link) ?? '') : '',
+                            'size'    => isset(self::SIZES[$b['size'] ?? '']) ? $b['size'] : 'full',
+                            'align'   => isset(self::ALIGNS[$b['align'] ?? '']) ? $b['align'] : 'center',
+                        ];
                         break;
-                    }
-                    $out[] = [
-                        'type'    => 'monthly',
-                        'year'    => $year,
-                        'heading' => $this->str($b['heading'] ?? '', 200),
-                        'open'    => isset(self::OPEN_MODES[$b['open'] ?? '']) ? $b['open'] : 'popup',
-                        'rows'    => $rows,
-                    ];
-                    break;
 
-                case 'downloads':
-                    // beberapa tab (mis. Formulir PTSP | Contoh Format Gugatan | Tutorial e-Court); data lama tanpa tab = satu tab
-                    $tabsIn = isset($b['tabs']) && is_array($b['tabs']) ? array_values($b['tabs']) : [['label' => '', 'items' => (array) ($b['items'] ?? [])]];
-                    $tabsIn = array_slice($tabsIn, 0, self::MAX_DOWNLOAD_TABS);
-                    $uuids  = [];
-                    foreach ($tabsIn as $t) {
-                        foreach ((array) ($t['items'] ?? []) as $it) {
-                            if (is_array($it) && preg_match('/^[a-f0-9]{32}$/', (string) ($it['file'] ?? ''))) {
-                                $uuids[] = (string) $it['file'];
-                            }
+                    case 'embed':
+                        $url = self::cleanUrl($this->str($b['url'] ?? '', 2000));
+                        if ($url === null) {
+                            $errors[] = "{$n} (sematan): alamat tidak valid. Gunakan alamat lengkap yang diawali https://";
+                            break;
                         }
-                    }
-                    $known = $uuids ? array_flip(array_column(db_connect()->table('files')->select('uuid')->whereIn('uuid', array_values(array_unique($uuids)))->get()->getResultArray(), 'uuid')) : [];
-                    $tabs  = [];
-                    $total = 0;
-                    foreach ($tabsIn as $ti => $t) {
-                        $label = $this->str(is_array($t) ? ($t['label'] ?? '') : '', 80);
-                        $items = [];
-                        foreach (array_values((array) (is_array($t) ? ($t['items'] ?? []) : [])) as $k => $it) {
-                            if (! is_array($it) || $total >= self::MAX_DOWNLOADS) {
-                                continue;
-                            }
-                            $name = $this->str($it['name'] ?? '', 200);
-                            $note = $this->str($it['note'] ?? '', 300);
-                            $file = (string) ($it['file'] ?? '');
-                            $file = isset($known[$file]) ? $file : '';
-                            $url  = $file === '' ? $this->str($it['url'] ?? '', 2000) : '';
-                            $where = "{$n} (daftar unduhan" . ($label !== '' ? ', tab ' . $label : '') . ')';
-                            if ($url !== '' && self::cleanUrl($url) === null) {
-                                $errors[] = $where . ', ' . ($name ?: 'baris ' . ($k + 1)) . ': tautan “' . mb_strimwidth($url, 0, 60, '…') . '” tidak valid. Gunakan alamat lengkap, mis. https://drive.google.com/…';
-                                $url = '';
-                            }
-                            if ($name === '' && $file === '' && $url === '') {
-                                continue;
-                            }
-                            if ($name === '') {
-                                $errors[] = $where . ', baris ' . ($k + 1) . ': isi nama berkas.';
-                                continue;
-                            }
-                            $items[] = ['name' => $name, 'note' => $note, 'file' => $file, 'url' => $url !== '' ? (self::cleanUrl($url) ?? '') : ''];
-                            $total++;
-                        }
-                        if (! $items && $label === '') {
-                            continue;
-                        }
-                        if (count($tabsIn) > 1 && $label === '') {
-                            $label = 'Tab ' . ($ti + 1);
-                        }
-                        $tabs[] = ['label' => $label, 'items' => $items];
-                    }
-                    if (! $total) {
-                        $errors[] = "{$n} (daftar unduhan): isi minimal satu berkas atau hapus blok ini.";
+                        $out[] = [
+                            'type'    => 'embed',
+                            'url'     => $url,
+                            'heading' => $this->str($b['heading'] ?? '', 200),
+                            'height'  => max(200, min(2000, (int) ($b['height'] ?? 0) ?: 640)),
+                        ];
                         break;
-                    }
-                    $out[] = [
-                        'type'    => 'downloads',
-                        'heading' => $this->str($b['heading'] ?? '', 200),
-                        'search'  => ! empty($b['search']),
-                        'tabs'    => $tabs,
-                    ];
-                    break;
+
+                    case 'simtepa':
+                        $code = \App\Libraries\SimtepaStructure::codeFromUrl($this->str($b['url'] ?? '', 500));
+                        if ($code === null) {
+                            $errors[] = "{$n} (bagan SIMTEPA): tautan tidak dikenali. Salin tautan halaman struktur organisasi dari SIMTEPA, mis. https://simtepa.mahkamahagung.go.id/share/struktur_organisasi/kode-satker";
+                            break;
+                        }
+                        // latar bagan (opsional): none | custom (gambar unggahan sendiri)
+                        $bg    = ($b['bg'] ?? '') === 'custom' ? 'custom' : 'none';
+                        $bgSrc = '';
+                        if ($bg === 'custom') {
+                            $bkey = preg_replace('/[^a-z0-9]/i', '', (string) ($b['bg_key'] ?? ''));
+                            try {
+                                $bgSrc = ($bkey !== '' ? $upload($bkey) : null) ?? '';
+                            } catch (RuntimeException $e) {
+                                $errors[] = "{$n} (latar bagan): " . $e->getMessage();
+                            }
+                            if ($bgSrc === '' && in_array((string) ($b['bg_src'] ?? ''), $oldImages, true)) {
+                                $bgSrc = (string) $b['bg_src'];
+                            }
+                            if ($bgSrc === '') {
+                                $bg = 'none';
+                            }
+                        }
+                        $allG   = array_keys(\App\Libraries\SimtepaStructure::GROUPS);
+                        $groups = array_values(array_intersect($allG, array_filter((array) ($b['groups'] ?? []), 'is_string')));
+                        $out[]  = [
+                            'type'    => 'simtepa',
+                            'url'     => \App\Libraries\SimtepaStructure::sourceUrl($code),
+                            'code'    => $code,
+                            'heading' => $this->str($b['heading'] ?? '', 200),
+                            'view'    => ($b['view'] ?? '') === 'kartu' ? 'kartu' : 'bagan',
+                            'groups'  => $groups ?: $allG,
+                            // bagan: kotak kelompok di bawah Panitera / Sekretaris boleh disembunyikan
+                            'show_fungsional' => ! array_key_exists('show_fungsional', $b) || ! empty($b['show_fungsional']),
+                            'show_pelaksana'  => ! array_key_exists('show_pelaksana', $b) || ! empty($b['show_pelaksana']),
+                            'bg'              => $bg,
+                            'bg_src'          => $bgSrc,
+                            // kartu: jabatan isian admin untuk kelompok Pejabat Fungsional / Pelaksana
+                            'add_fungsional'  => \App\Libraries\SimtepaStructure::lines($b['add_fungsional'] ?? []),
+                            'to_pelaksana'    => \App\Libraries\SimtepaStructure::lines($b['to_pelaksana'] ?? []),
+                        ];
+                        break;
+
+                    case 'monthly':
+                        $year = (int) ($b['year'] ?? 0);
+                        if ($year < 2000 || $year > 2100) {
+                            $year = (int) date('Y');
+                        }
+                        $rows = [];
+                        foreach (array_slice((array) ($b['rows'] ?? []), 0, self::MAX_MONTHLY_ROWS) as $r) {
+                            $label = $this->str($r['label'] ?? '', 120);
+                            $links = [];
+                            $src   = array_values((array) ($r['links'] ?? []));
+                            for ($m = 0; $m < 12; $m++) {
+                                $v = $this->str($src[$m] ?? '', 2000);
+                                if ($v !== '' && self::cleanUrl($v) === null) {
+                                    $errors[] = "{$n} (arsip bulanan), " . ($label ?: 'baris') . ' ' . self::MONTHS[$m + 1] . ': tautan “' . mb_strimwidth($v, 0, 60, '…') . '” tidak valid. Gunakan alamat lengkap, mis. https://drive.google.com/…';
+                                }
+                                $links[] = $v !== '' ? (self::cleanUrl($v) ?? '') : '';
+                            }
+                            if ($label !== '' || implode('', $links) !== '') {
+                                $rows[] = ['label' => $label, 'links' => $links];
+                            }
+                        }
+                        if (! $rows) {
+                            $errors[] = "{$n} (arsip bulanan): isi minimal satu baris (mis. SERAPAN 01) atau hapus blok ini.";
+                            break;
+                        }
+                        $out[] = [
+                            'type'    => 'monthly',
+                            'year'    => $year,
+                            'heading' => $this->str($b['heading'] ?? '', 200),
+                            'open'    => isset(self::OPEN_MODES[$b['open'] ?? '']) ? $b['open'] : 'popup',
+                            'rows'    => $rows,
+                        ];
+                        break;
+
+                    case 'downloads':
+                        // beberapa tab (mis. Formulir PTSP | Contoh Format Gugatan | Tutorial e-Court); data lama tanpa tab = satu tab
+                        $tabsIn = isset($b['tabs']) && is_array($b['tabs']) ? array_values($b['tabs']) : [['label' => '', 'items' => (array) ($b['items'] ?? [])]];
+                        $tabsIn = array_slice($tabsIn, 0, self::MAX_DOWNLOAD_TABS);
+                        $uuids  = [];
+                        foreach ($tabsIn as $t) {
+                            foreach ((array) ($t['items'] ?? []) as $it) {
+                                if (is_array($it) && preg_match('/^[a-f0-9]{32}$/', (string) ($it['file'] ?? ''))) {
+                                    $uuids[] = (string) $it['file'];
+                                }
+                            }
+                        }
+                        $known = $uuids ? array_flip(array_column(db_connect()->table('files')->select('uuid')->whereIn('uuid', array_values(array_unique($uuids)))->get()->getResultArray(), 'uuid')) : [];
+                        $tabs  = [];
+                        $total = 0;
+                        foreach ($tabsIn as $ti => $t) {
+                            $label = $this->str(is_array($t) ? ($t['label'] ?? '') : '', 80);
+                            $items = [];
+                            foreach (array_values((array) (is_array($t) ? ($t['items'] ?? []) : [])) as $k => $it) {
+                                if (! is_array($it) || $total >= self::MAX_DOWNLOADS) {
+                                    continue;
+                                }
+                                $name = $this->str($it['name'] ?? '', 200);
+                                $note = $this->str($it['note'] ?? '', 300);
+                                $file = (string) ($it['file'] ?? '');
+                                $file = isset($known[$file]) ? $file : '';
+                                $url  = $file === '' ? $this->str($it['url'] ?? '', 2000) : '';
+                                $where = "{$n} (daftar unduhan" . ($label !== '' ? ', tab ' . $label : '') . ')';
+                                if ($url !== '' && self::cleanUrl($url) === null) {
+                                    $errors[] = $where . ', ' . ($name ?: 'baris ' . ($k + 1)) . ': tautan “' . mb_strimwidth($url, 0, 60, '…') . '” tidak valid. Gunakan alamat lengkap, mis. https://drive.google.com/…';
+                                    $url = '';
+                                }
+                                if ($name === '' && $file === '' && $url === '') {
+                                    continue;
+                                }
+                                if ($name === '') {
+                                    $errors[] = $where . ', baris ' . ($k + 1) . ': isi nama berkas.';
+                                    continue;
+                                }
+                                $items[] = ['name' => $name, 'note' => $note, 'file' => $file, 'url' => $url !== '' ? (self::cleanUrl($url) ?? '') : ''];
+                                $total++;
+                            }
+                            if (! $items && $label === '') {
+                                continue;
+                            }
+                            if (count($tabsIn) > 1 && $label === '') {
+                                $label = 'Tab ' . ($ti + 1);
+                            }
+                            $tabs[] = ['label' => $label, 'items' => $items];
+                        }
+                        if (! $total) {
+                            $errors[] = "{$n} (daftar unduhan): isi minimal satu berkas atau hapus blok ini.";
+                            break;
+                        }
+                        $out[] = [
+                            'type'    => 'downloads',
+                            'heading' => $this->str($b['heading'] ?? '', 200),
+                            'search'  => ! empty($b['search']),
+                            'tabs'    => $tabs,
+                        ];
+                        break;
+                }
+            } catch (\Throwable $e) {
+                // isian blok rusak/tidak wajar (mis. larik di tempat teks): tolak dengan pesan, jangan error 500
+                log_message('warning', 'Blok halaman tidak terbaca: ' . $e->getMessage());
+                $errors[] = "{$n}: isi blok tidak terbaca. Hapus blok ini lalu buat ulang.";
             }
         }
 
@@ -534,6 +540,9 @@ class PageBlocks
 
     private function str($v, int $max): string
     {
+        if (! is_scalar($v)) {
+            return '';
+        }
         $v = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', (string) $v) ?? '');
 
         return mb_substr($v, 0, $max);

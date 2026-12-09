@@ -546,7 +546,10 @@ class SimtepaStructure
         $list = is_array($v) ? $v : preg_split('/\r\n|\r|\n|,|;/', (string) $v);
         $out  = [];
         foreach ($list ?: [] as $x) {
-            $x = mb_substr(self::clean((string) $x), 0, 100);
+            if (! is_string($x)) {
+                continue; // isian tidak wajar (angka/objek/larik) diabaikan
+            }
+            $x = mb_substr(self::clean($x), 0, 100);
             if ($x !== '' && ! in_array(mb_strtolower($x), array_map('mb_strtolower', $out), true)) {
                 $out[] = $x;
             }
