@@ -894,7 +894,11 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .org-sub .org-card { height: 100%; }
 .org-sub .org-card__title { font-size: .7rem; min-height: 3.4rem; display: flex; align-items: center; justify-content: center; }
 .org-grp { margin-top: 1.25rem; width: 100%; position: relative; }
-.org-grp::before { content: ""; position: absolute; top: -1.25rem; left: 50%; height: 1.25rem; border-left: 2px dashed var(--org-line); }
+.org-grp::before { content: ""; position: absolute; top: -1.25rem; left: 50%; height: 1.25rem; border-left: 2px solid var(--org-line); }
+.org-branch { display: flex; flex-direction: column; align-items: stretch; position: relative; }
+/* garis tanggung jawab ke kotak kelompok (seperti SIMTEPA): dari garis bawahan ke kanan, turun, lalu ke tengah kotak */
+.org-subs.has-grp::after { content: ""; position: absolute; top: 0; left: calc(100% - 100px); right: -1.1rem; height: calc(100% + .7rem); border-top: 2px solid var(--org-line); border-right: 2px solid var(--org-line); border-top-right-radius: 6px; pointer-events: none; }
+.org-grp--routed::before { top: -.55rem; height: .55rem; right: -1.1rem; border-left: 2px solid var(--org-line); border-top: 2px solid var(--org-line); border-top-right-radius: 0; }
 .org-group { width: 100%; }
 .org-group__body { display: flex; gap: 1rem; padding: .5rem .6rem .6rem; flex-wrap: wrap; }
 .org-group__col { flex: 1 1 200px; min-width: 200px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-content: start; }
@@ -919,6 +923,7 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
     .org-block:not(.org-desktop) .org-subs { flex-direction: column; gap: .6rem; margin-top: .6rem; padding-top: 0; }
     .org-block:not(.org-desktop) .org-sub .org-card__title { min-height: 0; }
     .org-block:not(.org-desktop) .org-grp { margin-top: .6rem; }
+    .org-block:not(.org-desktop) .org-subs.has-grp::after { display: none; }
     .org-block:not(.org-desktop) .org-tools .btn-group { display: none; }
     .org-block:not(.org-desktop) .org-tools .small.text-uppercase { display: none; }
 }

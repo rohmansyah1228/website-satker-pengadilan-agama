@@ -232,12 +232,15 @@ foreach ($people as $id => $p) {
                                     <?php else: ?>
                                         <?= $card($u, 'unit') ?>
                                         <?php $subs = array_filter($u['children'], static fn ($c) => ! $c['groups']); $grps = array_filter($u['children'], static fn ($c) => $c['groups'] && $showGroup($c)); ?>
-                                        <?php if ($subs): ?>
-                                            <div class="org-subs">
-                                                <?php foreach ($subs as $s): ?><div class="org-sub"><?= $card($s, 'sub', 'sm') ?></div><?php endforeach ?>
-                                            </div>
-                                        <?php endif ?>
-                                        <?php foreach ($grps as $g): ?><div class="org-grp"><?= $groupBox($g) ?></div><?php endforeach ?>
+                                        <?php $routed = $grps && count($subs) >= 2; // garis seperti SIMTEPA: dari bawahan memutar lewat sisi kanan ke kotak kelompok ?>
+                                        <div class="org-branch">
+                                            <?php if ($subs): ?>
+                                                <div class="org-subs<?= $routed ? ' has-grp' : '' ?>">
+                                                    <?php foreach ($subs as $s): ?><div class="org-sub"><?= $card($s, 'sub', 'sm') ?></div><?php endforeach ?>
+                                                </div>
+                                            <?php endif ?>
+                                            <?php $gi = 0; foreach ($grps as $g): ?><div class="org-grp<?= $routed && $gi++ === 0 ? ' org-grp--routed' : '' ?>"><?= $groupBox($g) ?></div><?php endforeach ?>
+                                        </div>
                                     <?php endif ?>
                                 </div>
                             <?php endforeach ?>
