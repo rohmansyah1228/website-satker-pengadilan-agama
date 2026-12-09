@@ -1,6 +1,6 @@
 {
-    "build": 49,
-    "name": "2.2.2",
+    "build": 50,
+    "name": "2.2.3",
     "algo": "sha256-lf",
     "files": {
         ".env.example": "b7ad38f2a85335625cdd59a9c31174172d7918d159ccc70b6c7e946c98ea556f",
@@ -124,7 +124,7 @@
         "app/Database/Migrations/2026-12-02-000026_PostAuthorTitle.php": "ec33f39721a67972eec936c4be0bd497716af6610fb685178bb7ce3c4b0da969",
         "app/Database/Migrations/2026-12-02-000027_FeatureMenus.php": "76c2ee59727af993e699f62582a5005944081edc99bd76a1d20cbd0d767e9605",
         "app/Database/Migrations/2026-12-02-000028_ArchivePage.php": "9b77c53f2377bdc6687699645d6c2068f1c604354004d6dadcfb555d69c39e53",
-        "app/Database/Migrations/2026-12-09-000029_DedupeMenus.php": "a9b9855e2b50dfcefce02b8d156455dbc794f8a90693fb74b0ee3c975d372fbb",
+        "app/Database/Migrations/2026-12-09-000029_DedupeMenus.php": "2d69d8e9f67cbb749d808f8e4d30aa530307e8b1392ffecedfb88c432b60fdd8",
         "app/Database/Seeds/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "app/Database/Seeds/SatkerSeeder.php": "f7c71ae962c13cf72e2466dd7a1a98b57fb28a34782c50d7275ee403a92ee398",
         "app/Filters/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

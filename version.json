@@ -1,9 +1,18 @@
 {
-  "build": 49,
+  "build": 50,
   "version": "2026-12-09",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 50,
+      "name": "2.2.3",
+      "version": "2026-12-09",
+      "notes": "Pembersih menu dobel hanya menghapus menu bawaan (wajib SK) berlabel sama tanpa sub-menu; menu buatan admin tidak tersentuh",
+      "files": [
+        "app/Database/Migrations/2026-12-09-000029_DedupeMenus.php"
+      ]
+    },
     {
       "build": 49,
       "name": "2.2.2",
@@ -864,5 +873,5 @@
       ]
     }
   ],
-  "name": "2.2.2"
+  "name": "2.2.3"
 }
