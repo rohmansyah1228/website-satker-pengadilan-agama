@@ -408,7 +408,8 @@
         const pr = blk.querySelector('[data-org-print]');
         if (pr) pr.addEventListener('click', () => window.print());
         // cetak: bagan diperkecil agar muat satu halaman A3 mendatar
-        window.addEventListener('beforeprint', () => { chart.style.zoom = 1; chart.style.zoom = Math.min(1, 1480 / chart.scrollWidth); });
+        // A3 mendatar (margin 8 mm) ≈ 1480 × 1010 px: perkecil agar lebar DAN tinggi muat satu halaman
+        window.addEventListener('beforeprint', () => { chart.style.zoom = 1; chart.style.zoom = Math.min(1, 1480 / chart.scrollWidth, 1010 / chart.scrollHeight); });
         window.addEventListener('afterprint', () => fit());
         // layar penuh
         const full = blk.querySelector('[data-org-full]');
