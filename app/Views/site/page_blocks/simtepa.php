@@ -205,7 +205,7 @@ foreach ($people as $id => $p) {
                 </span>
             <?php endif ?>
         </div>
-        <p class="org-hint small mb-3"><i class="bi bi-hand-index me-1" aria-hidden="true"></i>Klik foto atau nama pejabat/pegawai untuk melihat detail profil.</p>
+        <p class="org-hint small mb-3"><i class="bi bi-hand-index me-1" aria-hidden="true"></i>Klik foto atau nama pejabat/pegawai untuk melihat detail profil.<span class="d-md-none"> Pilih <b>100%</b> lalu geser untuk memperbesar bagan.</span></p>
         <div class="org-scroll<?= $bgUrl !== '' ? ' org-scroll--bg' : '' ?>" tabindex="0" aria-label="Bagan struktur organisasi (geser ke samping bila tidak muat)"<?= $bgUrl !== '' ? ' style="--org-bg: url(\'' . esc($bgUrl, 'attr') . '\')"' : '' ?>>
             <div class="org-chart">
                 <?php if ($full): ?>

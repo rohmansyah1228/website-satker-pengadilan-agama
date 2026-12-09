@@ -348,14 +348,14 @@
             let f = z / 100;
             if (!z) {
                 chart.style.zoom = 1;
-                f = Math.max(0.5, Math.min(1, (scroll.clientWidth - 24) / chart.scrollWidth));
+                f = Math.max(0.2, Math.min(1, (scroll.clientWidth - 24) / chart.scrollWidth)); // HP: bagan utuh dikecilkan
             }
             chart.style.zoom = f;
             blk.querySelectorAll('[data-org-zoom]').forEach((b) => { const on = +b.dataset.orgZoom === z; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
             scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
         };
         blk.querySelectorAll('[data-org-zoom]').forEach((b) => b.addEventListener('click', () => zoom(+b.dataset.orgZoom)));
-        const fit = () => zoom(window.matchMedia('(max-width: 767.98px)').matches ? 100 : 0);
+        const fit = () => zoom(0);
         let rz;
         window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (blk.querySelector('[data-org-zoom="0"].active')) fit(); }, 200); });
         document.addEventListener('fullscreenchange', () => { if (blk.querySelector('[data-org-zoom="0"].active')) setTimeout(fit, 100); });
