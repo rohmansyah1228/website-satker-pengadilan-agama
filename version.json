@@ -1,9 +1,30 @@
 {
-  "build": 55,
+  "build": 56,
   "version": "2026-12-10",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 56,
+      "name": "2.2.9",
+      "version": "2026-12-10",
+      "notes": "Blok Kartu Tautan; Induk halaman (pengelompokan halaman); blok rusak tidak lagi membuat halaman error 500; penampil gambar tidak mencampur foto SIMTEPA",
+      "files": [
+        "app/Controllers/Admin/Pages.php",
+        "app/Controllers/Site.php",
+        "app/Database/Migrations/2026-12-10-000031_PageParent.php",
+        "app/Helpers/site_helper.php",
+        "app/Libraries/PageBlocks.php",
+        "app/Views/admin/pages/form.php",
+        "app/Views/admin/pages/index.php",
+        "app/Views/site/page.php",
+        "app/Views/site/page_blocks/links.php",
+        "public/assets/css/site.css",
+        "public/assets/js/admin.js",
+        "public/assets/js/page-builder.js",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 55,
       "name": "2.2.8",
@@ -944,5 +965,5 @@
       ]
     }
   ],
-  "name": "2.2.8"
+  "name": "2.2.9"
 }
