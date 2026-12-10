@@ -22,11 +22,14 @@ class PageBlocks
         'embed' => ['label' => 'Sematkan Halaman / Google Drive', 'icon' => 'bi-window-stack'],
         'monthly' => ['label' => 'Arsip Bulanan', 'icon' => 'bi-calendar3'],
         'downloads' => ['label' => 'Daftar Unduhan (Formulir/Berkas)', 'icon' => 'bi-download'],
+        'links'     => ['label' => 'Kartu Tautan', 'icon' => 'bi-grid-3x2-gap'],
         'simtepa' => ['label' => 'Struktur & Pegawai dari SIMTEPA', 'icon' => 'bi-diagram-3'],
     ];
 
     public const MAX_DOWNLOADS = 300;
     public const MAX_DOWNLOAD_TABS = 12;
+    public const MAX_LINK_GROUPS   = 10;
+    public const MAX_LINKS         = 80;
 
     /** Tab blok Daftar Unduhan (data lama tanpa tab = satu tab tanpa nama). */
     public static function downloadTabs(array $b): array
@@ -261,6 +264,50 @@ class PageBlocks
                         ];
                         break;
 
+                    case 'links':
+                        // kartu tautan berkelompok (mis. daftar isi Laporan Perkara)
+                        $groups = [];
+                        $total  = 0;
+                        foreach (array_slice(array_values(is_array($b['groups'] ?? null) ? $b['groups'] : []), 0, self::MAX_LINK_GROUPS) as $gi => $g) {
+                            if (! is_array($g)) {
+                                continue;
+                            }
+                            $label = $this->str($g['label'] ?? '', 80);
+                            $items = [];
+                            foreach (array_values(is_array($g['items'] ?? null) ? $g['items'] : []) as $k => $it) {
+                                if (! is_array($it) || $total >= self::MAX_LINKS) {
+                                    continue;
+                                }
+                                $title = $this->str($it['title'] ?? '', 150);
+                                $url   = $this->str($it['url'] ?? '', 2000);
+                                $note  = $this->str($it['note'] ?? '', 150);
+                                if ($title === '' && $url === '') {
+                                    continue;
+                                }
+                                $where = "{$n} (kartu tautan" . ($label !== '' ? ', ' . $label : '') . ', ' . ($title ?: 'kartu ' . ($k + 1)) . ')';
+                                if ($title === '') {
+                                    $errors[] = $where . ': isi judul kartu.';
+                                    continue;
+                                }
+                                $clean = $url !== '' ? self::cleanUrl($url) : null;
+                                if ($url === '' || $clean === null) {
+                                    $errors[] = $where . ': ' . ($url === '' ? 'isi tautan.' : 'tautan “' . mb_strimwidth($url, 0, 60, '…') . '” tidak valid. Gunakan /bagian/halaman atau alamat lengkap https://…');
+                                    continue;
+                                }
+                                $items[] = ['title' => $title, 'url' => $clean, 'note' => $note];
+                                $total++;
+                            }
+                            if ($items) {
+                                $groups[] = ['label' => $label, 'items' => $items];
+                            }
+                        }
+                        if (! $total) {
+                            $errors[] = "{$n} (kartu tautan): isi minimal satu kartu atau hapus blok ini.";
+                            break;
+                        }
+                        $out[] = ['type' => 'links', 'heading' => $this->str($b['heading'] ?? '', 200), 'groups' => $groups];
+                        break;
+
                     case 'downloads':
                         // beberapa tab (mis. Formulir PTSP | Contoh Format Gugatan | Tutorial e-Court); data lama tanpa tab = satu tab
                         $tabsIn = isset($b['tabs']) && is_array($b['tabs']) ? array_values($b['tabs']) : [['label' => '', 'items' => (array) ($b['items'] ?? [])]];
@@ -366,6 +413,17 @@ class PageBlocks
                 $d       = (new \App\Libraries\SimtepaStructure())->read((string) ($b['code'] ?? ''));
                 $parts[] = '<h2>' . esc($b['heading'] ?: 'Struktur Organisasi') . '</h2>'
                     . ($d ? '<p>' . esc(implode(', ', array_filter(array_column($d['people'], 'name')))) . '</p>' : '');
+            } elseif ($b['type'] === 'links') {
+                $lines = $b['heading'] !== '' ? ['<h2>' . esc($b['heading']) . '</h2>'] : [];
+                foreach ((array) ($b['groups'] ?? []) as $g) {
+                    if (($g['label'] ?? '') !== '') {
+                        $lines[] = '<h3>' . esc($g['label']) . '</h3>';
+                    }
+                    foreach ((array) ($g['items'] ?? []) as $it) {
+                        $lines[] = '<p>' . esc($it['title'] ?? '') . (($it['note'] ?? '') !== '' ? ' — ' . esc($it['note']) : '') . '</p>';
+                    }
+                }
+                $parts[] = implode("\n", $lines);
             } elseif ($b['type'] === 'downloads') {
                 $lines = $b['heading'] !== '' ? ['<h2>' . esc($b['heading']) . '</h2>'] : [];
                 foreach (self::downloadTabs($b) as $t) {
@@ -402,6 +460,57 @@ class PageBlocks
     }
 
     // ------------------------------------------------------------------ URL
+
+    /**
+     * Keterangan otomatis kartu tautan: bila tautan menuju halaman website ini yang berisi Arsip Bulanan,
+     * kembalikan bulan terbaru yang sudah ada dokumennya, mis. "Terbaru: November 2026". Selain itu ''.
+     */
+    public static function latestMonthly(string $url): string
+    {
+        static $memo = [];
+        $path = $url;
+        if (! str_starts_with($url, '/')) {
+            $base = parse_url(base_url(), PHP_URL_HOST);
+            $p    = parse_url($url);
+            if (! $p || strcasecmp((string) ($p['host'] ?? ''), (string) $base) !== 0) {
+                return '';
+            }
+            $path = (string) ($p['path'] ?? '');
+        }
+        $seg = array_values(array_filter(explode('/', trim(rawurldecode(strtok($path, '?#')), '/')), 'strlen'));
+        if (count($seg) !== 2) {
+            return '';
+        }
+        $key = $seg[0] . '/' . $seg[1];
+        if (array_key_exists($key, $memo)) {
+            return $memo[$key];
+        }
+        $memo[$key] = '';
+        try {
+            $page = db_connect()->table('pages')->select('blocks')->where(['section' => $seg[0], 'slug' => $seg[1], 'status' => 'published'])->get()->getRowArray();
+            $best = null;
+            foreach ($page ? (new self())->decode($page) : [] as $b) {
+                if (($b['type'] ?? '') !== 'monthly') {
+                    continue;
+                }
+                foreach ((array) ($b['rows'] ?? []) as $r) {
+                    foreach ((array) ($r['links'] ?? []) as $i => $u) {
+                        $v = (int) $b['year'] * 100 + $i + 1;
+                        if ($u !== '' && ($best === null || $v > $best)) {
+                            $best = $v;
+                        }
+                    }
+                }
+            }
+            if ($best !== null) {
+                $bulan      = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                $memo[$key] = 'Terbaru: ' . $bulan[$best % 100 - 1] . ' ' . intdiv($best, 100);
+            }
+        } catch (\Throwable) {
+        }
+
+        return $memo[$key];
+    }
 
     /** Hanya http(s) atau jalur lokal "/…". "www.contoh.go.id" dilengkapi https://. */
     public static function cleanUrl(string $u): ?string

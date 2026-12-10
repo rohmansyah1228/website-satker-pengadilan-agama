@@ -851,8 +851,75 @@
         return el;
     }
 
+    // ------------------------------------------------------------ kartu tautan
+    function linksBlock(d) {
+        const blank = () => ({ title: '', url: '', note: '' });
+        const st = {
+            heading: d.heading || '',
+            groups: (d.groups && d.groups.length ? d.groups : [{ label: '', items: [] }]).map((g) => ({ label: g.label || '', items: (g.items && g.items.length ? g.items : [blank()]).map((it) => ({ title: it.title || '', url: it.url || '', note: it.note || '' })) }))
+        };
+        const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, value: st.heading, placeholder: 'Judul (opsional)' });
+        heading.addEventListener('input', () => { st.heading = heading.value; dirty = true; el._refresh(); });
+        const box = h('div', {});
+        const count = h('span', { class: 'badge text-bg-light border' });
+        const all = () => st.groups.flatMap((g) => g.items);
+        const updCount = () => { count.textContent = all().filter((it) => it.title && it.url).length + ' kartu' + (st.groups.length > 1 ? ' · ' + st.groups.length + ' kelompok' : ''); };
+
+        function row(g, it, ri) {
+            const title = h('input', { type: 'text', class: 'form-control form-control-sm fw-semibold', maxlength: 150, value: it.title, placeholder: 'Judul kartu, mis. Keadaan Perkara', 'aria-label': 'Judul kartu ' + (ri + 1) });
+            title.addEventListener('input', () => { it.title = title.value; dirty = true; updCount(); el._refresh(); });
+            const url = h('input', { type: 'text', inputmode: 'url', class: 'form-control form-control-sm font-monospace', value: it.url, placeholder: '/informasi/keadaan-perkara atau https://…', spellcheck: 'false', 'aria-label': 'Tautan kartu ' + (ri + 1) });
+            url.addEventListener('input', () => { it.url = url.value.trim(); url.classList.toggle('is-invalid', it.url !== '' && !isUrl(it.url)); dirty = true; updCount(); });
+            const note = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 150, value: it.note, placeholder: 'Keterangan (kosongkan = otomatis dari Arsip Bulanan)', 'aria-label': 'Keterangan kartu ' + (ri + 1) });
+            note.addEventListener('input', () => { it.note = note.value; dirty = true; });
+            const swap = (a, b2) => { if (b2 < 0 || b2 >= g.items.length) return; [g.items[a], g.items[b2]] = [g.items[b2], g.items[a]]; dirty = true; render(); };
+            const tools = h('div', { class: 'd-flex gap-1 flex-shrink-0' },
+                iconBtn('bi-arrow-up', 'Naikkan', () => swap(ri, ri - 1)),
+                iconBtn('bi-arrow-down', 'Turunkan', () => swap(ri, ri + 1)),
+                iconBtn('bi-trash', 'Hapus kartu', () => { g.items.splice(ri, 1); if (!g.items.length) g.items.push(blank()); dirty = true; render(); el._refresh(); }, 'btn-outline-danger'));
+            return h('div', { class: 'border rounded p-2 mb-2 bg-white' },
+                h('div', { class: 'd-flex gap-2 mb-2 align-items-center' }, h('span', { class: 'badge text-bg-secondary', text: String(ri + 1) }), title, tools),
+                h('div', { class: 'row g-2' }, h('div', { class: 'col-md-6' }, url), h('div', { class: 'col-md-6' }, note)));
+        }
+
+        function group(g, gi) {
+            const multi = st.groups.length > 1;
+            const label = h('input', { type: 'text', class: 'form-control form-control-sm fw-semibold', maxlength: 80, value: g.label, placeholder: 'Nama kelompok, mis. Perkara (opsional)', 'aria-label': 'Nama kelompok ' + (gi + 1) });
+            label.addEventListener('input', () => { g.label = label.value; dirty = true; el._refresh(); });
+            const swapG = (a, b2) => { if (b2 < 0 || b2 >= st.groups.length) return; [st.groups[a], st.groups[b2]] = [st.groups[b2], st.groups[a]]; dirty = true; render(); };
+            const tools = multi ? h('div', { class: 'd-flex gap-1 flex-shrink-0' },
+                iconBtn('bi-arrow-up', 'Naikkan kelompok', () => swapG(gi, gi - 1)),
+                iconBtn('bi-arrow-down', 'Turunkan kelompok', () => swapG(gi, gi + 1)),
+                iconBtn('bi-x-lg', 'Hapus kelompok', () => { if (!window.confirm('Hapus kelompok ' + (g.label || (gi + 1)) + ' beserta kartunya?')) return; st.groups.splice(gi, 1); dirty = true; render(); el._refresh(); }, 'btn-outline-danger')) : null;
+            const add = h('button', { type: 'button', class: 'btn btn-sm btn-outline-success', onclick: () => { g.items.push(blank()); dirty = true; render(); setTimeout(() => { const ins = box.children[gi].querySelectorAll('input.fw-semibold'); ins[ins.length - 1].focus(); }, 0); } }, icon('bi-plus-lg'), ' Tambah kartu');
+            return h('div', { class: 'border rounded p-2 mb-3 ' + (multi ? 'border-success-subtle' : 'bg-light-subtle') },
+                h('div', { class: 'd-flex gap-2 mb-2 align-items-center' }, h('span', { class: 'small fw-semibold text-nowrap', text: 'Kelompok' + (multi ? ' ' + (gi + 1) : '') }), label, tools),
+                ...g.items.map((it, ri) => row(g, it, ri)), add);
+        }
+
+        function render() { box.replaceChildren(...st.groups.map(group)); updCount(); }
+        const addGroup = h('button', { type: 'button', class: 'btn btn-sm btn-success', onclick: () => {
+            if (st.groups.length >= 10) { window.alert('Maksimal 10 kelompok per blok.'); return; }
+            st.groups.push({ label: '', items: [blank()] }); dirty = true; render(); el._refresh();
+            setTimeout(() => { const last = box.lastElementChild; last.scrollIntoView({ block: 'center', behavior: 'smooth' }); last.querySelector('input').focus(); }, 0);
+        } }, icon('bi-folder-plus'), ' Tambah kelompok');
+        const body = h('div', {},
+            field('Judul blok (opsional)', heading),
+            h('div', { class: 'd-flex justify-content-between align-items-center mb-1' }, h('span', { class: 'small fw-semibold', text: 'Kelompok & kartu' }), count),
+            box,
+            h('div', { class: 'd-flex flex-wrap align-items-center gap-2' }, addGroup,
+                h('span', { class: 'form-text m-0', text: 'Kartu bisa menuju halaman website ini (/bagian/halaman) atau situs lain (https://…). Keterangan yang dikosongkan diisi otomatis dengan bulan terbaru bila halaman tujuan memakai Arsip Bulanan.' })));
+        render();
+        const el = shell('links', body, {
+            get: () => ({ type: 'links', heading: st.heading, groups: st.groups.map((g) => ({ label: g.label, items: g.items.map((it) => ({ title: it.title, url: it.url, note: it.note })) })) }),
+            summary: () => (st.heading || 'Kartu Tautan') + ' · ' + all().filter((it) => it.title).length + ' kartu'
+        });
+        el._focus = () => { const f = box.querySelector('input'); f && f.focus(); };
+        return el;
+    }
+
     // ------------------------------------------------------------ umum
-    const makers = { text: textBlock, table: tableBlock, image: imageBlock, embed: embedBlock, monthly: monthlyBlock, downloads: downloadsBlock, simtepa: simtepaBlock };
+    const makers = { text: textBlock, table: tableBlock, image: imageBlock, embed: embedBlock, monthly: monthlyBlock, downloads: downloadsBlock, links: linksBlock, simtepa: simtepaBlock };
     function add(type, data, after, top) {
         const el = makers[type](data || {});
         if (after) after.after(el); else if (top) list.prepend(el); else list.append(el);
