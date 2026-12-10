@@ -756,3 +756,23 @@ if (! function_exists('json_ld_tags')) {
         return $json ? '<script type="application/ld+json">' . $json . '</script>' : '';
     }
 }
+
+if (! function_exists('page_parent_ready')) {
+    /**
+     * Kolom pages.parent_id (fitur Induk halaman) sudah ada? Selama update berkas baru terpasang sebelum migrasi
+     * berjalan — atau migrasi gagal (mis. hak ALTER dibatasi) — website tetap berjalan tanpa fitur ini.
+     */
+    function page_parent_ready(): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try {
+                $ok = db_connect()->fieldExists('parent_id', 'pages');
+            } catch (\Throwable) {
+                $ok = false;
+            }
+        }
+
+        return $ok;
+    }
+}

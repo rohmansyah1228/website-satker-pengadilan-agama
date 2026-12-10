@@ -116,6 +116,7 @@
                         <?php foreach ($sections as $k => $l): ?><option value="<?= $k ?>"<?= ($page['section'] ?? '') === $k ? ' selected' : '' ?>><?= esc($l) ?></option><?php endforeach ?>
                     </select>
                 </div>
+                <?php if ($parents !== null): ?>
                 <div class="mb-3">
                     <label for="parent_id" class="form-label fw-semibold">Induk halaman <span class="fw-normal text-secondary">(opsional)</span></label>
                     <?php if (! empty($childCount)): ?>
@@ -134,6 +135,7 @@
                     <?php endif ?>
                     <div id="parentHelp" class="form-text">Mengelompokkan halaman ini di bawah halaman lain (mis. laporan-laporan di bawah <em>Laporan Perkara</em>). Jejak halaman &amp; menu samping di website mengikuti induknya; alamat halaman tidak berubah.</div>
                 </div>
+                <?php endif ?>
                 <div class="mb-3">
                     <label for="slug" class="form-label fw-semibold">Alamat (slug)</label>
                     <input type="text" id="slug" name="slug" value="<?= esc($page['slug'] ?? '', 'attr') ?>" class="form-control font-monospace" spellcheck="false" data-slug-target<?= $req ? ' readonly' : '' ?> aria-describedby="slugHelp">

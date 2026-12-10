@@ -116,7 +116,9 @@ class Pages extends AdminController
         foreach ((new PageBlocks())->images((new PageBlocks())->decode($p)) as $img) {
             service('uploader')->deleteImage($img);
         }
-        $this->db->table('pages')->where('parent_id', $id)->update(['parent_id' => null]);
+        if (page_parent_ready()) {
+            $this->db->table('pages')->where('parent_id', $id)->update(['parent_id' => null]);
+        }
         $this->db->table('pages')->where('id', $id)->delete();
         $this->log('hapus', 'Halaman: ' . $p['title']);
         $this->flushPublic();
@@ -200,7 +202,7 @@ class Pages extends AdminController
             'pageBuilder' => true,
             'title' => $id ? 'Ubah Halaman' : 'Halaman Baru', 'page' => $page, 'id' => $id, 'errors' => $errors,
             'sections' => $this->sections(), 'modules' => config('SiteStructure')->modules, 'criteria' => $crit,
-            'parents' => $this->parentOptions($id), 'childCount' => $id ? $this->db->table('pages')->where('parent_id', $id)->countAllResults() : 0,
+            'parents' => page_parent_ready() ? $this->parentOptions($id) : null, 'childCount' => $id && page_parent_ready() ? $this->db->table('pages')->where('parent_id', $id)->countAllResults() : 0,
             'docTypes' => $this->db->table('doc_types')->orderBy('sort')->get()->getResultArray(),
             'richtext' => true,
         ]);
@@ -227,7 +229,7 @@ class Pages extends AdminController
         }
 
         // induk halaman (opsional, satu tingkat)
-        $parentId = (int) ($post['parent_id'] ?? 0) ?: null;
+        $parentId = page_parent_ready() ? ((int) ($post['parent_id'] ?? 0) ?: null) : null;
         if ($parentId !== null) {
             $par = $this->db->table('pages')->select('id, parent_id')->where('id', $parentId)->get()->getRowArray();
             $err = ! $par ? 'Halaman induk tidak ditemukan.'
@@ -241,12 +243,14 @@ class Pages extends AdminController
 
         $data = [
             'title'            => trim($post['title']),
-            'parent_id'        => $parentId,
             'status'           => $required ? 'published' : $post['status'],
             'meta_description' => trim((string) ($post['meta_description'] ?? '')),
             'updated_by'       => $this->user['id'],
             'updated_at'       => date('Y-m-d H:i:s'),
         ];
+        if (page_parent_ready()) {
+            $data['parent_id'] = $parentId;
+        }
         if (! $required) {
             $data['section']      = $post['section'];
             $data['slug']         = strtolower($post['slug'] ?: url_title($post['title'], '-', true)) ?: 'halaman';

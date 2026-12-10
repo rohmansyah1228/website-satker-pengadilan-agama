@@ -107,6 +107,9 @@ class Site extends BaseController
     {
         // Sub-halaman: konteks (bagian, menu samping, jejak halaman) mengikuti induknya
         $parent = null;
+        if (! page_parent_ready()) {
+            return $this->sectionContext($page);
+        }
         if (! empty($page['parent_id'])) {
             $parent = $this->db->table('pages')->select('id, section, slug, title')
                 ->where(['id' => (int) $page['parent_id'], 'status' => 'published'])->get()->getRowArray();
@@ -162,7 +165,9 @@ class Site extends BaseController
             $data['sectionLabel'] = $top['label'];
         } else {
             $data['sidebar'] = array_map(fn ($p) => ['label' => $p['title'], 'href' => site_url("{$p['section']}/{$p['slug']}"), 'children' => [], 'type' => 'page'],
-                $this->db->table('pages')->where(['section' => $page['section'], 'status' => 'published'])->where('parent_id', null)->orderBy('id')->get()->getResultArray());
+                (page_parent_ready()
+                    ? $this->db->table('pages')->where(['section' => $page['section'], 'status' => 'published'])->where('parent_id', null)
+                    : $this->db->table('pages')->where(['section' => $page['section'], 'status' => 'published']))->orderBy('id')->get()->getResultArray());
         }
 
         return $data;
