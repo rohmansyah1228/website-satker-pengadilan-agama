@@ -105,6 +105,53 @@ class Site extends BaseController
     /** Label bagian & sidebar untuk sebuah halaman. */
     private function pageContext(array $page): array
     {
+        // Sub-halaman: konteks (bagian, menu samping, jejak halaman) mengikuti induknya
+        $parent = null;
+        if (! empty($page['parent_id'])) {
+            $parent = $this->db->table('pages')->select('id, section, slug, title')
+                ->where(['id' => (int) $page['parent_id'], 'status' => 'published'])->get()->getRowArray();
+        }
+        $data = $this->sectionContext($parent ?? $page);
+        $data['parentPage'] = $parent;
+
+        // Induk & anak-anaknya tampil bertingkat di menu samping saat membuka induk atau salah satu anaknya
+        $head = $parent ?? $page;
+        $kids = $this->db->table('pages')->select('section, slug, title')->where(['parent_id' => (int) $head['id'], 'status' => 'published'])
+            ->orderBy('id')->get()->getResultArray();
+        if ($kids && ! empty($data['sidebar'])) {
+            $headHref = rtrim(site_url("{$head['section']}/{$head['slug']}"), '/');
+            $kidItems = array_map(static fn ($k) => ['label' => $k['title'], 'href' => site_url("{$k['section']}/{$k['slug']}"), 'children' => [], 'type' => 'page'], $kids);
+            $kidHrefs = array_map(static fn ($k) => rtrim($k['href'], '/'), $kidItems);
+            $found    = false;
+            $walk     = static function (array $items) use (&$walk, $headHref, $kidItems, $kidHrefs, &$found): array {
+                $out = [];
+                foreach ($items as $it) {
+                    if (in_array(rtrim((string) ($it['href'] ?? ''), '/'), $kidHrefs, true)) {
+                        continue; // sub-halaman yang juga terpasang di menu tidak diulang
+                    }
+                    if (! $found && rtrim((string) ($it['href'] ?? ''), '/') === $headHref) {
+                        $it['children'] = $kidItems;
+                        $found          = true;
+                    } elseif (! empty($it['children'])) {
+                        $it['children'] = $walk($it['children']);
+                    }
+                    $out[] = $it;
+                }
+
+                return $out;
+            };
+            $data['sidebar'] = $walk($data['sidebar']);
+            if (! $found) { // induk tidak ada di menu: tampilkan induk + anak-anaknya di atas
+                array_unshift($data['sidebar'], ['label' => $head['title'], 'href' => $headHref, 'children' => $kidItems, 'type' => 'page']);
+            }
+        }
+
+        return $data;
+    }
+
+    /** Label bagian & menu samping untuk sebuah halaman. */
+    private function sectionContext(array $page): array
+    {
         $sections = config('SiteStructure')->sections;
         $data     = ['sectionLabel' => $sections[$page['section']]['label'] ?? ucwords(str_replace('-', ' ', $page['section']))];
 
@@ -115,7 +162,7 @@ class Site extends BaseController
             $data['sectionLabel'] = $top['label'];
         } else {
             $data['sidebar'] = array_map(fn ($p) => ['label' => $p['title'], 'href' => site_url("{$p['section']}/{$p['slug']}"), 'children' => [], 'type' => 'page'],
-                $this->db->table('pages')->where(['section' => $page['section'], 'status' => 'published'])->orderBy('id')->get()->getResultArray());
+                $this->db->table('pages')->where(['section' => $page['section'], 'status' => 'published'])->where('parent_id', null)->orderBy('id')->get()->getResultArray());
         }
 
         return $data;

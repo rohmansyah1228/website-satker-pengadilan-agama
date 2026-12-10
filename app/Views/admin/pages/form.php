@@ -117,6 +117,24 @@
                     </select>
                 </div>
                 <div class="mb-3">
+                    <label for="parent_id" class="form-label fw-semibold">Induk halaman <span class="fw-normal text-secondary">(opsional)</span></label>
+                    <?php if (! empty($childCount)): ?>
+                        <input type="hidden" name="parent_id" value="">
+                        <div class="form-control-plaintext small"><i class="bi bi-diagram-2" aria-hidden="true"></i> Halaman ini adalah induk bagi <?= (int) $childCount ?> sub-halaman.</div>
+                    <?php else: ?>
+                    <select id="parent_id" name="parent_id" class="form-select<?= isset($errors['parent_id']) ? ' is-invalid' : '' ?>" aria-describedby="parentHelp">
+                        <option value="">— Tidak ada (halaman tingkat atas) —</option>
+                        <?php foreach ($parents as $grp => $opts): ?>
+                        <optgroup label="<?= esc($grp, 'attr') ?>">
+                            <?php foreach ($opts as $pid => $pt): ?><option value="<?= (int) $pid ?>"<?= (int) ($page['parent_id'] ?? 0) === (int) $pid ? ' selected' : '' ?>><?= esc($pt) ?></option><?php endforeach ?>
+                        </optgroup>
+                        <?php endforeach ?>
+                    </select>
+                    <?php if (isset($errors['parent_id'])): ?><div class="invalid-feedback"><?= esc($errors['parent_id']) ?></div><?php endif ?>
+                    <?php endif ?>
+                    <div id="parentHelp" class="form-text">Mengelompokkan halaman ini di bawah halaman lain (mis. laporan-laporan di bawah <em>Laporan Perkara</em>). Jejak halaman &amp; menu samping di website mengikuti induknya; alamat halaman tidak berubah.</div>
+                </div>
+                <div class="mb-3">
                     <label for="slug" class="form-label fw-semibold">Alamat (slug)</label>
                     <input type="text" id="slug" name="slug" value="<?= esc($page['slug'] ?? '', 'attr') ?>" class="form-control font-monospace" spellcheck="false" data-slug-target<?= $req ? ' readonly' : '' ?> aria-describedby="slugHelp">
                     <div id="slugHelp" class="form-text"><?= $req ? 'Dikunci (halaman wajib SK).' : 'Bila diubah, alamat lama otomatis dialihkan (301).' ?></div>

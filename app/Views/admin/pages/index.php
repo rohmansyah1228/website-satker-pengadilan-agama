@@ -16,9 +16,18 @@
             <table class="table table-hover align-middle mb-0 small">
                 <thead><tr><th scope="col">Judul</th><th scope="col">Alamat</th><th scope="col">Modul</th><th scope="col">Kriteria</th><th scope="col">Status</th><th scope="col">Diperbarui</th><th scope="col" class="text-end">Aksi</th></tr></thead>
                 <tbody>
-                <?php foreach ($grouped[$sec] as $p): $path = $p['section'] . '/' . $p['slug']; ?>
-                    <tr>
-                        <td><a href="<?= admin_url('halaman/' . $p['id']) ?>" class="fw-semibold text-decoration-none"><?= esc($p['title']) ?></a><?= $p['is_required'] ? ' <i class="bi bi-lock-fill text-secondary" title="Halaman wajib SK" aria-label="Halaman wajib SK"></i>' : '' ?></td>
+                <?php
+                $rowsOut = [];
+                foreach ($grouped[$sec] as $top) {
+                    $rowsOut[] = [$top, 0];
+                    foreach ($children[(int) $top['id']] ?? [] as $kid) {
+                        $rowsOut[] = [$kid, (int) $top['id']];
+                    }
+                }
+                foreach ($rowsOut as [$p, $parentRow]): $path = $p['section'] . '/' . $p['slug']; $nKids = count($children[(int) $p['id']] ?? []); ?>
+                    <tr<?= $parentRow ? ' class="page-child" data-parent-row="' . $parentRow . '" hidden' : '' ?>>
+                        <td><?php if ($parentRow): ?><span class="text-secondary me-1" aria-hidden="true">└</span><?php endif ?><a href="<?= admin_url('halaman/' . $p['id']) ?>" class="fw-semibold text-decoration-none"><?= esc($p['title']) ?></a><?= $p['is_required'] ? ' <i class="bi bi-lock-fill text-secondary" title="Halaman wajib SK" aria-label="Halaman wajib SK"></i>' : '' ?>
+                            <?php if ($nKids): ?><button type="button" class="btn btn-sm btn-link p-0 ms-1 align-baseline small text-decoration-none" data-toggle-kids="<?= (int) $p['id'] ?>" aria-expanded="false"><i class="bi bi-chevron-right" aria-hidden="true"></i> <?= $nKids ?> sub-halaman</button><?php endif ?></td>
                         <td><code>/<?= esc($path) ?></code></td>
                         <td><?= esc(config('SiteStructure')->modules[$p['module']] ?? '–') ?></td>
                         <td><?= esc(implode(', ', $criteria[$path] ?? [])) ?: '–' ?></td>

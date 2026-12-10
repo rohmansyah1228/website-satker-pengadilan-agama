@@ -5,6 +5,7 @@
         <ol class="breadcrumb small mb-2">
             <li class="breadcrumb-item"><a href="<?= site_url('/') ?>" class="text-pa-primary">Beranda</a></li>
             <li class="breadcrumb-item"><?= esc($sectionLabel) ?></li>
+            <?php if (! empty($parentPage)): ?><li class="breadcrumb-item"><a href="<?= site_url($parentPage['section'] . '/' . $parentPage['slug']) ?>" class="text-pa-primary"><?= esc($parentPage['title']) ?></a></li><?php endif ?>
             <li class="breadcrumb-item active" aria-current="page"><?= esc($page['title']) ?></li>
         </ol>
     </nav>

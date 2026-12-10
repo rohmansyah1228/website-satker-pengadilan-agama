@@ -338,3 +338,14 @@
         document.head.appendChild(sc);
     }
 })();
+
+// Daftar Halaman: buka/tutup sub-halaman di bawah induknya
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-toggle-kids]');
+    if (!b) return;
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const ic = b.querySelector('i');
+    if (ic) ic.className = 'bi ' + (open ? 'bi-chevron-down' : 'bi-chevron-right');
+    document.querySelectorAll('tr[data-parent-row="' + b.dataset.toggleKids + '"]').forEach((tr) => { tr.hidden = !open; });
+});

@@ -24,6 +24,21 @@ class Pages extends AdminController
         return $out;
     }
 
+    /** Calon induk: halaman yang bukan sub-halaman (satu tingkat), dikelompokkan per bagian. */
+    private function parentOptions(?int $id): array
+    {
+        $labels = config('SiteStructure')->sections;
+        $out    = [];
+        foreach ($this->db->table('pages')->select('id, section, title')->where('parent_id', null)->orderBy('section')->orderBy('title')->get()->getResultArray() as $p) {
+            if ((int) $p['id'] === (int) $id) {
+                continue;
+            }
+            $out[$labels[$p['section']]['label'] ?? ($p['section'] === 'informasi' ? 'Informasi Lainnya' : $p['section'])][$p['id']] = $p['title'];
+        }
+
+        return $out;
+    }
+
     private function find(int $id): array
     {
         $p = $this->db->table('pages')->where('id', $id)->get()->getRowArray();
@@ -41,8 +56,19 @@ class Pages extends AdminController
             $this->authorize(['__none__']);
         }
         $rows = $this->db->table('pages')->whereIn('section', array_keys($sections))->orderBy('section')->orderBy('id')->get()->getResultArray();
-        $by   = [];
+        $ids  = array_column($rows, 'id');
+        $kids = [];
         foreach ($rows as $r) {
+            // sub-halaman tampil di bawah induknya (bila induknya terlihat oleh pengguna ini)
+            if (! empty($r['parent_id']) && in_array($r['parent_id'], $ids, false)) {
+                $kids[(int) $r['parent_id']][] = $r;
+            }
+        }
+        $by = [];
+        foreach ($rows as $r) {
+            if (! empty($r['parent_id']) && in_array($r['parent_id'], $ids, false)) {
+                continue;
+            }
             $by[$r['section']][] = $r;
         }
         $criteria = [];
@@ -52,7 +78,7 @@ class Pages extends AdminController
             }
         }
 
-        return $this->view('pages/index', ['title' => 'Halaman', 'sections' => $sections, 'grouped' => $by, 'criteria' => $criteria]);
+        return $this->view('pages/index', ['title' => 'Halaman', 'sections' => $sections, 'grouped' => $by, 'children' => $kids, 'criteria' => $criteria]);
     }
 
     public function create()
@@ -90,6 +116,7 @@ class Pages extends AdminController
         foreach ((new PageBlocks())->images((new PageBlocks())->decode($p)) as $img) {
             service('uploader')->deleteImage($img);
         }
+        $this->db->table('pages')->where('parent_id', $id)->update(['parent_id' => null]);
         $this->db->table('pages')->where('id', $id)->delete();
         $this->log('hapus', 'Halaman: ' . $p['title']);
         $this->flushPublic();
@@ -173,6 +200,7 @@ class Pages extends AdminController
             'pageBuilder' => true,
             'title' => $id ? 'Ubah Halaman' : 'Halaman Baru', 'page' => $page, 'id' => $id, 'errors' => $errors,
             'sections' => $this->sections(), 'modules' => config('SiteStructure')->modules, 'criteria' => $crit,
+            'parents' => $this->parentOptions($id), 'childCount' => $id ? $this->db->table('pages')->where('parent_id', $id)->countAllResults() : 0,
             'docTypes' => $this->db->table('doc_types')->orderBy('sort')->get()->getResultArray(),
             'richtext' => true,
         ]);
@@ -198,8 +226,22 @@ class Pages extends AdminController
             return $this->form(array_merge($old, $post), $id, $this->validator->getErrors());
         }
 
+        // induk halaman (opsional, satu tingkat)
+        $parentId = (int) ($post['parent_id'] ?? 0) ?: null;
+        if ($parentId !== null) {
+            $par = $this->db->table('pages')->select('id, parent_id')->where('id', $parentId)->get()->getRowArray();
+            $err = ! $par ? 'Halaman induk tidak ditemukan.'
+                : ($id && $parentId === $id ? 'Halaman tidak bisa menjadi induk bagi dirinya sendiri.'
+                : (! empty($par['parent_id']) ? 'Halaman induk yang dipilih sendiri adalah sub-halaman. Pilih halaman tingkat atas.'
+                : ($id && $this->db->table('pages')->where('parent_id', $id)->countAllResults() ? 'Halaman ini sudah menjadi induk bagi halaman lain, jadi tidak bisa menjadi sub-halaman.' : null)));
+            if ($err) {
+                return $this->form(array_merge($old, $post), $id, ['parent_id' => $err]);
+            }
+        }
+
         $data = [
             'title'            => trim($post['title']),
+            'parent_id'        => $parentId,
             'status'           => $required ? 'published' : $post['status'],
             'meta_description' => trim((string) ($post['meta_description'] ?? '')),
             'updated_by'       => $this->user['id'],
