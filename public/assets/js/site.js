@@ -60,8 +60,10 @@
 
     // ---------- Aksesibilitas: ukuran teks & kontras tinggi (dipertahankan antar halaman) ----------
     const root = document.documentElement;
-    let fontSize = parseInt(store.get('a11y-font') || '16', 10);
-    const applyFont = () => root.style.setProperty('--base-font-size', fontSize + 'px');
+    // ukuran dasar dari Pengaturan → Tampilan → Ukuran huruf website (bawaan 16 px)
+    const baseFont = parseInt(root.dataset.fontBase || '16', 10) || 16;
+    let fontSize = parseInt(store.get('a11y-font') || String(baseFont), 10) || baseFont;
+    const applyFont = () => { root.style.setProperty('--base-font-size', fontSize + 'px'); root.classList.toggle('font-besar', fontSize > 16); };
     applyFont();
     if (store.get('a11y-contrast') === '1') document.body.classList.add('high-contrast');
 
@@ -256,7 +258,7 @@
             if (voiceOn) { say('Suara panduan diaktifkan'); } else { window.speechSynthesis && window.speechSynthesis.cancel(); announce('Suara panduan dinonaktifkan'); }
         },
         'reset': () => {
-            fontSize = 16; applyFont(); store.del('a11y-font'); store.del('a11y-contrast');
+            fontSize = baseFont; applyFont(); store.del('a11y-font'); store.del('a11y-contrast');
             document.body.classList.remove('high-contrast'); stopSpeech(); announce('Tampilan dikembalikan ke standar');
         },
         'close': () => { setPanel(false); toggleBtn && toggleBtn.focus(); }

@@ -687,3 +687,13 @@ if (! function_exists('judul_kartu_attr')) {
             . ($lines ? ' is-clamped" style="--judul-baris:' . $lines . '"' : '"');
     }
 }
+
+if (! function_exists('site_font_px')) {
+    /** Ukuran huruf dasar website (px) dari Pengaturan → Tampilan → Ukuran huruf website. */
+    function site_font_px(): int
+    {
+        $px = (int) setting('site_font_size', '16');
+
+        return in_array($px, [14, 15, 16, 17, 18], true) ? $px : 16;
+    }
+}

@@ -85,6 +85,7 @@ class Settings extends AdminController
                 'popup_link'      => ['Tautan tombol / gambar (opsional)', 'url', ''],
             ]],
             'tampilan' => ['Tampilan', [
+                'site_font_size' => ['Ukuran huruf website', 'select', 'Berlaku untuk seluruh halaman pengunjung: teks, judul, menu, tombol, dan kartu ikut menyesuaikan. Pengunjung tetap bisa memperbesar/memperkecil sendiri lewat tombol Disabilitas (tombol Atur Ulang kembali ke ukuran ini).', ['16' => 'Sedang — 16 px (bawaan)', '14' => 'Sangat kecil — 14 px', '15' => 'Kecil — 15 px', '17' => 'Besar — 17 px', '18' => 'Sangat besar — 18 px']],
                 'image_zoom' => ['Foto dapat diklik untuk dilihat besar', 'select', 'Foto di slider Beranda, berita, halaman, dan galeri bisa diklik pengunjung untuk dilihat dalam ukuran besar (layar penuh; tombol panah untuk foto berikutnya, Esc untuk menutup). Foto yang sudah bertaut ke halaman lain tetap membuka tautannya.', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
                 'news_archive' => ['Arsip Berita', 'select', 'Di halaman Berita & Publikasi pengunjung dapat memilih Tahun, Bulan, mencari judul, dan beralih ke tampilan Daftar (Judul – Tanggal – Dilihat). Semua berita, termasuk yang lama, bisa ditelusuri di sini. Berita yang diarsipkan ada di halaman tersendiri /arsip (menu Arsip Berita).', ['1' => 'Ya (disarankan)', '0' => 'Tidak']],
                 'news_archive_button' => ['Tombol Arsipkan pada berita', 'select', 'Untuk mengarsipkan berita satu per satu (otomatis aktif juga bila Arsip otomatis di bawah dipakai). Bila dipakai, halaman Arsip (/arsip) beserta menu Arsip Berita, Arsip Pengumuman (dan Arsip Artikel) otomatis ditambahkan. Bila Ya, di menu Berita & Publikasi ada tombol Arsipkan. Berita yang diarsipkan tidak tampil di Beranda dan daftar utama Berita, tetapi tetap bisa dibuka lewat Arsip Berita, pencarian, dan alamatnya (mis. pengumuman lowongan yang sudah lewat). Bila Tidak, semua berita tampil seperti biasa.', ['0' => 'Tidak', '1' => 'Ya']],
@@ -126,7 +127,7 @@ class Settings extends AdminController
             $values += ['news_auto_archive_' . $c => '0'];
         }
         $values += ['artikel_aktif' => articles_enabled() ? '1' : '0'];
-        $values += ['timezone' => 'Asia/Jakarta', 'cloudflare' => '1', 'image_zoom' => '1', 'news_archive' => '1', 'news_show_views' => '1', 'news_archive_button' => '0', 'news_popular' => '0', 'news_title_size' => 'sedang', 'news_title_lines' => '3', 'news_title_case' => '0', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
+        $values += ['timezone' => 'Asia/Jakarta', 'cloudflare' => '1', 'image_zoom' => '1', 'news_archive' => '1', 'news_show_views' => '1', 'news_archive_button' => '0', 'news_popular' => '0', 'site_font_size' => '16', 'news_title_size' => 'sedang', 'news_title_lines' => '3', 'news_title_case' => '0', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
         if (trim((string) ($values['lhkpn_jabatan'] ?? '')) === '') {
             $values['lhkpn_jabatan'] = \App\Libraries\LhkpnOrder::defaultText();
         }

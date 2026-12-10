@@ -5,7 +5,7 @@ $logo     = setting('logo') ? media_url(setting('logo')) : base_url('assets/img/
 $pageTitle = isset($title) && $title !== $siteName ? $title . ' — ' . $siteName : $siteName . ' — Portal Resmi';
 ?>
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="scroll-smooth<?= site_font_px() > 16 ? ' font-besar' : '' ?>" data-font-base="<?= site_font_px() ?>"<?= site_font_px() !== 16 ? ' style="--base-font-size:' . site_font_px() . 'px"' : '' ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

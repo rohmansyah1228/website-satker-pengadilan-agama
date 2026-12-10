@@ -9,7 +9,7 @@ $siteName = setting('site_name', 'Pengadilan Agama');
 $back     = site_url($page['section'] . '/' . $page['slug']);
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id"<?= site_font_px() !== 16 ? ' style="--base-font-size:' . site_font_px() . 'px"' : '' ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

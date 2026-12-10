@@ -987,3 +987,10 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 .post-card__title.is-nested.is-besar { font-size: 1rem; }
 .post-card__title.is-clamped a { display: -webkit-box; -webkit-line-clamp: var(--judul-baris, 3); line-clamp: var(--judul-baris, 3); -webkit-box-orient: vertical; overflow: hidden; }
 @media print { .post-card__title.is-clamped a { display: inline; -webkit-line-clamp: unset; overflow: visible; } }
+
+/* Menu utama desktop: bila huruf diperbesar (Pengaturan → Ukuran huruf website / tombol Disabilitas) dan menu
+   tidak muat satu baris, menu turun ke baris kedua — halaman tidak melebar ke samping. */
+@media (min-width: 1200px) {
+    html.font-besar #mainNavbar { min-width: 0; }
+    html.font-besar #mainNavbar > .navbar-nav { flex-wrap: wrap; justify-content: flex-end; row-gap: .1rem; }
+}
