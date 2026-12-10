@@ -529,7 +529,8 @@
     if (document.body.hasAttribute('data-img-zoom') && window.bootstrap) {
         const IMG_FILE = /\.(jpe?g|png|gif|webp|avif)(\?.*)?$/i;
         const main = document.getElementById('main-content');
-        const SKIP = 'header, nav, footer, .modal, .no-zoom, [data-no-zoom], .btn, .bi, .navbar, .accordion-button';
+        // foto bagan & kartu pegawai SIMTEPA punya tampilan detail sendiri — tidak ikut penampil gambar
+        const SKIP = 'header, nav, footer, .modal, .no-zoom, [data-no-zoom], .btn, .bi, .navbar, .accordion-button, .org-block, .emp-sec, .emp-card';
         // foto yang layak diperbesar: di konten utama, bukan ikon/logo kecil
         const zoomable = (img) => img && main && main.contains(img) && !img.closest(SKIP) && !img.dataset.broken
             && (img.naturalWidth || img.width) >= 200 && (img.naturalHeight || img.height) >= 120;
@@ -598,10 +599,14 @@
             if (!modal) build();
             // kelompok: foto lain di wadah yang sama (slider, satu kotak Beranda, isi berita/halaman, galeri) agar bisa digeser;
             // wadah terdekat yang dipakai, jadi foto di kotak Beranda lain tidak ikut
-            const box = img.closest('.carousel, .home-widget, .home-block, article, .post-content, .page-content, .gallery, .row, section') || main;
+            // Di halaman berblok: foto dari blok Gambar digabung dengan blok Gambar lain di halaman itu saja;
+            // foto di dalam blok lain (mis. teks) hanya dengan foto di blok yang sama.
+            const fig = img.closest('.page-figure');
+            const box = fig ? (fig.closest('article') || main)
+                : (img.closest('.carousel, .home-widget, .home-block, .page-block, article, .post-content, .page-content, .gallery, .row, section') || main);
             // foto di slide yang belum tampil belum dimuat (ukurannya masih 0) — tetap ikut bila di dalam slider
             const pending = (x) => x.closest('.carousel-item') && main.contains(x) && !x.closest(SKIP) && !x.naturalWidth;
-            group = [...box.querySelectorAll('img')].filter((x) => (zoomable(x) || pending(x)) && !linkedAway(x));
+            group = [...box.querySelectorAll(fig ? '.page-figure img' : 'img')].filter((x) => (zoomable(x) || pending(x)) && !linkedAway(x));
             if (!group.includes(img)) group = [img];
             show(group.indexOf(img));
             modal.show();
