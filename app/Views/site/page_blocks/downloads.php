@@ -66,7 +66,7 @@ $multi  = count($tabs) > 1;
                 $k    = $kinds[$ext] ?? match (true) {
                     (bool) $f => ['Berkas', 'bi-file-earmark', ''],
                     $it['url'] === '' => ['Belum tersedia', 'bi-file-earmark', ''],
-                    in_array($host, ['drive.google.com', 'docs.google.com'], true) => ['Google Drive', 'bi-google', 'is-drive'],
+                    in_array($host, ['drive.google.com', 'docs.google.com'], true) => ['Google Drive', '', 'is-drive'], // tanpa ikon logo (permintaan satker)
                     default => ['Tautan', 'bi-box-arrow-up-right', 'is-link'],
                 };
                 $pdf  = $ext === 'pdf'; ?>
@@ -74,7 +74,7 @@ $multi  = count($tabs) > 1;
                     <td class="dl-no"><?= $i + 1 ?></td>
                     <td>
                         <div class="d-flex align-items-start gap-2">
-                            <i class="bi <?= $k[1] ?> dl-ico <?= $k[2] ?>" aria-hidden="true"></i>
+                            <?php if ($k[1] !== ''): ?><i class="bi <?= $k[1] ?> dl-ico <?= $k[2] ?>" aria-hidden="true"></i><?php endif ?>
                             <div>
                                 <div class="dl-name"><?= esc($it['name']) ?></div>
                                 <div class="dl-meta">
