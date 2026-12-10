@@ -1,9 +1,25 @@
 {
-  "build": 52,
+  "build": 53,
   "version": "2026-12-10",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 53,
+      "name": "2.2.6",
+      "version": "2026-12-10",
+      "notes": "Pengaturan → Tampilan: ukuran & batas baris judul kartu berita, serta opsi merapikan judul berhuruf KAPITAL SEMUA",
+      "files": [
+        "app/Controllers/Admin/Settings.php",
+        "app/Helpers/site_helper.php",
+        "app/Views/partials/post_card.php",
+        "app/Views/site/archive.php",
+        "app/Views/site/blocks/news.php",
+        "app/Views/site/post.php",
+        "app/Views/site/posts.php",
+        "public/assets/css/site.css"
+      ]
+    },
     {
       "build": 52,
       "name": "2.2.5",
@@ -892,5 +908,5 @@
       ]
     }
   ],
-  "name": "2.2.5"
+  "name": "2.2.6"
 }
