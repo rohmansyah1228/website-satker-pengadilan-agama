@@ -1,9 +1,31 @@
 {
-  "build": 54,
+  "build": 55,
   "version": "2026-12-10",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 55,
+      "name": "2.2.8",
+      "version": "2026-12-10",
+      "notes": "Perbaikan bug editor (isi bisa terhapus bila disimpan sebelum editor siap), perapian judul KAPITAL, pemulih menu; peningkatan kualitas: kontras, sambutan suara, LCP, meta description, JSON-LD, /llms.txt",
+      "files": [
+        "app/Config/Routes.php",
+        "app/Controllers/Site.php",
+        "app/Controllers/Sitemap.php",
+        "app/Database/Migrations/2026-12-09-000029_DedupeMenus.php",
+        "app/Database/Migrations/2026-12-10-000030_RestoreMenus.php",
+        "app/Helpers/site_helper.php",
+        "app/Views/layouts/site.php",
+        "app/Views/partials/footer.php",
+        "app/Views/site/blocks/slider.php",
+        "app/Views/site/posts.php",
+        "app/Views/site/search.php",
+        "public/assets/css/site.css",
+        "public/assets/js/editor.js",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 54,
       "name": "2.2.7",
@@ -922,5 +944,5 @@
       ]
     }
   ],
-  "name": "2.2.7"
+  "name": "2.2.8"
 }
