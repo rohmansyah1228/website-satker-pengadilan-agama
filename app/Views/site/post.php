@@ -19,7 +19,7 @@ $arsipUrl = static fn (array $q) => site_url('berita/kategori/' . $cat) . '?' . 
                 <?php if (! empty($preview)): ?>
                     <div class="alert alert-warning small">Pratinjau: berita ini berstatus <strong><?= $post['status'] === 'published' ? 'terjadwal (terbit ' . esc(tanggal_id($post['published_at'])) . ')' : 'draft' ?></strong> dan belum tampil untuk publik.</div>
                 <?php endif ?>
-                <h1 class="font-display h2 fw-bold text-pa-primary"><?= esc($post['title']) ?></h1>
+                <h1 class="font-display h2 fw-bold text-pa-primary"><?= esc(judul_berita($post['title'])) ?></h1>
                 <?php if (in_array($cat, ['artikel', 'opini'], true) && $post['author']): ?>
                     <p class="post-byline mb-3">Oleh: <strong><?= esc($post['author']) ?></strong><?php if (! empty($post['author_title'])): ?><span class="d-block d-sm-inline text-secondary"><span class="d-none d-sm-inline"> — </span><?= esc($post['author_title']) ?></span><?php endif ?></p>
                 <?php endif ?>
@@ -38,9 +38,9 @@ $arsipUrl = static fn (array $q) => site_url('berita/kategori/' . $cat) . '?' . 
                 <?php if (! empty($prev) || ! empty($next)): ?>
                     <nav class="row g-2 mt-4 pt-3 border-top small" aria-label="<?= esc($catName, 'attr') ?> lainnya">
                         <div class="col-sm-6"><?php if ($prev): ?><a href="<?= site_url('berita/' . esc($prev['slug'], 'url')) ?>" class="d-block text-decoration-none" rel="prev">
-                            <span class="text-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Sebelumnya</span><span class="d-block fw-semibold text-dark"><?= esc($prev['title']) ?></span></a><?php endif ?></div>
+                            <span class="text-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Sebelumnya</span><span class="d-block fw-semibold text-dark"><?= esc(judul_berita($prev['title'])) ?></span></a><?php endif ?></div>
                         <div class="col-sm-6 text-sm-end"><?php if ($next): ?><a href="<?= site_url('berita/' . esc($next['slug'], 'url')) ?>" class="d-block text-decoration-none" rel="next">
-                            <span class="text-secondary">Berikutnya <i class="bi bi-arrow-right" aria-hidden="true"></i></span><span class="d-block fw-semibold text-dark"><?= esc($next['title']) ?></span></a><?php endif ?></div>
+                            <span class="text-secondary">Berikutnya <i class="bi bi-arrow-right" aria-hidden="true"></i></span><span class="d-block fw-semibold text-dark"><?= esc(judul_berita($next['title'])) ?></span></a><?php endif ?></div>
                     </nav>
                 <?php endif ?>
             </article>
@@ -50,7 +50,7 @@ $arsipUrl = static fn (array $q) => site_url('berita/kategori/' . $cat) . '?' . 
                 <h2 id="relatedTitle" class="font-display h6 fw-bold text-pa-primary border-bottom pb-2">Publikasi Terkait</h2>
                 <?php foreach ($related as $r): ?>
                     <a href="<?= site_url('berita/' . esc($r['slug'], 'url')) ?>" class="d-block py-2 border-bottom text-decoration-none">
-                        <span class="fw-semibold text-dark d-block"><?= esc($r['title']) ?></span>
+                        <span class="fw-semibold text-dark d-block"><?= esc(judul_berita($r['title'])) ?></span>
                         <small class="text-secondary"><?= tanggal_id($r['published_at']) ?></small>
                     </a>
                 <?php endforeach ?>

@@ -620,3 +620,70 @@ if (! function_exists('get_str')) {
         return is_scalar($v) ? (string) $v : '';
     }
 }
+
+if (! function_exists('judul_berita')) {
+    /**
+     * Judul berita untuk ditampilkan. Bila Pengaturan → Tampilan → "Judul berhuruf kapital semua" = Rapikan,
+     * judul yang diketik HURUF KAPITAL SEMUA ditampilkan sebagai Huruf Awal Kapital. Isi di database tidak diubah;
+     * singkatan (PA, PTA, MARI, SAKIP, …), angka romawi, dan kata tanpa huruf vokal tetap kapital.
+     */
+    function judul_berita(?string $title): string
+    {
+        $title = (string) $title;
+        if (setting('news_title_case', '0') !== '1' || mb_strlen($title) < 12
+            || ! preg_match('/\p{Lu}/u', $title) || preg_match('/\p{Ll}/u', $title)) {
+            return $title;
+        }
+
+        static $acr = null;
+        $acr ??= array_flip(['PA', 'PTA', 'PN', 'PT', 'MA', 'RI', 'MARI', 'MS', 'MSY', 'PTUN', 'SIPP', 'SIKEP', 'SIWAS', 'SAKIP', 'AKIP',
+            'ZI', 'WBK', 'WBBM', 'IKU', 'LKJIP', 'DIPA', 'PNBP', 'BPJS', 'ASN', 'PNS', 'PPNPN', 'PPPK', 'CPNS', 'TNI', 'POLRI', 'UU', 'PERMA',
+            'SEMA', 'KMA', 'SK', 'HUT', 'IKAHI', 'IPASPI', 'BUA', 'ATK', 'KPPN', 'SOP', 'APIP', 'SPIP', 'BPK', 'BPKP', 'KPK', 'OJK', 'DPR',
+            'DPRD', 'PKK', 'RT', 'RW', 'UMKM', 'BUMN', 'BUMD', 'NIK', 'KTP', 'KK', 'SMA', 'SMK', 'SMP', 'SD', 'TK', 'UIN', 'IAIN', 'STAIN',
+            'AI', 'IT', 'TI', 'CCTV', 'PTSP', 'APM', 'LHKPN', 'LHKASN', 'SPT', 'SPPD', 'RKA', 'RKT', 'PK', 'LRA', 'CALK', 'TUADA', 'TUAKA',
+            'KPTA', 'WKPTA', 'KPA', 'WKPA', 'MOU', 'PKS', 'ISO', 'FGD', 'COVID', 'WIB', 'WITA', 'WIT', 'NKRI', 'PBB', 'TV', 'II', 'III', 'IV',
+            'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'XX', 'XXI']);
+        static $small = ['dan', 'di', 'ke', 'dari', 'yang', 'untuk', 'pada', 'dengan', 'atau', 'oleh', 'serta', 'bagi', 'tentang', 'dalam',
+            'sebagai', 'terhadap', 'kepada', 'atas', 'antara', 'secara', 'melalui', 'sampai', 'hingga', 'per'];
+
+        $out   = [];
+        $first = true;
+        foreach (preg_split('/(\s+)/u', $title, -1, PREG_SPLIT_DELIM_CAPTURE) as $tok) {
+            if ($tok === '' || preg_match('/^\s+$/u', $tok)) {
+                $out[] = $tok;
+
+                continue;
+            }
+            $out[] = preg_replace_callback('/[\p{L}\p{N}]+/u', static function ($m) use ($acr, $small, &$first) {
+                $w     = $m[0];
+                $isFirst = $first;
+                $first = false;
+                if (isset($acr[$w]) || preg_match('/\p{N}/u', $w) || ! preg_match('/[AIUEOaiueo]/u', $w)) {
+                    return $w; // singkatan, angka, atau kata tanpa vokal (mis. PTSP, MR)
+                }
+                $lw = mb_strtolower($w);
+                if (! $isFirst && in_array($lw, $small, true)) {
+                    return $lw;
+                }
+
+                return mb_strtoupper(mb_substr($lw, 0, 1)) . mb_substr($lw, 1);
+            }, $tok);
+        }
+
+        return implode('', $out);
+    }
+}
+
+if (! function_exists('judul_kartu_attr')) {
+    /** Kelas & gaya judul kartu berita sesuai Pengaturan → Tampilan (ukuran & batas baris). */
+    function judul_kartu_attr(bool $small = false): string
+    {
+        $size  = setting('news_title_size', 'sedang');
+        $size  = in_array($size, ['kecil', 'sedang', 'besar'], true) ? $size : 'sedang';
+        $lines = (int) setting('news_title_lines', '3');
+        $lines = in_array($lines, [0, 2, 3, 4], true) ? $lines : 3;
+
+        return 'class="font-display fw-bold text-pa-primary post-card__title is-' . $size . ($small ? ' is-nested' : '')
+            . ($lines ? ' is-clamped" style="--judul-baris:' . $lines . '"' : '"');
+    }
+}

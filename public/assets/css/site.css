@@ -977,3 +977,13 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
     .hearing-scroll thead th { position: sticky; top: 0; z-index: 1; }
     .hearing-scroll-hint { display: inline; }
 }
+
+/* Judul kartu berita — ukuran & batas baris dari Pengaturan → Tampilan */
+.post-card__title { line-height: 1.3; overflow-wrap: anywhere; }
+.post-card__title.is-kecil  { font-size: 1rem; }
+.post-card__title.is-sedang { font-size: 1.1rem; }
+.post-card__title.is-besar  { font-size: 1.25rem; }
+.post-card__title.is-nested { font-size: .95rem; }
+.post-card__title.is-nested.is-besar { font-size: 1rem; }
+.post-card__title.is-clamped a { display: -webkit-box; -webkit-line-clamp: var(--judul-baris, 3); line-clamp: var(--judul-baris, 3); -webkit-box-orient: vertical; overflow: hidden; }
+@media print { .post-card__title.is-clamped a { display: inline; -webkit-line-clamp: unset; overflow: visible; } }

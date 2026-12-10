@@ -92,6 +92,9 @@ class Settings extends AdminController
                 ...self::autoArchiveFields(),
                 'news_show_views' => ['Tampilkan jumlah dilihat', 'select', 'Jumlah dilihat tampil di halaman berita/pengumuman/artikel (mis. "1.234 kali dilihat") dan di kartu daftar berita. Kunjungan mesin pencari (bot) dan admin yang sedang masuk tidak dihitung.', ['1' => 'Ya', '0' => 'Tidak']],
                 'news_popular' => ['Kotak Berita Terpopuler', 'select', 'Menampilkan 5 berita yang paling banyak dibaca di samping daftar Berita & Publikasi.', ['0' => 'Tidak', '1' => 'Ya']],
+                'news_title_size' => ['Ukuran judul kartu berita', 'select', 'Berlaku untuk semua kartu berita: Beranda, Berita & Publikasi, Arsip, dan kategori. Pilih Kecil bila judul sering panjang.', ['sedang' => 'Sedang (disarankan)', 'kecil' => 'Kecil', 'besar' => 'Besar (seperti versi lama)']],
+                'news_title_lines' => ['Batas baris judul kartu berita', 'select', 'Judul yang lebih panjang dipotong dengan "…" agar tinggi kartu seragam. Judul lengkap tetap tampil di halaman beritanya.', ['3' => '3 baris (disarankan)', '2' => '2 baris', '4' => '4 baris', '0' => 'Tanpa batas']],
+                'news_title_case' => ['Judul berhuruf KAPITAL SEMUA', 'select', 'Judul yang diketik huruf kapital semua (mis. "RAPAT EVALUASI AKHIR TAHUN") dapat ditampilkan sebagai Huruf Awal Kapital ("Rapat Evaluasi Akhir Tahun") di kartu, daftar, dan halaman berita. Isi judul yang tersimpan tidak diubah. Singkatan umum (PA, PTA, MARI, SAKIP, PTSP, …), angka romawi, dan kata tanpa huruf vokal tetap kapital.', ['0' => 'Tampilkan apa adanya', '1' => 'Rapikan menjadi Huruf Awal Kapital']],
             ]],
             'keamanan' => ['Keamanan', [
                 'cloudflare'  => ['Cloudflare', 'select', 'Otomatis: bila domain dilewatkan Cloudflare, IP asli pengunjung dibaca dari Cloudflare (hanya dari jaringan resmi Cloudflare) agar hitungan pengunjung, kunci login, dan log aktivitas tetap benar. Tanpa Cloudflare pilihan ini tidak berpengaruh. Pilih Nonaktif bila satker tidak memakai Cloudflare.', ['1' => 'Otomatis (dikenali bila memakai Cloudflare)', '0' => 'Nonaktif (tidak memakai Cloudflare)']],
@@ -123,7 +126,7 @@ class Settings extends AdminController
             $values += ['news_auto_archive_' . $c => '0'];
         }
         $values += ['artikel_aktif' => articles_enabled() ? '1' : '0'];
-        $values += ['timezone' => 'Asia/Jakarta', 'cloudflare' => '1', 'image_zoom' => '1', 'news_archive' => '1', 'news_show_views' => '1', 'news_archive_button' => '0', 'news_popular' => '0', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
+        $values += ['timezone' => 'Asia/Jakarta', 'cloudflare' => '1', 'image_zoom' => '1', 'news_archive' => '1', 'news_show_views' => '1', 'news_archive_button' => '0', 'news_popular' => '0', 'news_title_size' => 'sedang', 'news_title_lines' => '3', 'news_title_case' => '0', 'log_retention' => '24', 'visitor_detail_days' => '30', 'visitor_detail_public' => '1']; // nilai bawaan yang berlaku
         if (trim((string) ($values['lhkpn_jabatan'] ?? '')) === '') {
             $values['lhkpn_jabatan'] = \App\Libraries\LhkpnOrder::defaultText();
         }

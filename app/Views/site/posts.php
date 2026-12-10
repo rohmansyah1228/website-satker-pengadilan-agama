@@ -73,7 +73,7 @@ $period   = trim(($month ? bulan_id($month) . ' ' : '') . ($year ?: ''));
                         <tbody>
                         <?php foreach ($posts as $p): ?>
                             <tr>
-                                <td><a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="fw-semibold text-dark"><?= esc($p['title']) ?></a>
+                                <td><a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="fw-semibold text-dark"><?= esc(judul_berita($p['title'])) ?></a>
                                     <?php if ($archived && ! empty($p['is_archived'])): ?> <span class="badge text-bg-light border">Arsip</span><?php endif ?></td>
                                 <td class="small d-none d-md-table-cell"><a href="<?= $url('berita/kategori/' . $p['category']) ?>" class="text-reset"><?= esc($categories[$p['category']] ?? '') ?></a></td>
                                 <td class="small text-nowrap"><?= tanggal_id(substr((string) $p['published_at'], 0, 10)) ?></td>
@@ -101,7 +101,7 @@ $period   = trim(($month ? bulan_id($month) . ' ' : '') . ($year ?: ''));
                         <?php foreach ($popular as $i => $p): ?>
                             <li class="d-flex gap-2 py-2<?= $i ? ' border-top' : '' ?>">
                                 <span class="fw-bold text-pa-primary" aria-hidden="true"><?= $i + 1 ?>.</span>
-                                <div><a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="small fw-semibold text-dark d-block"><?= esc($p['title']) ?></a>
+                                <div><a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="small fw-semibold text-dark d-block"><?= esc(judul_berita($p['title'])) ?></a>
                                     <small class="text-secondary"><?= views_label($p['views']) ?></small></div>
                             </li>
                         <?php endforeach ?>

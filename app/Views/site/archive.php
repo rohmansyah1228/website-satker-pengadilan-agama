@@ -101,7 +101,7 @@ foreach ($posts as $p) {
                             <li class="list-group-item d-flex gap-3 align-items-start">
                                 <span class="archive-date text-center flex-shrink-0" aria-hidden="true"><b><?= date('d', strtotime($p['published_at'])) ?></b><small><?= mb_substr(bulan_id((int) date('n', strtotime($p['published_at']))), 0, 3) ?></small></span>
                                 <div class="flex-grow-1 min-w-0">
-                                    <a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="fw-semibold text-reset archive-title"><?= esc($p['title']) ?></a>
+                                    <a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="fw-semibold text-reset archive-title"><?= esc(judul_berita($p['title'])) ?></a>
                                     <div class="small text-secondary mt-1">
                                         <span class="visually-hidden"><?= tanggal_id($p['published_at']) ?> · </span>
                                         <?php if (show_views()): ?><i class="bi bi-eye" aria-hidden="true"></i> <?= views_label($p['views']) ?><?php endif ?>

@@ -11,7 +11,7 @@ $compact = ($b['settings']['mobile'] ?? 'compact') !== 'card';
         <?php foreach ($posts as $p): ?>
             <a href="<?= site_url('berita/' . esc($p['slug'], 'url')) ?>" class="list-group-item list-group-item-action px-0 py-3 d-flex gap-3">
                 <?php if ($p['image']): ?><img src="<?= media_url($p['image']) ?>" alt="" width="96" height="64" class="rounded flex-shrink-0" style="object-fit: cover;" loading="lazy"><?php endif ?>
-                <span><span class="d-block fw-semibold text-dark"><?= esc($p['title']) ?></span><small class="text-secondary"><?= tanggal_id($p['published_at']) ?></small></span>
+                <span><span class="d-block fw-semibold text-dark"><?= esc(judul_berita($p['title'])) ?></span><small class="text-secondary"><?= tanggal_id($p['published_at']) ?></small></span>
             </a>
         <?php endforeach ?>
     </div>
