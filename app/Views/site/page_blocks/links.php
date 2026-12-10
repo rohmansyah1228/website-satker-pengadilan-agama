@@ -6,10 +6,14 @@ use App\Libraries\PageBlocks;
  * Keterangan kosong pada tautan ke halaman berisi Arsip Bulanan diisi otomatis ("Terbaru: November 2026").
  * @var array $b ['heading','groups'=>[['label','items'=>[['title','url','note']]]]]
  */
-$groups = array_values(array_filter((array) ($b['groups'] ?? []), static fn ($g) => ! empty($g['items'])));
+$groups  = PageBlocks::linkGroups($b);
+$heading = is_scalar($b['heading'] ?? null) ? trim((string) $b['heading']) : '';
+if (! $groups) {
+    return;
+}
 ?>
 <div class="link-cards">
-    <?php if (($b['heading'] ?? '') !== ''): ?><h2 class="h5 font-display fw-bold text-pa-primary mb-3"><?= esc($b['heading']) ?></h2><?php endif ?>
+    <?php if ($heading !== ''): ?><h2 class="h5 font-display fw-bold text-pa-primary mb-3"><?= esc($heading) ?></h2><?php endif ?>
     <?php foreach ($groups as $g): ?>
     <?php if ($g['label'] !== ''): ?><h3 class="link-cards__group"><?= esc($g['label']) ?></h3><?php endif ?>
     <ul class="link-cards__grid list-unstyled">

@@ -874,9 +874,9 @@
             note.addEventListener('input', () => { it.note = note.value; dirty = true; });
             const swap = (a, b2) => { if (b2 < 0 || b2 >= g.items.length) return; [g.items[a], g.items[b2]] = [g.items[b2], g.items[a]]; dirty = true; render(); };
             const tools = h('div', { class: 'd-flex gap-1 flex-shrink-0' },
-                iconBtn('bi-arrow-up', 'Naikkan', () => swap(ri, ri - 1)),
-                iconBtn('bi-arrow-down', 'Turunkan', () => swap(ri, ri + 1)),
-                iconBtn('bi-trash', 'Hapus kartu', () => { g.items.splice(ri, 1); if (!g.items.length) g.items.push(blank()); dirty = true; render(); el._refresh(); }, 'btn-outline-danger'));
+                iconBtn('bi-arrow-up', 'Naikkan kartu ' + (ri + 1), () => swap(ri, ri - 1)),
+                iconBtn('bi-arrow-down', 'Turunkan kartu ' + (ri + 1), () => swap(ri, ri + 1)),
+                iconBtn('bi-trash', 'Hapus kartu ' + (ri + 1), () => { g.items.splice(ri, 1); if (!g.items.length) g.items.push(blank()); dirty = true; render(); el._refresh(); }, 'btn-outline-danger'));
             return h('div', { class: 'border rounded p-2 mb-2 bg-white' },
                 h('div', { class: 'd-flex gap-2 mb-2 align-items-center' }, h('span', { class: 'badge text-bg-secondary', text: String(ri + 1) }), title, tools),
                 h('div', { class: 'row g-2' }, h('div', { class: 'col-md-6' }, url), h('div', { class: 'col-md-6' }, note)));
@@ -888,9 +888,9 @@
             label.addEventListener('input', () => { g.label = label.value; dirty = true; el._refresh(); });
             const swapG = (a, b2) => { if (b2 < 0 || b2 >= st.groups.length) return; [st.groups[a], st.groups[b2]] = [st.groups[b2], st.groups[a]]; dirty = true; render(); };
             const tools = multi ? h('div', { class: 'd-flex gap-1 flex-shrink-0' },
-                iconBtn('bi-arrow-up', 'Naikkan kelompok', () => swapG(gi, gi - 1)),
-                iconBtn('bi-arrow-down', 'Turunkan kelompok', () => swapG(gi, gi + 1)),
-                iconBtn('bi-x-lg', 'Hapus kelompok', () => { if (!window.confirm('Hapus kelompok ' + (g.label || (gi + 1)) + ' beserta kartunya?')) return; st.groups.splice(gi, 1); dirty = true; render(); el._refresh(); }, 'btn-outline-danger')) : null;
+                iconBtn('bi-arrow-up', 'Naikkan kelompok ' + (gi + 1), () => swapG(gi, gi - 1)),
+                iconBtn('bi-arrow-down', 'Turunkan kelompok ' + (gi + 1), () => swapG(gi, gi + 1)),
+                iconBtn('bi-x-lg', 'Hapus kelompok ' + (gi + 1), () => { if (!window.confirm('Hapus kelompok ' + (g.label || (gi + 1)) + ' beserta kartunya?')) return; st.groups.splice(gi, 1); dirty = true; render(); el._refresh(); }, 'btn-outline-danger')) : null;
             const add = h('button', { type: 'button', class: 'btn btn-sm btn-outline-success', onclick: () => { g.items.push(blank()); dirty = true; render(); setTimeout(() => { const ins = box.children[gi].querySelectorAll('input.fw-semibold'); ins[ins.length - 1].focus(); }, 0); } }, icon('bi-plus-lg'), ' Tambah kartu');
             return h('div', { class: 'border rounded p-2 mb-3 ' + (multi ? 'border-success-subtle' : 'bg-light-subtle') },
                 h('div', { class: 'd-flex gap-2 mb-2 align-items-center' }, h('span', { class: 'small fw-semibold text-nowrap', text: 'Kelompok' + (multi ? ' ' + (gi + 1) : '') }), label, tools),

@@ -24,9 +24,21 @@
                     </figure>
                 <?php endif ?>
 
-                <?php foreach ($blocks as $bi => $b): ?>
-                    <?= view('site/page_blocks/' . $b['type'], ['b' => $b, 'page' => $page, 'blockIndex' => $bi]) ?>
-                <?php endforeach ?>
+                <?php foreach ($blocks as $bi => $b):
+                    // satu blok yang datanya rusak tidak boleh menjatuhkan seluruh halaman (error 500)
+                    $obLevel = ob_get_level();
+                    try {
+                        echo view('site/page_blocks/' . $b['type'], ['b' => $b, 'page' => $page, 'blockIndex' => $bi]);
+                    } catch (\Throwable $e) {
+                        while (ob_get_level() > $obLevel) {
+                            ob_end_clean();
+                        }
+                        log_message('error', 'Blok #' . ($bi + 1) . ' (' . $b['type'] . ') halaman ' . $page['section'] . '/' . $page['slug'] . ' gagal ditampilkan: ' . $e->getMessage());
+                        if ($page['status'] !== 'published') { // hanya di pratinjau draft (admin)
+                            echo '<div class="alert alert-danger small">Blok #' . ($bi + 1) . ' tidak dapat ditampilkan karena isinya rusak. Buka halaman ini di panel admin lalu simpan ulang atau buat ulang blok tersebut.</div>';
+                        }
+                    }
+                endforeach ?>
 
                 <?php
                 // Modul tanpa data disembunyikan bila halaman sudah punya isi sendiri

@@ -414,14 +414,18 @@ class PageBlocks
                 $parts[] = '<h2>' . esc($b['heading'] ?: 'Struktur Organisasi') . '</h2>'
                     . ($d ? '<p>' . esc(implode(', ', array_filter(array_column($d['people'], 'name')))) . '</p>' : '');
             } elseif ($b['type'] === 'links') {
-                $lines = $b['heading'] !== '' ? ['<h2>' . esc($b['heading']) . '</h2>'] : [];
-                foreach ((array) ($b['groups'] ?? []) as $g) {
-                    if (($g['label'] ?? '') !== '') {
+                $lines = [];
+                foreach (self::linkGroups($b) as $g) {
+                    if ($g['label'] !== '') {
                         $lines[] = '<h3>' . esc($g['label']) . '</h3>';
                     }
-                    foreach ((array) ($g['items'] ?? []) as $it) {
-                        $lines[] = '<p>' . esc($it['title'] ?? '') . (($it['note'] ?? '') !== '' ? ' — ' . esc($it['note']) : '') . '</p>';
+                    foreach ($g['items'] as $it) {
+                        $lines[] = '<p>' . esc($it['title']) . ($it['note'] !== '' ? ' — ' . esc($it['note']) : '') . '</p>';
                     }
+                }
+                $head = is_scalar($b['heading'] ?? null) ? (string) $b['heading'] : '';
+                if ($head !== '') {
+                    array_unshift($lines, '<h2>' . esc($head) . '</h2>');
                 }
                 $parts[] = implode("\n", $lines);
             } elseif ($b['type'] === 'downloads') {
@@ -462,6 +466,37 @@ class PageBlocks
     // ------------------------------------------------------------------ URL
 
     /**
+     * Kelompok kartu tautan yang aman ditampilkan, dari data tersimpan apa pun bentuknya:
+     * [['label' => string, 'items' => [['title','url','note'], …]], …] — kartu tanpa judul/tautan sah dibuang.
+     */
+    public static function linkGroups(array $b): array
+    {
+        $s   = static fn ($v) => is_scalar($v) ? trim((string) $v) : '';
+        $out = [];
+        foreach (is_array($b['groups'] ?? null) ? $b['groups'] : [] as $g) {
+            if (! is_array($g)) {
+                continue;
+            }
+            $items = [];
+            foreach (is_array($g['items'] ?? null) ? $g['items'] : [] as $it) {
+                if (! is_array($it)) {
+                    continue;
+                }
+                $title = $s($it['title'] ?? '');
+                $url   = self::cleanUrl($s($it['url'] ?? '')) ?? '';
+                if ($title !== '' && $url !== '') {
+                    $items[] = ['title' => $title, 'url' => $url, 'note' => $s($it['note'] ?? '')];
+                }
+            }
+            if ($items) {
+                $out[] = ['label' => $s($g['label'] ?? ''), 'items' => $items];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Keterangan otomatis kartu tautan: bila tautan menuju halaman website ini yang berisi Arsip Bulanan,
      * kembalikan bulan terbaru yang sudah ada dokumennya, mis. "Terbaru: November 2026". Selain itu ''.
      */
@@ -476,6 +511,11 @@ class PageBlocks
                 return '';
             }
             $path = (string) ($p['path'] ?? '');
+            // website di subfolder (mis. https://contoh.go.id/web/): buang awalan folder dari jalur
+            $basePath = rtrim((string) parse_url(base_url(), PHP_URL_PATH), '/');
+            if ($basePath !== '' && str_starts_with($path, $basePath . '/')) {
+                $path = substr($path, strlen($basePath));
+            }
         }
         $seg = array_values(array_filter(explode('/', trim(rawurldecode(strtok($path, '?#')), '/')), 'strlen'));
         if (count($seg) !== 2) {

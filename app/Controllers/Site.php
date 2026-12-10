@@ -53,8 +53,7 @@ class Site extends BaseController
             'blocks'          => (new \App\Libraries\PageBlocks())->decode($page),
             'moduleData'      => $page['module'] ? (new ModuleData())->load($page['module'], (string) $page['module_param'], $page) : [],
             'metaDescription' => $page['meta_description'] ?: (plain_excerpt($page['content'], 155)
-                ?: (plain_excerpt((new \App\Libraries\PageBlocks())->searchText((new \App\Libraries\PageBlocks())->decode($page)), 155)
-                ?: $page['title'] . ' — ' . setting('site_name'))),
+                ?: (self::blockExcerpt($page) ?: $page['title'] . ' — ' . setting('site_name'))),
             'ogImage'         => \App\Libraries\ShareImage::forPage($page),
         ];
 
@@ -172,5 +171,19 @@ class Site extends BaseController
     {
         return hide_disabled_categories($this->db->table('posts'))->where('status', 'published')->where('published_at <=', date('Y-m-d H:i:s'))
             ->orderBy('published_at', 'DESC');
+    }
+
+    /** Ringkasan 155 karakter dari isi blok halaman (untuk meta description); tidak pernah menggagalkan halaman. */
+    private static function blockExcerpt(array $page): string
+    {
+        try {
+            $pb = new \App\Libraries\PageBlocks();
+
+            return plain_excerpt($pb->searchText($pb->decode($page)), 155);
+        } catch (\Throwable $e) {
+            log_message('warning', 'Ringkasan blok halaman ' . ($page['slug'] ?? '') . ': ' . $e->getMessage());
+
+            return '';
+        }
     }
 }
