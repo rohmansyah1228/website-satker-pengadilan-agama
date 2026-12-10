@@ -994,3 +994,10 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
     html.font-besar #mainNavbar { min-width: 0; }
     html.font-besar #mainNavbar > .navbar-nav { flex-wrap: wrap; justify-content: flex-end; row-gap: .1rem; }
 }
+
+/* Kontras teks sekunder: #6c757d bawaan Bootstrap hanya ±4,5:1 di latar abu-abu muda (gagal uji aksesibilitas
+   Lighthouse). Sedikit digelapkan agar ≥ 5,5:1 di latar putih maupun abu-abu muda. */
+:root { --bs-secondary-color: #5c636a; --bs-secondary-rgb: 92, 99, 106; }
+.text-secondary, .text-muted { color: #5c636a !important; }
+/* Statistik Kunjungan di footer: teks ≥ 4,5:1 di atas kotak transparan */
+.footer-stats { color: rgba(255, 255, 255, .8); }

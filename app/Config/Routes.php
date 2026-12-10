@@ -122,6 +122,7 @@ $routes->get('berkas/(:segment)', 'Files::show/$1');
 $routes->get('favicon.ico', 'Files::favicon');
 $routes->get('sitemap.xml', 'Sitemap::index');
 $routes->get('robots.txt', 'Sitemap::robots');
+$routes->get('llms.txt', 'Sitemap::llms');
 $routes->get('profil-simtepa/(:num)', 'SimtepaProfile::show/$1');
 
 $routes->group('', ['filter' => 'visitor'], static function ($routes) {

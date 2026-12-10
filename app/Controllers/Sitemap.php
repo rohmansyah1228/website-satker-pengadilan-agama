@@ -38,10 +38,63 @@ class Sitemap extends BaseController
         return $this->response->setHeader('Content-Type', 'text/plain; charset=UTF-8')->setBody($body);
     }
 
+    /**
+     * /llms.txt — ringkasan situs untuk asisten AI (llmstxt.org): identitas satker, kontak, dan daftar halaman
+     * yang terbit per bagian. Dibuat otomatis dari data website; disimpan di cache bersama sitemap.
+     */
+    public function llms()
+    {
+        $body = cache('llms_txt');
+        if (! is_string($body)) {
+            $site  = (string) setting('site_name', 'Pengadilan Agama');
+            $desc  = trim((string) setting('meta_description'));
+            $home  = rtrim(base_url(), '/');
+            $lines = ['# ' . $site, '', '> ' . ($desc !== '' ? $desc : 'Portal resmi ' . $site . ', satuan kerja di bawah Mahkamah Agung Republik Indonesia.'), ''];
+            $addr  = trim(implode(', ', array_filter([setting('address_street'), setting('address_village'), setting('address_district'), setting('address_city'), setting('address_province')])));
+            $info  = array_filter(['Alamat' => $addr, 'Telepon' => setting('phone'), 'Email' => setting('email'), 'Jam pelayanan' => setting('office_hours')]);
+            foreach ($info as $k => $v) {
+                $lines[] = '- ' . $k . ': ' . preg_replace('/\s+/', ' ', strip_tags((string) $v));
+            }
+            $lines[] = '';
+
+            $sections = [];
+            foreach ((new \Config\SiteStructure())->sections ?? [] as $key => $sec) {
+                $sections[$key] = is_array($sec) ? ($sec['title'] ?? $sec['label'] ?? $key) : (string) $sec;
+            }
+            $pages = $this->db->table('pages')->select('section, slug, title, meta_description')->where('status', 'published')
+                ->orderBy('section')->orderBy('id')->get()->getResultArray();
+            $by = [];
+            foreach ($pages as $p) {
+                if ($p['section'] !== '' && $p['slug'] !== '') {
+                    $by[$p['section']][] = $p;
+                }
+            }
+            foreach ($by as $sec => $list) {
+                $lines[] = '## ' . ($sections[$sec] ?? ucwords(str_replace('-', ' ', $sec)));
+                $lines[] = '';
+                foreach ($list as $p) {
+                    $d = trim((string) $p['meta_description']);
+                    $lines[] = '- [' . str_replace(['[', ']'], ['(', ')'], $p['title']) . '](' . $home . '/' . rawurlencode($p['section']) . '/' . rawurlencode($p['slug']) . ')' . ($d !== '' ? ': ' . preg_replace('/\s+/', ' ', $d) : '');
+                }
+                $lines[] = '';
+            }
+            $lines[] = '## Lainnya';
+            $lines[] = '';
+            $lines[] = '- [Berita & Publikasi](' . $home . '/berita): berita, pengumuman, dan artikel terbaru';
+            $lines[] = '- [Pencarian](' . $home . '/cari): cari halaman dan berita';
+            $lines[] = '- [Peta situs XML](' . $home . '/sitemap.xml)';
+            $body = implode("\n", $lines) . "\n";
+            cache()->save('llms_txt', $body, 21600);
+        }
+
+        return $this->response->setHeader('Content-Type', 'text/plain; charset=UTF-8')->setBody($body);
+    }
+
     /** Dipanggil saat isi website diubah dari panel admin. */
     public static function flush(): void
     {
         cache()->delete(self::CACHE_KEY);
+        cache()->delete('llms_txt');
     }
 
     private function build(): string

@@ -698,3 +698,61 @@ if (! function_exists('site_font_px')) {
         return in_array($px, [14, 15, 16, 17, 18], true) ? $px : 16;
     }
 }
+
+if (! function_exists('json_ld_tags')) {
+    /**
+     * Data terstruktur Schema.org (JSON-LD) untuk mesin pencari & asisten AI:
+     * Beranda → GovernmentOrganization + WebSite (kotak pencarian); berita → NewsArticle.
+     */
+    function json_ld_tags(array $c): string
+    {
+        $home = rtrim(base_url(), '/') . '/';
+        $name = (string) setting('site_name', 'Pengadilan Agama');
+        $org  = array_filter([
+            '@type' => 'GovernmentOrganization',
+            '@id'   => $home . '#organisasi',
+            'name'  => $name,
+            'url'   => $home,
+            'logo'  => $c['logo'] ?? null,
+            'email' => setting('email') ?: null,
+            'telephone' => setting('phone') ?: null,
+            'address' => array_filter([
+                '@type'           => 'PostalAddress',
+                'streetAddress'   => trim(implode(', ', array_filter([setting('address_street'), setting('address_village'), setting('address_district')]))) ?: null,
+                'addressLocality' => setting('address_city') ?: null,
+                'addressRegion'   => setting('address_province') ?: null,
+                'postalCode'      => setting('postal_code') ?: null,
+                'addressCountry'  => 'ID',
+            ]),
+            'parentOrganization' => ['@type' => 'GovernmentOrganization', 'name' => 'Mahkamah Agung Republik Indonesia', 'url' => 'https://www.mahkamahagung.go.id/'],
+        ]);
+        if (count($org['address']) <= 2) {
+            unset($org['address']);
+        }
+
+        $graph = [];
+        if (uri_string() === '') {
+            $graph[] = $org;
+            $graph[] = ['@type' => 'WebSite', '@id' => $home . '#website', 'url' => $home, 'name' => $name, 'inLanguage' => 'id-ID',
+                'publisher' => ['@id' => $home . '#organisasi'],
+                'potentialAction' => ['@type' => 'SearchAction', 'target' => site_url('cari') . '?q={search_term_string}', 'query-input' => 'required name=search_term_string']];
+        } elseif (($c['type'] ?? '') === 'article' && ! empty($c['title'])) {
+            $graph[] = array_filter([
+                '@type' => 'NewsArticle',
+                'headline' => mb_strimwidth((string) $c['title'], 0, 110, '…'),
+                'description' => $c['description'] ?: null,
+                'image' => $c['image'] ? [$c['image']] : null,
+                'datePublished' => $c['published'] ? date('c', strtotime((string) $c['published'])) : null,
+                'mainEntityOfPage' => current_url(),
+                'inLanguage' => 'id-ID',
+                'publisher' => ['@type' => 'GovernmentOrganization', 'name' => $name, 'url' => $home] + ($c['logo'] ? ['logo' => ['@type' => 'ImageObject', 'url' => $c['logo']]] : []),
+            ]);
+        } else {
+            return '';
+        }
+
+        $json = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+
+        return $json ? '<script type="application/ld+json">' . $json . '</script>' : '';
+    }
+}

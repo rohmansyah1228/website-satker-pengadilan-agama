@@ -30,7 +30,7 @@
             <div class="carousel-item<?= $i === 0 ? ' active' : '' ?><?= $side ? ' has-side' : ($img ? ' has-img hero-' . $mode : '') ?>"<?= $side ? '' : $style ?>>
                 <?php if ($img && ! $side): ?>
                     <div class="hero-media">
-                        <img src="<?= esc($mimg ?: $img, 'attr') ?>" alt="" aria-hidden="true" class="hero-blur no-zoom" loading="lazy" decoding="async">
+                        <img src="<?= esc($mimg ?: $img, 'attr') ?>" alt="" aria-hidden="true" class="hero-blur no-zoom" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
                         <picture>
                             <?php if ($mimg): ?><source media="(max-width: 767.98px)" srcset="<?= esc($mimg, 'attr') ?>"><?php endif ?>
                             <img src="<?= esc($img, 'attr') ?>" alt="<?= esc($alt, 'attr') ?>" class="hero-img"

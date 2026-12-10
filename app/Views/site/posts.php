@@ -84,6 +84,7 @@ $period   = trim(($month ? bulan_id($month) . ' ' : '') . ($year ?: ''));
                     </table>
                 </div>
             <?php else: ?>
+                <h2 class="visually-hidden">Daftar publikasi<?= $period !== '' ? ' ' . esc($period) : '' ?></h2>
                 <div class="row g-4 row-cols-1 row-cols-md-2 <?= $popular ? 'row-cols-xl-3' : 'row-cols-lg-3' ?>">
                     <?php foreach ($posts as $p): ?><div class="col"><?= view('partials/post_card', ['p' => $p, 'cats' => $categories]) ?></div><?php endforeach ?>
                 </div>

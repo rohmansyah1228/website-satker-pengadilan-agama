@@ -52,7 +52,9 @@ class Site extends BaseController
             'page'            => $page,
             'blocks'          => (new \App\Libraries\PageBlocks())->decode($page),
             'moduleData'      => $page['module'] ? (new ModuleData())->load($page['module'], (string) $page['module_param'], $page) : [],
-            'metaDescription' => $page['meta_description'] ?: plain_excerpt($page['content'], 155),
+            'metaDescription' => $page['meta_description'] ?: (plain_excerpt($page['content'], 155)
+                ?: (plain_excerpt((new \App\Libraries\PageBlocks())->searchText((new \App\Libraries\PageBlocks())->decode($page)), 155)
+                ?: $page['title'] . ' — ' . setting('site_name'))),
             'ogImage'         => \App\Libraries\ShareImage::forPage($page),
         ];
 

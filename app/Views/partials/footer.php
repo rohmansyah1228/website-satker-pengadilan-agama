@@ -38,7 +38,7 @@ $addr     = implode(', ', array_filter([setting('address_street'), setting('addr
             <?php endforeach ?>
             <div class="col-md-6 col-lg-3">
                 <h2 class="font-display fw-bold fs-6 text-pa-secondary mb-3">Statistik Kunjungan Website</h2>
-                <ul class="list-unstyled small text-white-50 d-grid gap-2 bg-white bg-opacity-10 p-3 rounded">
+                <ul class="list-unstyled small d-grid gap-2 bg-white bg-opacity-10 p-3 rounded footer-stats">
                     <li class="d-flex justify-content-between"><span>Pengunjung Hari Ini:</span> <strong class="text-white"><?= number_format($visitors['today'] ?? 0, 0, ',', '.') ?></strong></li>
                     <li class="d-flex justify-content-between"><span>Bulan Ini:</span> <strong class="text-white"><?= number_format($visitors['month'] ?? 0, 0, ',', '.') ?></strong></li>
                     <li class="d-flex justify-content-between"><span>Total Kunjungan:</span> <strong class="text-pa-secondary"><?= number_format($visitors['total'] ?? 0, 0, ',', '.') ?></strong></li>

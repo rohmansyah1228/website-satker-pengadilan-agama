@@ -37,11 +37,13 @@ $pageTitle = isset($title) && $title !== $siteName ? $title . ' — ' . $siteNam
     <meta name="twitter:card" content="<?= ($ogImage ?? null) ? 'summary_large_image' : 'summary' ?>">
     <?php endif ?>
     <?php if (! empty($ogPublished)): ?><meta property="article:published_time" content="<?= esc(date('c', strtotime((string) $ogPublished))) ?>"><?php endif ?>
+    <?= json_ld_tags(['title' => $title ?? null, 'description' => $ogDesc, 'type' => $ogType ?? 'website', 'published' => $ogPublished ?? null, 'image' => $og['url'] ?? null, 'logo' => $logo]) ?>
     <link rel="canonical" href="<?= esc(current_url()) ?>">
     <?= favicon_tags() ?>
     <link rel="stylesheet" href="<?= asset('assets/vendor/fonts/fonts.css') ?>">
     <link rel="stylesheet" href="<?= asset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
+    <link rel="stylesheet" href="<?= asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') ?>" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="<?= asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') ?>"></noscript>
     <link rel="stylesheet" href="<?= asset('assets/css/site.css') ?>">
     <?= $this->renderSection('head') ?>
 </head>

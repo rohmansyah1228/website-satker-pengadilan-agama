@@ -145,7 +145,10 @@
         try { sessionStorage.removeItem('a11y-arrive'); } catch (e) { /* abaikan */ }
         if (voiceOn) setTimeout(() => say(arrive), 150);
     }
-    if (voiceOn && !welcomed && arrive === null) {
+    // Peramban tidak lagi mengizinkan suara sebelum pengunjung berinteraksi (API usang di Chrome): bila belum ada
+    // interaksi, sambutan menunggu klik/ketukan/tombol pertama (ditangani playWelcome di bawah).
+    const activated = !('userActivation' in navigator) || navigator.userActivation.hasBeenActive;
+    if (voiceOn && !welcomed && arrive === null && activated) {
         // coba langsung; peramban yang mewajibkan interaksi akan menolak → diputar pada interaksi pertama
         const u = say(welcomeText);
         if (u) {
