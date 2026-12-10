@@ -1,6 +1,6 @@
 {
-    "build": 51,
-    "name": "2.2.4",
+    "build": 52,
+    "name": "2.2.5",
     "algo": "sha256-lf",
     "files": {
         ".env.example": "b7ad38f2a85335625cdd59a9c31174172d7918d159ccc70b6c7e946c98ea556f",
@@ -282,7 +282,7 @@
         "app/Views/site/modules/yurisdiksi.php": "abe2ce258bc816d5c04f4cbab15d9f295848bbc291b1ca1a89cf6b2a681c8c1e",
         "app/Views/site/not_found.php": "db799e2e4650276d777ded82d78cfe404e37eeccee763f66100b39c175678d82",
         "app/Views/site/page.php": "f37e25c486d3ddd55a94fe53f58a1ad15563dfb7701c21f4660a813aa55918b5",
-        "app/Views/site/page_blocks/downloads.php": "1a063cd50eb68a773afd8bce881f7ace5906615ec5b3bc848014160eab637c09",
+        "app/Views/site/page_blocks/downloads.php": "b9d81ce7fad133610e4e5e258851dd361511898045b8d212a141ff3ffa7e6273",
         "app/Views/site/page_blocks/embed.php": "2ca09bf25b4adc792599cd5073088fdbbe79107bfa78331d603647d9b809c6e3",
         "app/Views/site/page_blocks/image.php": "9fcf71e85d6f3910da0adfff71d22f23058c2bb8b5416deb29415d1f8c2c950f",
         "app/Views/site/page_blocks/monthly.php": "d4c4f4c1842547d8e09fe888565f02a611cc4db64e4c58ad1787fdb829605aad",

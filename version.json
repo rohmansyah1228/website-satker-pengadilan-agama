@@ -1,9 +1,18 @@
 {
-  "build": 51,
-  "version": "2026-12-09",
+  "build": 52,
+  "version": "2026-12-10",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 52,
+      "name": "2.2.5",
+      "version": "2026-12-10",
+      "notes": "Daftar Unduhan: tautan Google Drive tampil tanpa ikon logo G (label Google Drive tetap)",
+      "files": [
+        "app/Views/site/page_blocks/downloads.php"
+      ]
+    },
     {
       "build": 51,
       "name": "2.2.4",
@@ -883,5 +892,5 @@
       ]
     }
   ],
-  "name": "2.2.4"
+  "name": "2.2.5"
 }
