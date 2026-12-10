@@ -20,7 +20,7 @@
             <?php foreach ($results as $r): ?>
                 <a href="<?= esc(safe_href($r['url']), 'attr') ?>" class="list-group-item list-group-item-action p-3">
                     <span class="badge bg-pa-primary mb-1"><?= esc($r['type']) ?></span>
-                    <span class="d-block fw-bold text-pa-primary"><?= esc($r['title']) ?></span>
+                    <span class="d-block fw-bold text-pa-primary"><?= esc(judul_berita($r['title'])) ?></span>
                     <small class="text-secondary"><?= esc($r['snippet']) ?></small>
                 </a>
             <?php endforeach ?>

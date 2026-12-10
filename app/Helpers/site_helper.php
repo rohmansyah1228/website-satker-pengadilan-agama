@@ -642,7 +642,7 @@ if (! function_exists('judul_berita')) {
             'DPRD', 'PKK', 'RT', 'RW', 'UMKM', 'BUMN', 'BUMD', 'NIK', 'KTP', 'KK', 'SMA', 'SMK', 'SMP', 'SD', 'TK', 'UIN', 'IAIN', 'STAIN',
             'AI', 'IT', 'TI', 'CCTV', 'PTSP', 'APM', 'LHKPN', 'LHKASN', 'SPT', 'SPPD', 'RKA', 'RKT', 'PK', 'LRA', 'CALK', 'TUADA', 'TUAKA',
             'KPTA', 'WKPTA', 'KPA', 'WKPA', 'MOU', 'PKS', 'ISO', 'FGD', 'COVID', 'WIB', 'WITA', 'WIT', 'NKRI', 'PBB', 'TV', 'II', 'III', 'IV',
-            'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'XX', 'XXI']);
+            'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'XX', 'XXI', 'IA', 'IB', 'IIA', 'IIB', 'KIP', 'PPID', 'SIPP', 'E', 'TIK']);
         static $small = ['dan', 'di', 'ke', 'dari', 'yang', 'untuk', 'pada', 'dengan', 'atau', 'oleh', 'serta', 'bagi', 'tentang', 'dalam',
             'sebagai', 'terhadap', 'kepada', 'atas', 'antara', 'secara', 'melalui', 'sampai', 'hingga', 'per'];
 
@@ -654,7 +654,8 @@ if (! function_exists('judul_berita')) {
 
                 continue;
             }
-            $out[] = preg_replace_callback('/[\p{L}\p{N}]+/u', static function ($m) use ($acr, $small, &$first) {
+            // kata boleh mengandung apostrof di tengah (SYAR’IYAH, QUR'AN) agar tidak dianggap dua kata
+            $out[] = preg_replace_callback('/[\p{L}\p{N}]+(?:[\'’][\p{L}\p{N}]+)*/u', static function ($m) use ($acr, $small, &$first) {
                 $w     = $m[0];
                 $isFirst = $first;
                 $first = false;

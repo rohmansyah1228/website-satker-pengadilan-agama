@@ -13,6 +13,13 @@ class DedupeMenus extends Migration
 {
     public function up()
     {
+        // penanda bagi RestoreMenus: pembersih versi ini tidak menghapus apa pun
+        try {
+            if (! $this->db->table('settings')->where('key', 'menu_dedupe_noop')->countAllResults()) {
+                $this->db->table('settings')->insert(['key' => 'menu_dedupe_noop', 'value' => '1']);
+            }
+        } catch (\Throwable) {
+        }
     }
 
     public function down()

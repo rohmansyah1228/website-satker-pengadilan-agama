@@ -28,6 +28,11 @@ class RestoreMenus extends Migration
             if (! $ran) {
                 return;
             }
+            // Pembersih yang bermasalah hanya ada di 2.2.2–2.2.3. Versi tanpa tindakan (sejak 2.2.8) meninggalkan
+            // penanda: bila ada, tidak ada menu yang terhapus — lewati tanpa membuka cadangan.
+            if ($this->db->table('settings')->where('key', 'menu_dedupe_noop')->countAllResults()) {
+                return;
+            }
             $since  = (int) $ran['time'];
             $backup = $this->pickBackup($since);
             if ($backup === null) {

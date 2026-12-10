@@ -187,19 +187,22 @@
 
         let ed = null;
         let mode = 'editor';
-        const current = () => (mode === 'code' ? code.value : (ed ? ed.getContent() : ta.value));
+        // Editor baru boleh dibaca setelah TinyMCE selesai memuat isinya (event "init"). Sebelum itu getContent()
+        // bernilai kosong — membacanya (atau save() saat formulir dikirim) bisa menghapus isi halaman.
+        const live = () => !!(ed && ed.initialized);
+        const current = () => (mode === 'code' ? code.value : (live() ? ed.getContent() : ta.value));
 
         function setMode(k) {
             if (k === mode) return;
             const html = current();
-            if (k === 'editor' && ed) { ed.setContent(code.value); }
-            if (k === 'code') { code.value = html; code.style.height = Math.max(320, (ed ? ed.getContainer().offsetHeight : 400)) + 'px'; }
+            if (k === 'editor') { if (live()) ed.setContent(code.value); else ta.value = code.value; }
+            if (k === 'code') { code.value = html; code.style.height = Math.max(320, (live() ? ed.getContainer().offsetHeight : 400)) + 'px'; }
             if (k === 'preview') {
                 const css = [ASSETS + 'vendor/bootstrap/bootstrap.min.css', ASSETS + 'vendor/fonts/fonts.css', ASSETS + 'css/site.css'].map((h) => '<link rel="stylesheet" href="' + h + '">').join('');
-                prev.style.height = Math.max(320, (ed ? ed.getContainer().offsetHeight : 400)) + 'px';
+                prev.style.height = Math.max(320, (live() ? ed.getContainer().offsetHeight : 400)) + 'px';
                 prev.srcdoc = '<!doctype html><html><head><meta charset="utf-8">' + css + '</head><body class="bg-white"><div class="prose p-4">' + html + '</div></body></html>';
             }
-            if (ed) ed.getContainer().hidden = k !== 'editor';
+            if (live()) ed.getContainer().hidden = k !== 'editor';
             code.hidden = k !== 'code';
             prev.hidden = k !== 'preview';
             bar.hidden = k !== 'editor';
@@ -236,8 +239,8 @@
         }
         if (form) {
             form.addEventListener('submit', () => {
-                if (mode === 'code') { ta.value = code.value; if (ed) ed.setContent(code.value); }
-                else if (ed) ed.save();
+                if (mode === 'code') { ta.value = code.value; if (live()) ed.setContent(code.value); }
+                else if (live()) ed.save();
             }, true);
         }
         attach();
