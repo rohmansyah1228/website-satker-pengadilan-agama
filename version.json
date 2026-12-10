@@ -1,9 +1,23 @@
 {
-  "build": 53,
+  "build": 54,
   "version": "2026-12-10",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 54,
+      "name": "2.2.7",
+      "version": "2026-12-10",
+      "notes": "Pengaturan → Tampilan: Ukuran huruf website (berlaku untuk seluruh halaman pengunjung); menu desktop tidak melebar saat huruf diperbesar",
+      "files": [
+        "app/Controllers/Admin/Settings.php",
+        "app/Helpers/site_helper.php",
+        "app/Views/layouts/site.php",
+        "app/Views/site/chart_full.php",
+        "public/assets/css/site.css",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 53,
       "name": "2.2.6",
@@ -908,5 +922,5 @@
       ]
     }
   ],
-  "name": "2.2.6"
+  "name": "2.2.7"
 }
