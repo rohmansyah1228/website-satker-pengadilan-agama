@@ -7,7 +7,7 @@
 $rows = [
     ['Foto latar', '1600 × 700', '42,3 × 18,5', 'Foto kegiatan/gedung <strong>tanpa tulisan</strong>. Bagian penting di tengah; sisi kiri tertutup judul.'],
     ['Gambar di samping', '1200 × 800', '31,8 × 21,2', 'Tangkapan layar aplikasi, ilustrasi, logo layanan. <strong>Boleh bertulisan</strong>.'],
-    ['Utuh (poster/spanduk)', '1600 × 700', '42,3 × 18,5', 'Banner yang <strong>sudah berisi judul & tulisan</strong>. Judul slide tidak ditimpakan.'],
+    ['Utuh (poster/spanduk)', '1920 × 600<br>atau 1600 × 700', '50,8 × 15,9<br>atau 42,3 × 18,5', 'Banner yang <strong>sudah berisi judul & tulisan</strong>; tampil utuh tanpa terpotong. 1920 × 600 paling pas di layar komputer. Kosongkan teks tombol agar tidak menutupi tulisan.'],
     ['Gambar khusus HP', '1080 × 810<br>atau 1080 × 1080', '28,6 × 21,4<br>atau 28,6 × 28,6', 'Versi HP dari spanduk/infografis lebar agar tulisannya terbaca. Opsional.'],
 ];
 ?>
@@ -27,6 +27,7 @@ $rows = [
         <ul class="small text-secondary mb-0 ps-3">
             <li>Ukuran cm berlaku pada resolusi 96 dpi (standar layar &amp; Canva). Desain 150–300 dpi dengan ukuran cm yang sama juga boleh, hasilnya lebih tajam.</li>
             <li>Yang terpenting adalah <strong>perbandingan panjang : tinggi</strong>, mis. 16 : 7 untuk Foto latar (boleh 32 × 14 cm, 48 × 21 cm, dst.).</li>
+            <li><strong>Foto latar</strong> memenuhi slide sehingga tepinya bisa terpotong (bentuk layar berbeda-beda); letakkan objek penting di tengah. Spanduk bertulisan pakai <strong>Utuh</strong>.</li>
             <li>Format JPG, PNG, atau WebP, maksimal 8 MB (dikompres otomatis). Slide boleh tanpa gambar (latar hijau berisi tulisan).</li>
         </ul>
     </div>

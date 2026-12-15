@@ -79,7 +79,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
 
 <section id="pemasangan" class="guide-sec card">
     <h2>2. Pemasangan & Hosting</h2>
-    <p>Website berjalan tanpa perintah terminal. <strong>Kebutuhan:</strong> PHP 8.1+ (disarankan 8.3), MySQL/MariaDB, Apache (mod_rewrite) atau Nginx, minimal 2 CPU & 2 GB RAM, HTTPS.</p>
+    <p>Website berjalan tanpa perintah terminal. <strong>Kebutuhan:</strong> PHP 8.2+ (disarankan 8.3), MySQL/MariaDB, Apache (mod_rewrite) atau Nginx, minimal 2 CPU & 2 GB RAM, HTTPS.</p>
     <h3>Di komputer (XAMPP)</h3>
     <ol>
         <li>Salin folder website ke <code>C:\xampp\htdocs\website-satker</code>.</li>
@@ -95,10 +95,12 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
         <li>Aktifkan HTTPS. Untuk Nginx, pakai contoh <code>deploy/nginx-satker.conf</code>.</li>
     </ol>
     <?= $tip('<strong>Apakah mengganggu subdomain lain?</strong> Bila hosting hanya berisi website ini — tidak. Bila hosting juga menjalankan subdomain lain dan subdomainnya ikut terbelokkan, cara termudah (tanpa perlu paham teknis): minta penyedia hosting <strong>mengarahkan Document Root domain langsung ke folder <code>public/</code></strong>. Alternatif: gunakan berkas <code>deploy/htaccess-subdomain-bersama.txt</code> (ganti nama domainnya, lalu timpakan ke <code>public_html/.htaccess</code>). Rincian ada di README bagian Instalasi di Hosting.') ?>
+    <?= $tip('<strong>Alamat website memuat <code>/public</code></strong> (mis. <code>pa-contoh.go.id/public/</code>) atau subdomain lain (mis. SIPP) ikut berubah menjadi <code>…/public/…</code>: domain dan subdomain berbagi satu folder. Pastikan berkas tersembunyi <code>.htaccess</code> ada di folder utama, hapus tanda <code>#</code> pada baris <code>RewriteCond %{HTTP_HOST} …</code> dan isi domainnya agar <strong>hanya domain utama</strong> yang diarahkan ke <code>public/</code>, kembalikan folder aplikasi lain (mis. SIPP) ke tempat asalnya, dan pastikan <code>app.baseURL</code> di <code>.env</code> kosong atau tanpa <code>/public</code>. Paling rapi: Document Root domain diarahkan ke <code>public/</code>.', 'warn') ?>
     <h3>Pindah domain / dipakai PA lain</h3>
     <p>Alamat website terdeteksi otomatis (domain, IP, atau folder berganti tidak perlu diatur). Untuk PA lain cukup ganti <em>Pengaturan → Identitas Satker</em> dan <em>Alamat & Kontak</em>.</p>
     <h3 id="sitemap">Mesin pencari (Google) & sitemap.xml</h3>
     <p>Website otomatis menyediakan <code><?= esc(rtrim(base_url(), '/')) ?>/sitemap.xml</code> (daftar Beranda, halaman, dan berita yang sudah terbit) dan <code>robots.txt</code> yang menunjuk ke sana. Berita baru, yang diubah, atau dihapus langsung ikut diperbarui; berita terjadwal masuk paling lambat 1 jam setelah terbit. Draf dan panel admin tidak pernah dicantumkan.</p>
+    <p>Setiap halaman juga otomatis diberi <strong>deskripsi mesin pencari</strong> (bila kolom Deskripsi singkat dikosongkan, diambil dari awal isi halaman), <strong>data terstruktur</strong> (identitas pengadilan, kotak pencarian, dan berita) agar tampil rapi di Google, serta <code>llms.txt</code> — ringkasan isi website untuk asisten AI. Tidak ada yang perlu diatur.</p>
     <?= $tip('Agar Google lebih cepat menemukan berita baru: buka <strong>Google Search Console</strong>, tambahkan domain website, lalu di menu <em>Sitemap</em> masukkan <code>sitemap.xml</code> dan klik Kirim. Cukup sekali.') ?>
     <h3>Pembaruan website (otomatis)</h3>
     <p><strong>Versi website</strong> yang terpasang tertulis di bagian bawah menu samping panel admin, mis. <em>Versi 1.8.0 (24 November 2026)</em>. Bila ada versi baru, di bawahnya muncul tanda oranye mis. <em>Versi 1.8.1 tersedia</em>.</p>
@@ -192,6 +194,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
             <tr><td>Alamat (slug)</td><td>Bila diubah, alamat lama dialihkan otomatis (301). Halaman wajib SK dikunci.</td></tr>
             <tr><td>Modul data</td><td>Data otomatis: Daftar Dokumen, Pejabat & Pegawai, Jadwal Sidang, dll.</td></tr>
             <tr><td>Jenis dokumen</td><td>Untuk modul Daftar Dokumen</td></tr>
+            <tr><td>Induk halaman</td><td>Opsional. Mengelompokkan halaman di bawah halaman lain, mis. <em>Keadaan Perkara</em>, <em>Perkara Diterima</em>, … di bawah <em>Laporan Perkara</em>. Sub-halaman tampil bertingkat di menu samping, jejak navigasi menjadi <em>Beranda / Layanan Hukum / Laporan Perkara / Keadaan Perkara</em>, dan di daftar Halaman admin dikelompokkan (klik tombol jumlah sub-halaman untuk membuka). Satu tingkat saja; menghapus induk tidak menghapus sub-halamannya.</td></tr>
             <tr><td>Status / SEO / Gambar sampul</td><td>Terbit atau Draft; deskripsi mesin pencari; diagram/peta di atas isi</td></tr>
         </tbody>
     </table></div>
@@ -200,6 +203,8 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <ul>
         <li><strong>Tambah blok di atas</strong> → blok baru paling atas; <strong>Tambah blok di bawah</strong> → paling bawah.</li>
         <li>Kepala blok: <strong>↑ ↓</strong> pindah, <strong>+</strong> sisip di bawahnya, gandakan, ciutkan, hapus; atau seret ikon ⠿.</li>
+        <li>Di sebelah nama blok tampil <strong>label hijau</strong> berisi tampilan yang sedang dipakai, mis. <em>Tampilan: Tabel</em> (Arsip Bulanan) atau <em>Rekap keuangan perkara bulanan · Angka ×4</em> (Tabel) — terlihat tanpa membuka blok.</li>
+        <li>Bila satu blok rusak (mis. isinya tidak lengkap), halaman tetap tampil; hanya blok itu yang dilewati.</li>
     </ul>
     <h3>Blok Teks</h3>
     <p>Tab <strong>Editor</strong>, <strong>Kode HTML</strong>, <strong>Pratinjau</strong>. Tombol sisip: Gambar, Dokumen PDF, Tautan Halaman/Berita, Tabel, Video/Google Drive, Garis Pemisah. Saat membuat tautan, pilih cara membuka:</p>
@@ -208,17 +213,35 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
         <li><em>Tampilkan di halaman ini, tanpa tombol Buka di tab baru</em>;</li>
         <li><em>Pindah ke halaman tujuan</em>; <em>Buka di tab baru</em>.</li>
     </ul>
-    <h3>Blok Tabel (untuk daftar dokumen Google Drive)</h3>
+    <h3 id="blok-tabel">Blok Tabel (daftar dokumen, rekap angka & keuangan)</h3>
     <ol>
-        <li>Isi <strong>Judul tabel</strong> beserta tahun (mis. <em>DIPA Tahun 2026</em>); centang <strong>Nomor urut otomatis</strong> bila perlu.</li>
-        <li>Atur kolom: <strong>Teks</strong>, <strong>Angka / Rupiah</strong> (angka otomatis dirapikan menjadi 32.676.000, rata kanan; salah ketik seperti 26.762.5000 ditolak saat menyimpan), atau <strong>Tombol tautan</strong> (label tombol, cara buka, tampil/tidak tombol Buka di tab baru).</li>
-        <li><strong>Template tabel</strong>: pilih template (mis. <em>Rekap keuangan perkara bulanan</em>, <em>Realisasi anggaran</em>, <em>Rekap perkara bulanan</em>, <em>Dokumen per bulan/tahun</em>) lalu klik <em>Pakai template</em> — kolom dan baris awal (mis. Januari–Desember) langsung tersusun, tinggal isi angka atau tautannya.</li>
-        <li>Di judul setiap blok tampil <strong>label</strong> yang sedang dipakai, mis. <em>Tampilan: Tabel</em> pada Arsip Bulanan atau <em>Rekap keuangan perkara bulanan · Angka ×4</em> pada Tabel.</li>
-        <li><strong>Keterangan</strong> di bawah judul tabel bisa diisi, mis. "Dalam rupiah", sehingga akhiran ",-" di tiap angka tidak perlu ditulis.</li>
-        <li><strong>+ Baris</strong>, <strong>+ Kolom</strong>, atau <strong>Tempel dari Excel</strong> untuk banyak baris sekaligus.</li>
+        <li><strong>Template tabel</strong> (paling cepat): di bagian atas blok pilih template lalu klik <strong>Pakai template</strong>. Kolom, jenis kolom, dan baris awal langsung tersusun; tinggal isi angka atau tautannya. Bila tabel sudah berisi, muncul konfirmasi sebelum diganti.</li>
+        <li>Isi <strong>Judul tabel</strong> beserta tahun (mis. <em>DIPA Tahun 2026</em>) dan bila perlu <strong>Keterangan</strong> kecil di bawah judul (mis. <em>Dalam rupiah</em>, sehingga akhiran <em>,-</em> di tiap angka tidak perlu ditulis). Centang <strong>Nomor urut otomatis</strong> bila perlu.</li>
+        <li>Atur jenis kolom:
+            <ul>
+                <li><strong>Teks</strong> — tulisan biasa (nama, uraian, NIP, nomor telepon, tahun);</li>
+                <li><strong>Angka / Rupiah</strong> — angka otomatis dirapikan dan rata kanan: <code>32676000</code>, <code>32.676.000,-</code>, <code>Rp 32.676.000,00</code>, atau <code>32,676,000</code> (Excel berbahasa Inggris) tampil <strong>32.676.000</strong>. Kata <em>Nihil</em> dan tanda <em>-</em> diterima. Salah ketik seperti <code>26.762.5000</code>, serta bentuk ragu-ragu seperti <code>1,500</code> (1,5 atau 1.500?), ditandai merah dan halaman tidak bisa disimpan sebelum dibetulkan — pesan galat menyebut kolom dan barisnya;</li>
+                <li><strong>Tombol tautan</strong> — tautan Google Drive/Docs atau halaman lain tampil sebagai tombol (atur label tombol, cara buka, dan tombol Buka di tab baru).</li>
+            </ul>
+        </li>
+        <li><strong>+ Baris</strong>, <strong>+ Kolom</strong>, atau <strong>Tempel dari Excel</strong> untuk banyak baris sekaligus. Saat menempel, kolom yang berisi tautan otomatis menjadi Tombol tautan dan kolom yang sebagian besar berisi jumlah uang menjadi Angka / Rupiah (NIP, NIK, nomor telepon, dan tahun tetap Teks).</li>
     </ol>
+    <div class="table-responsive"><table class="table table-sm align-middle">
+        <thead><tr><th>Template</th><th>Kolom &amp; baris awal</th></tr></thead>
+        <tbody>
+            <tr><td>Rekap keuangan perkara bulanan</td><td>Bulan · Saldo Awal · Masuk · Keluar · Saldo Akhir (Angka), Januari–Desember, keterangan <em>Dalam rupiah</em></td></tr>
+            <tr><td>Realisasi anggaran</td><td>Uraian · Pagu · Realisasi · Sisa (Angka), baris Belanja Pegawai/Barang/Modal</td></tr>
+            <tr><td>Rekap perkara bulanan</td><td>Bulan · Sisa Bulan Lalu · Diterima · Diputus · Sisa (Angka), Januari–Desember</td></tr>
+            <tr><td>Dokumen per bulan</td><td>Bulan · Dokumen (tombol Lihat), Januari–Desember</td></tr>
+            <tr><td>Dokumen per tahun</td><td>Tahun · Uraian · Dokumen (tombol Lihat), 5 tahun terakhir</td></tr>
+            <tr><td>Daftar dokumen</td><td>Uraian · Dokumen (tombol Lihat)</td></tr>
+        </tbody>
+    </table></div>
+    <?= $img('05-tabel-template.jpg', 'Blok Tabel di editor: pilihan Template tabel, keterangan Dalam rupiah, dan kolom Angka / Rupiah.') ?>
+    <?= $img('05-tabel-angka.jpg', 'Tabel rekap keuangan di halaman publik: angka rata kanan dengan format seragam.') ?>
+    <?= $tip('Aplikasi hanya memeriksa <strong>format</strong> angka, bukan hitungannya. Sebelum menerbitkan rekap keuangan, cocokkan <em>Saldo Awal + Masuk − Keluar = Saldo Akhir</em> dan saldo awal setiap bulan = saldo akhir bulan sebelumnya.') ?>
     <h3 id="arsip-bulanan">Blok Arsip Bulanan (laporan per bulan dalam satu tahun)</h3>
-    <p>Cocok untuk laporan bulanan seperti <em>Realisasi/Serapan Anggaran DIPA 01 &amp; 04</em>, laporan keuangan, atau LIPA: setiap bulan tampil sebagai kartu, yang sudah diisi tautannya bisa diklik, yang belum tertulis <em>Menunggu Publikasi</em>. Di bagian atas tampil tahun dan jumlah bulan yang sudah terpublikasi.</p>
+    <p>Cocok untuk laporan bulanan seperti <em>Realisasi/Serapan Anggaran DIPA 01 &amp; 04</em>, laporan keuangan, sisa panjar, atau LIPA: setiap bulan tampil sebagai kartu (atau baris tabel), yang sudah diisi tautannya bisa diklik, yang belum tertulis <em>Menunggu Publikasi</em>. Di bagian atas tampil tahun dan jumlah bulan yang sudah terpublikasi.</p>
     <ol>
         <li>Pada <em>Konten Tambahan Halaman</em> klik <strong>Arsip Bulanan</strong>.</li>
         <li>Isi <strong>Tahun</strong>. Label boleh dikosongkan (tampil <em>Arsip Terjadwal 2026</em>).</li>
@@ -229,6 +252,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     </ol>
     <?= $img('05-arsip-bulanan.jpg', 'Blok Arsip Bulanan di halaman publik: bulan yang terisi bisa diklik, yang belum tertulis Menunggu Publikasi.') ?>
     <?= $img('05-arsip-bulanan-editor.jpg', 'Mengisi blok Arsip Bulanan di editor halaman.') ?>
+    <?= $img('05-arsip-bulanan-tabel.jpg', 'Arsip Bulanan dengan Tampilan Tabel: bulan ke bawah, kolom Sudah Diserahkan dan Belum Diserahkan berisi tombol Lihat.') ?>
 
     <h3 id="daftar-unduhan">Blok Daftar Unduhan (formulir, blanko, contoh berkas)</h3>
     <ol>
@@ -242,6 +266,16 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <?= $img('05-daftar-unduhan.jpg', 'Blok Daftar Unduhan di halaman publik.') ?>
     <?= $img('05-daftar-unduhan-editor.jpg', 'Mengisi blok Daftar Unduhan di editor halaman.') ?>
     <?= $tip('Bulan yang terisi ikut dihitung Dashboard SINOVA sebagai laporan bulan tersebut, jadi tidak perlu lagi menulis nama bulan di judul tabel.') ?>
+    <h3 id="kartu-tautan">Blok Kartu Tautan (halaman induk / daftar laporan)</h3>
+    <p>Cocok untuk halaman induk seperti <em>Laporan Perkara</em> yang hanya berisi daftar laporan: setiap laporan tampil sebagai kartu yang bisa diklik, dikelompokkan, mis. <em>Perkara</em> dan <em>Keuangan Perkara</em>.</p>
+    <ol>
+        <li>Pada <em>Konten Tambahan Halaman</em> klik <strong>Kartu Tautan</strong>; judul blok boleh dikosongkan.</li>
+        <li>Isi <strong>nama kelompok</strong> (opsional), lalu tiap kartu: <strong>judul</strong> (mis. <em>Keadaan Perkara</em>), <strong>tautan</strong> — halaman website ini (<code>/layanan-hukum/keadaan-perkara</code>) atau alamat lengkap <code>https://…</code> — dan keterangan.</li>
+        <li><strong>Keterangan dikosongkan</strong> = otomatis: bila halaman tujuan memakai Arsip Bulanan, kartu menampilkan laporan terbaru, mis. <em>Terbaru: November 2026</em>.</li>
+        <li><strong>+ Tambah kartu</strong> / <strong>+ Tambah kelompok</strong>; urutan bisa digeser dengan tombol panah. Maks. 10 kelompok, 80 kartu.</li>
+    </ol>
+    <p>Tautan ke website lain dibuka di tab baru. Gabungkan dengan <strong>Induk halaman</strong> agar sub-halamannya juga tampil bertingkat di menu samping.</p>
+    <?= $img('05-kartu-tautan.jpg', 'Blok Kartu Tautan di halaman publik: kartu laporan dikelompokkan dengan keterangan Terbaru otomatis.') ?>
     <h3>Blok Gambar & Sematan</h3>
     <p><strong>Gambar:</strong> ukuran (penuh/75%/50%/33%), perataan, teks alternatif (wajib), keterangan, tautan. <strong>Sematan:</strong> Google Drive/Docs/Sheets/Slides/Form, YouTube, PDF, Google Maps, atau situs lain — atur judul & tinggi, klik <strong>Pratinjau</strong>.</p>
     <?= $tip('Halaman bermodul data menampilkan kotak <strong>Data …</strong> di atas formulir: datanya sama dengan menu samping, cukup diisi sekali. Halaman Survei juga punya kotak <strong>Nilai Survei</strong> (IKM, IPKP, IPAK, periode, tautan website survei).') ?>
@@ -303,6 +337,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
             <tr><td>Baris Kolom</td><td>Wadah beberapa tampilan berdampingan</td></tr>
         </tbody>
     </table></div>
+    <?= $tip('<strong>Jadwal Sidang Hari Ini</strong> dibatasi tingginya (± 9 baris di komputer, 7 di HP) dan bisa digulir; judul kolom tetap di atas. Bila lebih dari 6 sidang, tabel <strong>bergulir otomatis pelan</strong> saat terlihat di layar dan kembali ke atas setelah baris terakhir; berhenti saat kursor di atas tabel atau tabel disentuh, dan ada tombol <strong>Jeda / Putar</strong>. Tidak bergulir bagi pengunjung yang mengaktifkan <em>kurangi gerakan</em> di perangkatnya. Halaman Jadwal Persidangan tetap menampilkan daftar lengkap.') ?>
     <?= $tip('<strong>Jadwal Sidang Hari Ini</strong>: bila tabel jadwal kosong (mis. jadwal belum diinput atau sinkron SIPP tidak aktif), tampilan ini otomatis menampilkan blok <strong>Sematkan</strong> pertama dari halaman <em>Layanan Hukum → Jadwal Sidang</em> — mis. slide jadwal SIPP <code>https://sipp.…/slide_sidang</code>. Matikan lewat pengaturan tampilan <em>Bila jadwal kosong, tampilkan sematan</em>.') ?>
     <?= $tip('Perubahan di panel admin langsung tampil di Beranda. Data Beranda disimpan sementara 60 detik dan dikosongkan otomatis setiap admin menyimpan.') ?>
     <?= $go('beranda', 'Buka Tampilan Beranda') ?>
@@ -361,7 +396,17 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
 
 <section id="slider" class="guide-sec card">
     <h2>9. Slider Beranda</h2>
-    <p>Maksimal <strong>5 slide</strong>. Isi: gambar latar (disarankan 1600 × 700 px), label kecil, judul, deskripsi, tombol utama & kedua (teks + tautan), urutan, tampilkan. Tulisan di slide bergambar otomatis bergaris tepi hitam agar terbaca di gambar terang maupun gelap.</p>
+    <p>Maksimal <strong>5 slide</strong>. Isi: gambar, <strong>tampilan gambar</strong>, gambar khusus HP (opsional), label kecil, judul, deskripsi, tombol utama & kedua (teks + tautan), urutan, tampilkan. Tulisan di slide bergambar otomatis bergaris tepi hitam agar terbaca di gambar terang maupun gelap.</p>
+    <div class="table-responsive"><table class="table table-sm align-middle">
+        <thead><tr><th>Tampilan gambar</th><th>Cara tampil</th><th>Ukuran disarankan</th></tr></thead>
+        <tbody>
+            <tr><td>Foto latar</td><td>Memenuhi seluruh slide, judul di atasnya. <strong>Tepi gambar bisa terpotong</strong> karena bentuk layar berbeda-beda (komputer ± 3,2 : 1, HP 4 : 3).</td><td>1600 × 700 px, foto <strong>tanpa tulisan</strong>; objek penting di tengah (sisakan ± 5% atas-bawah dan 10% kiri-kanan)</td></tr>
+            <tr><td>Gambar di samping</td><td>Gambar di sisi kanan, judul di kiri</td><td>1200 × 800 px, boleh bertulisan</td></tr>
+            <tr><td>Utuh (poster/spanduk)</td><td>Seluruh gambar tampil <strong>tanpa terpotong</strong>; sisa ruang diisi latar buram dari gambar yang sama</td><td><strong>1920 × 600 px</strong> (paling pas di komputer) atau 1600 × 700 px</td></tr>
+            <tr><td>Gambar khusus HP</td><td>Dipakai di HP; kotak slide mengikuti bentuk gambar ini sehingga tampil penuh</td><td>1080 × 810 px atau 1080 × 1080 px</td></tr>
+        </tbody>
+    </table></div>
+    <?= $tip('Spanduk yang <strong>sudah berisi tulisan</strong> (nama satker, kontak, maklumat): pilih tampilan <strong>Utuh</strong>, kosongkan teks tombol agar tidak menutupi tulisan di gambar, dan unggah versi HP-nya. Di aplikasi desain (Canva/Photoshop) atur ukuran dalam <strong>piksel</strong>; bila harus cm, lihat tabel <em>Ketentuan ukuran gambar slider</em> di formulir slide (96 dpi) — yang terpenting perbandingan panjang : tinggi-nya.') ?>
     <?= $go('data/slider', 'Buka Slider Beranda') ?>
 </section>
 
@@ -484,7 +529,8 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
             <tr><td>Nilai Survei</td><td>IKM, IPKP, IPAK, periode</td></tr>
             <tr><td>Popup Pembuka</td><td>Aktif, lokasi, frekuensi, ukuran, gambar, judul, teks, tombol</td></tr>
             <tr><td>Integrasi SIPP</td><td>Kunci SIPP API kantor, data yang diisi otomatis (jadwal, statistik, panggilan ghaib), status kiriman terakhir</td></tr>
-            <tr><td>Keamanan</td><td>Wajibkan MFA; buka/kunci halaman &amp; menu wajib SK</td></tr>
+            <tr><td>Tampilan</td><td><strong>Ukuran huruf website</strong> (14–18 px, berlaku untuk seluruh halaman pengunjung), foto dapat diklik untuk dilihat besar, arsip berita &amp; tombol Arsipkan, kanal Artikel, jumlah dilihat, Berita Terpopuler, serta <strong>judul kartu berita</strong>: ukuran (Kecil/Sedang/Besar), batas baris (2/3/4/tanpa batas), dan merapikan judul berhuruf KAPITAL SEMUA menjadi Huruf Awal Kapital (singkatan seperti PA, PTA, PTSP tetap kapital)</td></tr>
+            <tr><td>Keamanan</td><td>Cloudflare &amp; Turnstile, statistik pengunjung, lama penyimpanan log, wajibkan MFA; buka/kunci halaman &amp; menu wajib SK</td></tr>
         </tbody>
     </table></div>
     <?= $img('10-pengaturan-kontak.jpg', 'Tab Alamat & Kontak, termasuk WhatsApp PTSP dan jam pelayanan.') ?>
@@ -562,6 +608,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
         <li><strong>Popup pembuka</strong>: ditutup dengan ✕ merah, klik di luar, atau Esc.</li>
         <li><strong>CCTV Online</strong> (kiri atas) & <strong>Chat WhatsApp</strong> (kiri bawah): tampil bila diisi di Pengaturan; di layar kecil menjadi ikon bundar.</li>
         <li><strong>Pencarian</strong> (15 hasil per halaman), penampil dokumen dalam website, pita Informasi Serta Merta.</li>
+        <li><strong>Foto bisa diklik</strong> untuk dilihat besar (panah untuk foto berikutnya dalam blok yang sama, Esc untuk menutup). Foto pegawai pada bagan struktur organisasi tidak ikut, agar tidak tercampur dengan gambar struktur.</li>
     </ul>
     <?= $img('11-popup.jpg', 'Popup pembuka ukuran Sedang (720 px).') ?>
 </section>
@@ -685,6 +732,10 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
             ['Pengunjung sangat banyak, apakah ada bot?', 'Website hanya menghitung satu kali per pengunjung per hari dan tidak menghitung bot yang mengaku bot. Bot yang menyamar sebagai browser tetap terhitung; untuk menyaringnya gunakan Cloudflare dengan Bot Fight Mode (lihat bab Perawatan & Keamanan).'],
             ['Update Website: “Tanda tangan digital rilis TIDAK VALID”', 'Rilis di GitHub bukan dari pengelola resmi atau telah diubah, sehingga sengaja ditolak. Jangan perbarui manual dari sumber tersebut; hubungi pengelola aplikasi.'],
             ['Pemeriksaan Keamanan menandai berkas yang saya ubah sendiri', 'Bila perubahan disengaja (mis. teknisi menyesuaikan berkas konfigurasi), klik <strong>Aman</strong>. Ingat: Update Website berikutnya bisa menimpa berkas tersebut.'],
+            ['Muncul "Website ini membutuhkan PHP 8.2 atau lebih baru" padahal sudah memilih PHP 8.2', 'Pastikan yang diubah di cPanel → MultiPHP Manager adalah <strong>domain/subdomain website ini</strong> (subdomain punya pengaturan sendiri), lalu tekan <strong>Ctrl+F5</strong> atau buka di jendela penyamaran — halaman galat lama sering tersimpan di browser/jaringan kantor. Bila hosting memakai CloudLinux, cek juga menu <em>Select PHP Version</em>.'],
+            ['Alamat website memuat /public atau subdomain SIPP ikut berubah', 'Lihat catatan di <a href="#pemasangan">bab 2 — Di hosting</a>: batasi pengalihan di <code>.htaccess</code> hanya untuk domain utama, atau arahkan Document Root domain ke folder <code>public/</code>.'],
+            ['Gambar slider terpotong', 'Tampilan <em>Foto latar</em> memang memotong tepi gambar agar slide penuh. Untuk spanduk bertulisan pilih tampilan <strong>Utuh</strong> (1920 × 600 px) dan tambahkan Gambar khusus HP (1080 × 810 px). Lihat <a href="#slider">bab 9</a>.'],
+            ['Tabel tidak bisa disimpan: "angka … tidak valid"', 'Ada sel di kolom Angka / Rupiah yang salah ketik (mis. <code>26.762.5000</code>) atau ragu-ragu (<code>1,500</code>). Betulkan angkanya, atau ubah jenis kolom menjadi Teks bila isinya memang bukan jumlah (NIP, nomor telepon, keterangan).'],
             ['Kartu Pintasan hanya 2 per baris', 'Atur <em>Kartu per baris</em> di tampilan Pintasan Layanan, perlebar kotak tampilannya, lalu tekan Ctrl+F5.'],
         ];
         foreach ($faq as $i => [$q, $a]): ?>
