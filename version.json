@@ -1,9 +1,27 @@
 {
-  "build": 57,
+  "build": 58,
   "version": "2026-12-15",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 58,
+      "name": "2.3.2",
+      "version": "2026-12-15",
+      "notes": "Editor halaman: label tampilan di judul blok (Arsip Bulanan, Tabel, SIMTEPA); template tabel siap pakai (rekap keuangan perkara, realisasi anggaran, rekap perkara, dokumen per bulan/tahun, daftar dokumen); Panduan diperbarui untuk fitur terbaru; ukuran slider Utuh diseragamkan 1600 × 500 px",
+      "files": [
+        "app/Config/AdminResources.php",
+        "app/Libraries/PageBlocks.php",
+        "app/Views/admin/guide.php",
+        "app/Views/admin/slider_ukuran.php",
+        "public/assets/css/admin.css",
+        "public/assets/img/panduan/05-arsip-bulanan-tabel.jpg",
+        "public/assets/img/panduan/05-kartu-tautan.jpg",
+        "public/assets/img/panduan/05-tabel-angka.jpg",
+        "public/assets/img/panduan/05-tabel-template.jpg",
+        "public/assets/js/page-builder.js"
+      ]
+    },
     {
       "build": 57,
       "name": "2.3.1",
@@ -982,5 +1000,5 @@
       ]
     }
   ],
-  "name": "2.3.1"
+  "name": "2.3.2"
 }
