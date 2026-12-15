@@ -125,7 +125,7 @@ class PageBlocks
                                 if ($c['kind'] === 'number' && $v !== '') {
                                     $num = self::formatNumber($v);
                                     if ($num === null) {
-                                        $errors[] = "{$n} (tabel), kolom “{$c['label']}” baris " . ($ri + 1) . ': angka “' . mb_strimwidth($v, 0, 40, '…') . '” tidak valid. Periksa titik dan jumlah angka nol, mis. 26.762.500';
+                                        $errors[] = "{$n} (tabel), kolom “{$c['label']}” baris " . ($ri + 1) . ': angka “' . mb_strimwidth($v, 0, 40, '…') . '” tidak valid. Periksa titik dan jumlah angka nol, mis. 26.762.500. Untuk NIP, NIK, atau nomor telepon pilih jenis kolom Teks.';
                                     } else {
                                         $v = $num;
                                     }
@@ -567,7 +567,8 @@ class PageBlocks
     /**
      * Rapikan isi kolom "Angka / Rupiah" menjadi format Indonesia (titik ribuan, koma desimal).
      * Diterima: 32676000 · 32.676.000 · 32.676.000,- · 31.044.500, · Rp 32.676.000,00 · -1.500 · (1.500) · 12,5
-     * Ditolak (null) agar salah ketik ketahuan: 26.762.5000 · 1.23.456 · 1,234,567 · teks lain.
+     * Ditolak (null) agar salah ketik ketahuan: 26.762.5000 · 1.23.456 · 1,234,567 · teks lain;
+     * juga nomor yang bukan jumlah: 082177253337 (berawalan 0) dan NIP/NIK (deret > 15 angka).
      * "-" atau "—" sendirian dibiarkan (tanda kosong).
      */
     public static function formatNumber(string $v): ?string
@@ -589,6 +590,10 @@ class PageBlocks
         $s = preg_replace('/\s+/', '', $s);
         $s = preg_replace('/(,-+|,—|\.-+|,)$/u', '', $s);
         if (! preg_match('/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,4}))?$/', $s, $m)) {
+            return null;
+        }
+        // bukan jumlah uang: nomor berawalan 0 (telepon 0821…) atau deret angka panjang (NIP 18 digit, NIK)
+        if (preg_match('/^0\d/', $m[1]) || (strlen($m[1]) > 15 && ! str_contains($m[1], '.'))) {
             return null;
         }
         $int = ltrim(str_replace('.', '', $m[1]), '0');

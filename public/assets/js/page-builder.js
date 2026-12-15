@@ -249,6 +249,7 @@
             if (/^[-−]/.test(s)) { neg = true; s = s.slice(1).trim(); }
             s = s.replace(/^rp\.?\s*/i, '').replace(/\s+/g, '').replace(/(,-+|,—|\.-+|,)$/, '');
             if (!(m = s.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,4}))?$/))) return null;
+            if (/^0\d/.test(m[1]) || (m[1].length > 15 && m[1].indexOf('.') < 0)) return null; // telepon 0821…, NIP/NIK
             const int = m[1].replace(/\./g, '').replace(/^0+/, '') || '0';
             const dec = (m[2] || '').replace(/0+$/, '');
             const out = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '');
@@ -262,7 +263,7 @@
             const v = inp.value.trim();
             const ok = v === '' || fmtNum(v) !== null;
             inp.classList.toggle('is-invalid', !ok);
-            inp.title = ok ? '' : 'Angka tidak valid — periksa titik dan jumlah angka nol, mis. 26.762.500';
+            inp.title = ok ? '' : 'Angka tidak valid — periksa titik dan jumlah angka nol, mis. 26.762.500. NIP/NIK/telepon: pilih jenis kolom Teks';
         }
 
         function pasteInto(r0, c0, text) {
