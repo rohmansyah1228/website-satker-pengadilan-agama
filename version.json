@@ -1,9 +1,20 @@
 {
-  "build": 58,
+  "build": 59,
   "version": "2026-12-15",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 59,
+      "name": "2.3.3",
+      "version": "2026-12-15",
+      "notes": "Struktur organisasi SIMTEPA: bagan terakhir tetap dipakai bila halaman bagan SIMTEPA gagal diambil; batas waktu 30 detik; coba ulang otomatis tiap 30 menit selama bagan belum ada; tampilan sementara daftar pejabat dan pegawai beserta keterangan untuk admin; FAQ Panduan.",
+      "files": [
+        "app/Libraries/SimtepaStructure.php",
+        "app/Views/admin/guide.php",
+        "app/Views/site/page_blocks/simtepa.php"
+      ]
+    },
     {
       "build": 58,
       "name": "2.3.2",
@@ -1000,5 +1011,5 @@
       ]
     }
   ],
-  "name": "2.3.2"
+  "name": "2.3.3"
 }
