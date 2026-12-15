@@ -269,6 +269,8 @@ class PageBlocks
                             'year'    => $year,
                             'heading' => $this->str($b['heading'] ?? '', 200),
                             'open'    => isset(self::OPEN_MODES[$b['open'] ?? '']) ? $b['open'] : 'popup',
+                            // kartu (bawaan) atau tabel: bulan ke bawah, satu kolom tombol "Lihat" per baris
+                            'layout'  => ($b['layout'] ?? '') === 'table' ? 'table' : 'cards',
                             'rows'    => $rows,
                         ];
                         break;

@@ -650,11 +650,14 @@
             year: parseInt(d.year, 10) || new Date().getFullYear(),
             heading: d.heading || '',
             open: d.open || 'popup',
+            layout: d.layout === 'table' ? 'table' : 'cards',
             rows: (d.rows && d.rows.length ? d.rows : [blank()]).map((r) => ({ label: r.label || '', links: Array.from({ length: 12 }, (_, i) => ((r.links || [])[i] || '')) }))
         };
         const year = h('input', { type: 'number', class: 'form-control form-control-sm', min: 2000, max: 2100, value: st.year });
         const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, value: st.heading });
         const open = select({ popup: 'Tampilkan di halaman ini (popup)', tab: 'Buka di tab baru', same: 'Pindah ke halaman tujuan' }, st.open);
+        const layout = select({ cards: 'Kartu per bulan', table: 'Tabel (bulan ke bawah)' }, st.layout);
+        layout.addEventListener('change', () => { st.layout = layout.value; dirty = true; });
         const rowsBox = h('div', { class: 'pb-monthly-rows' });
         const count = h('span', { class: 'badge text-bg-light border' });
         const setPh = () => { heading.placeholder = 'Kosongkan = "Arsip Terjadwal ' + st.year + '"'; };
@@ -709,8 +712,9 @@
         const body = h('div', {},
             h('div', { class: 'row g-2' },
                 h('div', { class: 'col-6 col-md-2' }, field('Tahun', year)),
-                h('div', { class: 'col-12 col-md-6 order-md-0' }, field('Label (opsional)', heading)),
-                h('div', { class: 'col-6 col-md-4' }, field('Saat bulan diklik', open))),
+                h('div', { class: 'col-12 col-md-4 order-md-0' }, field('Label (opsional)', heading)),
+                h('div', { class: 'col-6 col-md-3' }, field('Tampilan', layout)),
+                h('div', { class: 'col-6 col-md-3' }, field('Saat bulan diklik', open))),
             h('div', { class: 'd-flex justify-content-between align-items-center mb-1' }, h('span', { class: 'small fw-semibold', text: 'Baris & tautan dokumen per bulan' }), count),
             rowsBox,
             h('div', { class: 'd-flex flex-wrap align-items-center gap-2' }, addRow,
@@ -718,7 +722,7 @@
         setPh();
         render();
         const el = shell('monthly', body, {
-            get: () => ({ type: 'monthly', year: st.year, heading: st.heading, open: st.open, rows: st.rows }),
+            get: () => ({ type: 'monthly', year: st.year, heading: st.heading, open: st.open, layout: st.layout, rows: st.rows }),
             summary: () => (st.heading || 'Arsip Terjadwal') + ' ' + st.year + (st.rows.some((r) => r.label) ? ' · ' + st.rows.map((r) => r.label).filter(Boolean).join(', ') : '')
         });
         el._focus = () => { const f = rowsBox.querySelector('input'); f && f.focus(); };

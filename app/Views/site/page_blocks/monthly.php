@@ -18,6 +18,42 @@ $label = $b['heading'] !== '' ? $b['heading'] : 'Arsip Terjadwal ' . $b['year'];
         </div>
         <span class="monthly-archive__count"><?= $done ?> / <?= $total ?> Bulan Terpublikasi</span>
     </header>
+    <?php if (($b['layout'] ?? 'cards') === 'table'): ?>
+    <div class="monthly-archive__body monthly-archive__body--table">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 monthly-table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="text-center monthly-table__no">No.</th>
+                        <th scope="col">Bulan</th>
+                        <?php foreach ($b['rows'] as $r): ?><th scope="col" class="text-center"><?= esc($r['label'] !== '' ? $r['label'] : 'Dokumen') ?></th><?php endforeach ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach (PageBlocks::MONTHS as $m => $name): ?>
+                        <tr>
+                            <td class="text-center"><?= $m ?>.</td>
+                            <th scope="row" class="fw-normal"><?= $name ?></th>
+                            <?php foreach ($b['rows'] as $r):
+                                $u     = (string) ($r['links'][$m - 1] ?? '');
+                                $title = trim($r['label'] . ' ' . $name . ' ' . $b['year']); ?>
+                                <td class="text-center<?= $u !== '' ? ' text-nowrap' : '' ?>">
+                                    <?php if ($u !== ''):
+                                        $href = PageBlocks::href($u);
+                                        $pv   = $open === 'popup' ? (PageBlocks::previewUrl($href) ?? $href) : null; ?>
+                                        <a class="btn btn-sm btn-pa-primary page-link-btn" href="<?= esc(safe_href($href), 'attr') ?>"<?= $pv ? ' data-preview="' . esc($pv, 'attr') . '"' : '' ?><?= $open === 'same' ? '' : ' target="_blank" rel="noopener noreferrer"' ?> data-preview-title="<?= esc($title, 'attr') ?>" aria-label="Lihat <?= esc($title, 'attr') ?>"><i class="bi bi-eye" aria-hidden="true"></i> Lihat</a>
+                                    <?php else: ?>
+                                        <span class="monthly-table__wait">Menunggu publikasi</span>
+                                    <?php endif ?>
+                                </td>
+                            <?php endforeach ?>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php else: ?>
     <div class="monthly-archive__body">
         <?php foreach ($b['rows'] as $r): ?>
             <?php if ($r['label'] !== ''): ?><h2 class="monthly-archive__row"><?= esc($r['label']) ?></h2><?php endif ?>
@@ -44,4 +80,5 @@ $label = $b['heading'] !== '' ? $b['heading'] : 'Arsip Terjadwal ' . $b['year'];
             </ul>
         <?php endforeach ?>
     </div>
+    <?php endif ?>
 </section>

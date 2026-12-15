@@ -220,6 +220,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <ol>
         <li>Pada <em>Konten Tambahan Halaman</em> klik <strong>Arsip Bulanan</strong>.</li>
         <li>Isi <strong>Tahun</strong>. Label boleh dikosongkan (tampil <em>Arsip Terjadwal 2026</em>).</li>
+        <li><strong>Tampilan</strong>: <em>Kartu per bulan</em> (bawaan) atau <em>Tabel (bulan ke bawah)</em> — Januari–Desember tersusun ke bawah dan setiap baris (mis. Sudah Diserahkan, Belum Diserahkan) menjadi kolom berisi tombol <em>Lihat</em>. Data tidak berubah saat tampilan diganti.</li>
         <li>Isi nama baris, mis. <strong>SERAPAN 01</strong>, lalu tautan dokumen (Google Drive) di kotak bulannya. Klik <strong>+ Tambah baris</strong> untuk SERAPAN 04 dan seterusnya.</li>
         <li>Banyak tautan sekaligus: salin satu kolom tautan dari Excel (Januari–Desember), lalu tempel di kotak <em>Januari</em>; tautan terisi berurutan ke bulan berikutnya.</li>
         <li>Untuk tahun berikutnya, klik <strong>Gandakan</strong> pada blok, ganti tahunnya, lalu kosongkan tautannya.</li>
