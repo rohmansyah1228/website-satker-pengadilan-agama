@@ -1,9 +1,26 @@
 {
-  "build": 56,
-  "version": "2026-12-10",
+  "build": 57,
+  "version": "2026-12-15",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 57,
+      "name": "2.3.1",
+      "version": "2026-12-15",
+      "notes": "Blok Tabel: kolom Angka / Rupiah (format 32.676.000, rata kanan, salah ketik ditolak; Nihil & format Excel Inggris diterima; NIP/telepon tetap teks) dan keterangan di bawah judul; Arsip Bulanan: pilihan tampilan Tabel (bulan ke bawah); Beranda: Jadwal Sidang Hari Ini dibatasi tingginya, bisa digulir dan bergulir otomatis dengan tombol Jeda",
+      "files": [
+        "app/Libraries/PageBlocks.php",
+        "app/Views/admin/guide.php",
+        "app/Views/site/blocks/hearings.php",
+        "app/Views/site/page_blocks/monthly.php",
+        "app/Views/site/page_blocks/table.php",
+        "public/assets/css/admin.css",
+        "public/assets/css/site.css",
+        "public/assets/js/page-builder.js",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 56,
       "name": "2.2.9",
@@ -965,5 +982,5 @@
       ]
     }
   ],
-  "name": "2.2.9"
+  "name": "2.3.1"
 }
