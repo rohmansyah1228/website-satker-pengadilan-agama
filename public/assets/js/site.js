@@ -628,4 +628,43 @@
         const mark = (img) => { if (zoomable(img) && !linkedAway(img)) { img.classList.add('zoomable'); const s = img.closest('.carousel-item.has-img'); if (s) s.classList.add('zoomable'); } };
         main && main.querySelectorAll('img').forEach((img) => (img.complete ? mark(img) : img.addEventListener('load', () => mark(img), { once: true })));
     }
+
+    // ---------------------------------------------------------------- jadwal sidang beranda: gulir otomatis pelan
+    // Berhenti saat kursor di atas tabel, tabel disentuh/difokus, tab tidak terlihat, atau tombol Jeda ditekan.
+    // Tidak berjalan bila pengguna memilih "kurangi gerakan" di perangkatnya.
+    (function () {
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.querySelectorAll('.hearing-scroll[data-autoscroll]').forEach((box) => {
+            const btn = box.parentElement.querySelector('.hearing-scroll-toggle');
+            if (reduce || box.scrollHeight - box.clientHeight < 40) return;
+            let paused = false, hold = false, wait = 2500, last = 0, pos = box.scrollTop;
+            const setBtn = () => {
+                if (!btn) return;
+                btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                btn.querySelector('i').className = 'bi ' + (paused ? 'bi-play-fill' : 'bi-pause-fill');
+                btn.querySelector('span').textContent = paused ? 'Putar' : 'Jeda';
+                btn.setAttribute('aria-label', paused ? 'Putar gulir otomatis jadwal sidang' : 'Jeda gulir otomatis jadwal sidang');
+            };
+            if (btn) { btn.hidden = false; setBtn(); btn.addEventListener('click', () => { paused = !paused; wait = 600; setBtn(); }); }
+            const stop = () => { hold = true; };
+            const go = () => { hold = false; wait = 1500; pos = box.scrollTop; };
+            box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', go);
+            box.addEventListener('focusin', stop); box.addEventListener('focusout', go);
+            box.addEventListener('touchstart', () => { paused = true; setBtn(); }, { passive: true });
+            box.addEventListener('wheel', () => { pos = box.scrollTop; }, { passive: true });
+            const step = (t) => {
+                const dt = last ? Math.min(t - last, 100) : 0; last = t;
+                if (!paused && !hold && !document.hidden && box.isConnected) {
+                    if (wait > 0) wait -= dt;
+                    else {
+                        const max = box.scrollHeight - box.clientHeight;
+                        if (pos >= max - 1) { box.scrollTo({ top: 0, behavior: 'smooth' }); pos = 0; wait = 3000; }
+                        else { pos = Math.min(max, pos + dt * 0.02); box.scrollTop = pos; } // ±20 px/detik
+                    }
+                }
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        });
+    })();
 })();

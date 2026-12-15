@@ -987,12 +987,12 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 }
 
 /* Jadwal sidang di beranda: di HP tinggi dibatasi & bisa digulir, judul kolom tetap terlihat */
-.hearing-scroll-hint { display: none; }
-@media (max-width: 767.98px) {
-    .hearing-scroll { max-height: 22rem; overflow: auto; border: 1px solid #e3ebe7; border-radius: .5rem; -webkit-overflow-scrolling: touch; }
-    .hearing-scroll thead th { position: sticky; top: 0; z-index: 1; }
-    .hearing-scroll-hint { display: inline; }
-}
+.hearing-scroll { max-height: 26rem; overflow: auto; border: 1px solid #e3ebe7; border-radius: .5rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.hearing-scroll thead th { position: sticky; top: 0; z-index: 1; }
+.hearing-scroll:focus-visible { outline: 3px solid var(--pa-secondary); outline-offset: 2px; }
+.hearing-scroll-toggle { --bs-btn-padding-y: .15rem; --bs-btn-font-size: .8rem; }
+@media (max-width: 767.98px) { .hearing-scroll { max-height: 22rem; } }
+@media print { .hearing-scroll { max-height: none; overflow: visible; } .hearing-scroll-toggle { display: none; } }
 
 /* Judul kartu berita — ukuran & batas baris dari Pengaturan → Tampilan */
 .post-card__title { line-height: 1.3; overflow-wrap: anywhere; }
