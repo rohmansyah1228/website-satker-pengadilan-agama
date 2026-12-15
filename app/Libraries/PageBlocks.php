@@ -566,7 +566,7 @@ class PageBlocks
     /** Hanya http(s) atau jalur lokal "/…". "www.contoh.go.id" dilengkapi https://. */
     /**
      * Rapikan isi kolom "Angka / Rupiah" menjadi format Indonesia (titik ribuan, koma desimal).
-     * Diterima: 32676000 · 32.676.000 · 32.676.000,- · 31.044.500, · Rp 32.676.000,00 · -1.500 · (1.500) · 12,5
+     * Diterima: 32676000 · 32.676.000 · 32.676.000,- · 31.044.500, · 1,500,000 (Excel Inggris) · Nihil · Rp 32.676.000,00 · -1.500 · (1.500) · 12,5
      * Ditolak (null) agar salah ketik ketahuan: 26.762.5000 · 1.23.456 · 1,234,567 · teks lain;
      * juga nomor yang bukan jumlah: 082177253337 (berawalan 0) dan NIP/NIK (deret > 15 angka).
      * "-" atau "—" sendirian dibiarkan (tanda kosong).
@@ -576,6 +576,10 @@ class PageBlocks
         $s = trim(str_replace("\u{00A0}", ' ', $v));
         if ($s === '-' || $s === '—' || $s === '–') {
             return '—';
+        }
+        // kata yang lazim di laporan keuangan pengadilan: dibiarkan sebagai kata (bukan salah ketik)
+        if (preg_match('/^(nihil|nil|kosong|tidak ada)$/i', $s)) {
+            return mb_convert_case(mb_strtolower($s), MB_CASE_TITLE);
         }
         $neg = false;
         if (preg_match('/^\((.*)\)$/u', $s, $m)) {
@@ -589,11 +593,19 @@ class PageBlocks
         $s = preg_replace('/^rp\.?\s*/i', '', $s);
         $s = preg_replace('/\s+/', '', $s);
         $s = preg_replace('/(,-+|,—|\.-+|,)$/u', '', $s);
+        // format Excel berbahasa Inggris dengan ≥ 2 pemisah ribuan (tidak ambigu): 1,500,000 · 12,345,678.50
+        if (preg_match('/^\d{1,3}(?:,\d{3}){2,}(?:\.\d{1,4})?$/', $s)) {
+            $s = strtr($s, [',' => '.', '.' => ',']);
+        }
         if (! preg_match('/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,4}))?$/', $s, $m)) {
             return null;
         }
         // bukan jumlah uang: nomor berawalan 0 (telepon 0821…) atau deret angka panjang (NIP 18 digit, NIK)
         if (preg_match('/^0\d/', $m[1]) || (strlen($m[1]) > 15 && ! str_contains($m[1], '.'))) {
+            return null;
+        }
+        // ambigu: "1,500" bisa 1,5 (Indonesia) atau 1500 (Excel Inggris) — biar admin yang memastikan
+        if (strlen($m[2] ?? '') === 3 && ! str_contains($m[1], '.')) {
             return null;
         }
         $int = ltrim(str_replace('.', '', $m[1]), '0');

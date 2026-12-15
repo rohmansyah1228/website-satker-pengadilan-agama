@@ -244,12 +244,15 @@
         function fmtNum(v) {
             let s = String(v).replace(/\u00a0/g, ' ').trim();
             if (/^[-—–]$/.test(s)) return '—';
+            if (/^(nihil|nil|kosong|tidak ada)$/i.test(s)) return s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
             let neg = false, m;
             if ((m = s.match(/^\((.*)\)$/))) { neg = true; s = m[1].trim(); }
             if (/^[-−]/.test(s)) { neg = true; s = s.slice(1).trim(); }
             s = s.replace(/^rp\.?\s*/i, '').replace(/\s+/g, '').replace(/(,-+|,—|\.-+|,)$/, '');
+            if (/^\d{1,3}(?:,\d{3}){2,}(?:\.\d{1,4})?$/.test(s)) s = s.replace(/[.,]/g, (c) => (c === ',' ? '.' : ',')); // 1,500,000 (Excel Inggris)
             if (!(m = s.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,4}))?$/))) return null;
             if (/^0\d/.test(m[1]) || (m[1].length > 15 && m[1].indexOf('.') < 0)) return null; // telepon 0821…, NIP/NIK
+            if ((m[2] || '').length === 3 && m[1].indexOf('.') < 0) return null; // 1,500: 1,5 atau 1500? biar admin memastikan
             const int = m[1].replace(/\./g, '').replace(/^0+/, '') || '0';
             const dec = (m[2] || '').replace(/0+$/, '');
             const out = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '');

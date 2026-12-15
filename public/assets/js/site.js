@@ -630,14 +630,16 @@
     }
 
     // ---------------------------------------------------------------- jadwal sidang beranda: gulir otomatis pelan
-    // Berhenti saat kursor di atas tabel, tabel disentuh/difokus, tab tidak terlihat, atau tombol Jeda ditekan.
-    // Tidak berjalan bila pengguna memilih "kurangi gerakan" di perangkatnya.
+    // Hanya berjalan selama tabel terlihat di layar (mulai dari atas saat pertama terlihat) dan isinya memang
+    // lebih panjang dari kotaknya — dicek ulang setiap kali terlihat, mis. tabel yang disembunyikan di HP lalu
+    // tampil setelah layar diputar. Berhenti saat kursor di atas tabel, tabel disentuh/difokus, tab tidak
+    // terlihat, atau tombol Jeda ditekan. Tidak berjalan bila pengguna memilih "kurangi gerakan".
     (function () {
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !('IntersectionObserver' in window)) return;
         document.querySelectorAll('.hearing-scroll[data-autoscroll]').forEach((box) => {
             const btn = box.parentElement.querySelector('.hearing-scroll-toggle');
-            if (reduce || box.scrollHeight - box.clientHeight < 40) return;
-            let paused = false, hold = false, wait = 2500, last = 0, pos = box.scrollTop;
+            let paused = false, hold = false, wait = 2500, last = 0, pos = 0, seen = false, raf = 0;
             const setBtn = () => {
                 if (!btn) return;
                 btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
@@ -645,16 +647,17 @@
                 btn.querySelector('span').textContent = paused ? 'Putar' : 'Jeda';
                 btn.setAttribute('aria-label', paused ? 'Putar gulir otomatis jadwal sidang' : 'Jeda gulir otomatis jadwal sidang');
             };
-            if (btn) { btn.hidden = false; setBtn(); btn.addEventListener('click', () => { paused = !paused; wait = 600; setBtn(); }); }
-            const stop = () => { hold = true; };
-            const go = () => { hold = false; wait = 1500; pos = box.scrollTop; };
-            box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', go);
-            box.addEventListener('focusin', stop); box.addEventListener('focusout', go);
+            const long = () => box.scrollHeight - box.clientHeight >= 40;
+            if (btn) btn.addEventListener('click', () => { paused = !paused; wait = 600; pos = box.scrollTop; setBtn(); });
+            box.addEventListener('mouseenter', () => { hold = true; });
+            box.addEventListener('mouseleave', () => { hold = false; wait = 1500; pos = box.scrollTop; });
+            box.addEventListener('focusin', () => { hold = true; });
+            box.addEventListener('focusout', () => { hold = false; wait = 1500; pos = box.scrollTop; });
             box.addEventListener('touchstart', () => { paused = true; setBtn(); }, { passive: true });
             box.addEventListener('wheel', () => { pos = box.scrollTop; }, { passive: true });
             const step = (t) => {
                 const dt = last ? Math.min(t - last, 100) : 0; last = t;
-                if (!paused && !hold && !document.hidden && box.isConnected) {
+                if (!paused && !hold && !document.hidden) {
                     if (wait > 0) wait -= dt;
                     else {
                         const max = box.scrollHeight - box.clientHeight;
@@ -662,9 +665,17 @@
                         else { pos = Math.min(max, pos + dt * 0.02); box.scrollTop = pos; } // ±20 px/detik
                     }
                 }
-                requestAnimationFrame(step);
+                raf = requestAnimationFrame(step);
             };
-            requestAnimationFrame(step);
+            new IntersectionObserver((entries) => {
+                const e = entries[entries.length - 1];
+                cancelAnimationFrame(raf); raf = 0; last = 0;
+                if (!e.isIntersecting || !long()) return;
+                if (btn && btn.hidden) { btn.hidden = false; setBtn(); }
+                if (!seen) { seen = true; box.scrollTop = 0; wait = 2500; }
+                pos = box.scrollTop;
+                raf = requestAnimationFrame(step);
+            }, { threshold: 0.3 }).observe(box);
         });
     })();
 })();
