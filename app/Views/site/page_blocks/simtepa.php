@@ -103,7 +103,22 @@ foreach ($people as $id => $p) {
 ?>
 <div class="page-block org-block mb-4<?= $full ? ' org-block--full' : '' ?>" id="<?= $uid ?>">
     <?php if (($b['heading'] ?? '') !== ''): ?><h2 class="h5 fw-bold text-pa-primary mb-3"><?= esc($b['heading']) ?></h2><?php endif ?>
-    <?php $isCards = ($b['view'] ?? 'bagan') === 'kartu'; ?>
+    <?php
+    $isCards = ($b['view'] ?? 'bagan') === 'kartu';
+    // bagan belum/tidak bisa diambil tetapi data pegawai ada: tampilkan daftar pegawai sementara, bukan kotak kosong
+    $chartFallback = ! $isCards && $data && ! $root && $people;
+    if ($chartFallback) {
+        $isCards     = true;
+        $b['groups'] = array_keys(SimtepaStructure::GROUPS);
+    }
+    ?>
+    <?php if ($chartFallback): ?>
+        <div class="alert alert-light border small">
+            <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i> Bagan struktur organisasi sedang tidak dapat diambil dari SIMTEPA; sementara ditampilkan daftar pejabat dan pegawai. Bagan juga dapat
+            <a href="<?= esc($b['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="text-pa-primary fw-semibold">dilihat di SIMTEPA</a>.
+            <?php if (admin_user() && $res['error'] !== ''): ?><div class="text-danger mt-1">Keterangan untuk admin: <?= esc($res['error']) ?> — dicoba ulang otomatis setiap 30 menit.</div><?php endif ?>
+        </div>
+    <?php endif ?>
     <?php if (! $data): ?>
         <div class="alert alert-light border small mb-0">
             <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i> <?= $isCards ? 'Data pejabat dan pegawai' : 'Bagan struktur organisasi' ?> sedang tidak dapat dimuat dari SIMTEPA. Silakan coba beberapa saat lagi atau

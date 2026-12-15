@@ -95,7 +95,8 @@ class SimtepaStructure
                 $this->deadline = null;
             }
             $this->later($code); // foto
-        } elseif ($now - (int) ($data['fetched_at'] ?? 0) >= self::REFRESH && $now - (int) ($state['failed_at'] ?? 0) >= self::RETRY) {
+        } elseif (($now - (int) ($data['fetched_at'] ?? 0) >= self::REFRESH || empty($data['tree'])) && $now - (int) ($state['failed_at'] ?? 0) >= self::RETRY) {
+            // data lama, atau bagan belum/tidak terambil (data pegawai saja): ambil ulang di latar belakang
             $this->later($code);
         } elseif ($this->missingPhotos($data) && $now - (int) ($state['photos_at'] ?? 0) >= 3600) {
             // foto yang belum tersalin dicoba lagi paling sering sejam sekali (foto yang hilang di Badilag tidak dicoba terus)
@@ -103,7 +104,7 @@ class SimtepaStructure
             $this->later($code, false);
         }
 
-        return ['data' => $data, 'error' => ''];
+        return ['data' => $data, 'error' => empty($data['tree']) ? (string) ($state['error'] ?? '') : ''];
     }
 
     /** Ambil ulang dari SIMTEPA dan simpan. $photos: sekaligus salin foto. */
@@ -121,11 +122,33 @@ class SimtepaStructure
         }
         try {
             $data = $this->build($code);
+            $treeErr = (string) ($data['tree_error'] ?? '');
+            unset($data['tree_error']);
+            if (empty($data['tree'])) {
+                // halaman bagan gagal diambil tetapi data pegawai berhasil: bagan terakhir yang baik tetap dipakai
+                $old = $this->read($code);
+                if (! empty($old['tree'])) {
+                    $data['tree']    = $old['tree'];
+                    $data['legal']   = $data['legal'] ?: ($old['legal'] ?? '');
+                    $data['tree_at'] = (int) ($old['tree_at'] ?? $old['fetched_at'] ?? 0);
+                    foreach ($old['people'] ?? [] as $id => $p) {
+                        $data['people'][$id] ??= $p; // orang di bagan lama yang tidak ada di data profil
+                    }
+                }
+            } else {
+                $data['tree_at'] = $data['fetched_at'];
+            }
             if ($photos) {
                 $this->copyPhotos($data);
             }
             $this->write($this->path($code), (string) json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-            $this->saveState($code, ['failed_at' => 0, 'error' => '']);
+            if ($treeErr !== '') {
+                // dicoba lagi setelah RETRY; data pegawai tetap diperbarui
+                $this->saveState($code, ['failed_at' => time(), 'error' => mb_substr('Bagan: ' . $treeErr, 0, 300)]);
+                log_message('warning', 'Bagan SIMTEPA (halaman struktur) gagal diambil (' . $code . '): ' . $treeErr);
+            } else {
+                $this->saveState($code, ['failed_at' => 0, 'error' => '']);
+            }
             cache()->delete('simtepa_struktur_' . $code);
 
             return $data;
@@ -147,8 +170,11 @@ class SimtepaStructure
         $parsed   = ['legal' => '', 'tree' => null, 'people' => []];
         $treeErr  = '';
         try {
-            [$html] = $this->fetch(self::sourceUrl($code));
+            [$html] = $this->fetch(self::sourceUrl($code), 3145728, 30); // halaman bagan lebih berat: beri waktu lebih lama
             $parsed = $this->parseStructure($html);
+            if (! $parsed['tree']) {
+                $treeErr = 'susunan halaman struktur SIMTEPA tidak dikenali';
+            }
         } catch (\Throwable $e) {
             $treeErr = $e->getMessage();
         }
@@ -216,6 +242,7 @@ class SimtepaStructure
             'legal'      => $parsed['legal'],
             'tree'       => $parsed['tree'],
             'people'     => $people,
+            'tree_error' => $treeErr,
         ];
     }
 
@@ -695,15 +722,15 @@ class SimtepaStructure
     }
 
     /** @return array{0:string,1:string,2:array} */
-    private function fetch(string $url, int $max = 3145728): array
+    private function fetch(string $url, int $max = 3145728, int $limit = 15): array
     {
-        $timeout = 15;
+        $timeout = $limit;
         if ($this->deadline !== null) {
             $left = $this->deadline - microtime(true);
             if ($left < 2) {
                 throw new RuntimeException('SIMTEPA terlalu lama merespons (batas waktu habis).');
             }
-            $timeout = (int) min(15, floor($left));
+            $timeout = (int) min($limit, floor($left));
         }
         if (self::$fetcher) {
             return (self::$fetcher)($url);
