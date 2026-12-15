@@ -39,6 +39,8 @@ class PageBlocks
 
     public const MONTHS = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     public const MAX_MONTHLY_ROWS = 20;
+    /** Nama template tabel di editor (page-builder.js TABLE_TEMPLATES) — hanya untuk label editor. */
+    public const TABLE_TEMPLATES = ['keuangan', 'anggaran', 'perkara', 'bulanan', 'tahunan', 'daftar'];
 
     public const MAX_BLOCKS = 60;
     public const MAX_COLS   = 12;
@@ -141,7 +143,7 @@ class PageBlocks
                             'heading'  => $this->str($b['heading'] ?? '', 200),
                             'note'     => $this->str($b['note'] ?? '', 200),
                             // nama template asal (hanya untuk label di editor)
-                            'template' => preg_match('/^[a-z]{1,20}$/', (string) (is_string($b['template'] ?? null) ? $b['template'] : '')) ? $b['template'] : '',
+                            'template' => in_array($b['template'] ?? null, self::TABLE_TEMPLATES, true) ? $b['template'] : '',
                             'numbered' => ! empty($b['numbered']),
                             'cols'     => $cols,
                             'rows'     => $rows,

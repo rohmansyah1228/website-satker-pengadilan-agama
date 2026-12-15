@@ -203,7 +203,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <ul>
         <li><strong>Tambah blok di atas</strong> → blok baru paling atas; <strong>Tambah blok di bawah</strong> → paling bawah.</li>
         <li>Kepala blok: <strong>↑ ↓</strong> pindah, <strong>+</strong> sisip di bawahnya, gandakan, ciutkan, hapus; atau seret ikon ⠿.</li>
-        <li>Di sebelah nama blok tampil <strong>label hijau</strong> berisi tampilan yang sedang dipakai, mis. <em>Tampilan: Tabel</em> (Arsip Bulanan) atau <em>Rekap keuangan perkara bulanan · Angka ×4</em> (Tabel) — terlihat tanpa membuka blok.</li>
+        <li>Di sebelah nama blok tampil <strong>label hijau</strong> berisi tampilan yang sedang dipakai, mis. <em>Tampilan: Tabel</em> (Arsip Bulanan), <em>Tampilan: Bagan</em> (SIMTEPA), atau <em>Rekap keuangan perkara bulanan · Angka ×4</em> (Tabel; berubah menjadi <em>Tabel bebas</em> bila susunan kolomnya diubah) — terlihat tanpa membuka blok.</li>
         <li>Bila satu blok rusak (mis. isinya tidak lengkap), halaman tetap tampil; hanya blok itu yang dilewati.</li>
     </ul>
     <h3>Blok Teks</h3>
@@ -400,9 +400,10 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <div class="table-responsive"><table class="table table-sm align-middle">
         <thead><tr><th>Tampilan gambar</th><th>Cara tampil</th><th>Ukuran disarankan</th></tr></thead>
         <tbody>
+            <tr><td>Otomatis (bawaan)</td><td>Dipilihkan dari bentuk gambar: ± 1600 × 700 menjadi Foto latar; spanduk yang jauh lebih lebar atau poster tegak/persegi ditampilkan Utuh</td><td>—</td></tr>
             <tr><td>Foto latar</td><td>Memenuhi seluruh slide, judul di atasnya. <strong>Tepi gambar bisa terpotong</strong> karena bentuk layar berbeda-beda (komputer ± 3,2 : 1, HP 4 : 3).</td><td>1600 × 700 px, foto <strong>tanpa tulisan</strong>; objek penting di tengah (sisakan ± 5% atas-bawah dan 10% kiri-kanan)</td></tr>
             <tr><td>Gambar di samping</td><td>Gambar di sisi kanan, judul di kiri</td><td>1200 × 800 px, boleh bertulisan</td></tr>
-            <tr><td>Utuh (poster/spanduk)</td><td>Seluruh gambar tampil <strong>tanpa terpotong</strong>; sisa ruang diisi latar buram dari gambar yang sama</td><td><strong>1920 × 600 px</strong> (paling pas di komputer) atau 1600 × 700 px</td></tr>
+            <tr><td>Utuh (poster/spanduk)</td><td>Seluruh gambar tampil <strong>tanpa terpotong</strong>; sisa ruang diisi latar buram dari gambar yang sama</td><td><strong>1600 × 500 px</strong> (perbandingan 3,2 : 1, paling pas di komputer; 1920 × 600 juga boleh, dikecilkan otomatis) atau 1600 × 700 px</td></tr>
             <tr><td>Gambar khusus HP</td><td>Dipakai di HP; kotak slide mengikuti bentuk gambar ini sehingga tampil penuh</td><td>1080 × 810 px atau 1080 × 1080 px</td></tr>
         </tbody>
     </table></div>
@@ -734,7 +735,7 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
             ['Pemeriksaan Keamanan menandai berkas yang saya ubah sendiri', 'Bila perubahan disengaja (mis. teknisi menyesuaikan berkas konfigurasi), klik <strong>Aman</strong>. Ingat: Update Website berikutnya bisa menimpa berkas tersebut.'],
             ['Muncul "Website ini membutuhkan PHP 8.2 atau lebih baru" padahal sudah memilih PHP 8.2', 'Pastikan yang diubah di cPanel → MultiPHP Manager adalah <strong>domain/subdomain website ini</strong> (subdomain punya pengaturan sendiri), lalu tekan <strong>Ctrl+F5</strong> atau buka di jendela penyamaran — halaman galat lama sering tersimpan di browser/jaringan kantor. Bila hosting memakai CloudLinux, cek juga menu <em>Select PHP Version</em>.'],
             ['Alamat website memuat /public atau subdomain SIPP ikut berubah', 'Lihat catatan di <a href="#pemasangan">bab 2 — Di hosting</a>: batasi pengalihan di <code>.htaccess</code> hanya untuk domain utama, atau arahkan Document Root domain ke folder <code>public/</code>.'],
-            ['Gambar slider terpotong', 'Tampilan <em>Foto latar</em> memang memotong tepi gambar agar slide penuh. Untuk spanduk bertulisan pilih tampilan <strong>Utuh</strong> (1920 × 600 px) dan tambahkan Gambar khusus HP (1080 × 810 px). Lihat <a href="#slider">bab 9</a>.'],
+            ['Gambar slider terpotong', 'Tampilan <em>Foto latar</em> memang memotong tepi gambar agar slide penuh. Untuk spanduk bertulisan pilih tampilan <strong>Utuh</strong> (1600 × 500 px) dan tambahkan Gambar khusus HP (1080 × 810 px). Lihat <a href="#slider">bab 9</a>.'],
             ['Tabel tidak bisa disimpan: "angka … tidak valid"', 'Ada sel di kolom Angka / Rupiah yang salah ketik (mis. <code>26.762.5000</code>) atau ragu-ragu (<code>1,500</code>). Betulkan angkanya, atau ubah jenis kolom menjadi Teks bila isinya memang bukan jumlah (NIP, nomor telepon, keterangan).'],
             ['Kartu Pintasan hanya 2 per baris', 'Atur <em>Kartu per baris</em> di tampilan Pintasan Layanan, perlebar kotak tampilannya, lalu tekan Ctrl+F5.'],
         ];

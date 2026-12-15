@@ -7,7 +7,7 @@
 $rows = [
     ['Foto latar', '1600 × 700', '42,3 × 18,5', 'Foto kegiatan/gedung <strong>tanpa tulisan</strong>. Bagian penting di tengah; sisi kiri tertutup judul.'],
     ['Gambar di samping', '1200 × 800', '31,8 × 21,2', 'Tangkapan layar aplikasi, ilustrasi, logo layanan. <strong>Boleh bertulisan</strong>.'],
-    ['Utuh (poster/spanduk)', '1920 × 600<br>atau 1600 × 700', '50,8 × 15,9<br>atau 42,3 × 18,5', 'Banner yang <strong>sudah berisi judul & tulisan</strong>; tampil utuh tanpa terpotong. 1920 × 600 paling pas di layar komputer. Kosongkan teks tombol agar tidak menutupi tulisan.'],
+    ['Utuh (poster/spanduk)', '1600 × 500<br>atau 1600 × 700', '42,3 × 13,2<br>atau 42,3 × 18,5', 'Banner yang <strong>sudah berisi judul & tulisan</strong>; tampil utuh tanpa terpotong. 1600 × 500 (3,2 : 1) paling pas di layar komputer; 1920 × 600 juga boleh (dikecilkan otomatis). Kosongkan teks tombol agar tidak menutupi tulisan.'],
     ['Gambar khusus HP', '1080 × 810<br>atau 1080 × 1080', '28,6 × 21,4<br>atau 28,6 × 28,6', 'Versi HP dari spanduk/infografis lebar agar tulisannya terbaca. Opsional.'],
 ];
 ?>

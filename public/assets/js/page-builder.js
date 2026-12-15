@@ -271,11 +271,15 @@
         }
     };
 
+    const isTpl = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(TABLE_TEMPLATES, k);
+    // label template hanya dipakai selama susunan kolom (jumlah & jenis) masih sama dengan templatenya
+    const tplMatches = (k, cols) => isTpl(k) && TABLE_TEMPLATES[k].cols.length === cols.length && TABLE_TEMPLATES[k].cols.every((c, i) => c.kind === cols[i].kind);
+
     function tableBlock(d) {
         const st = {
             heading: d.heading || '',
             note: d.note || '',
-            template: TABLE_TEMPLATES[d.template] ? d.template : '',
+            template: isTpl(d.template) ? d.template : '',
             numbered: d.numbered !== undefined ? !!d.numbered : true,
             cols: (d.cols && d.cols.length ? d.cols : [{ label: 'Uraian', kind: 'text' }, { label: 'Dokumen', kind: 'link', button: 'Lihat' }])
                 .map((c) => ({ label: c.label || '', kind: c.kind === 'link' || c.kind === 'number' ? c.kind : 'text', button: c.button || 'Lihat', open: c.open || 'popup', newtab: c.newtab !== false })),
@@ -471,12 +475,14 @@
             h('option', { value: '' }, 'Pilih template…'),
             ...Object.entries(TABLE_TEMPLATES).map(([k, v]) => h('option', { value: k }, v.label)));
         const tplHint = h('div', { class: 'form-text' });
+        tplHint.id = 'pbtpl' + nid();
+        tpl.setAttribute('aria-describedby', tplHint.id);
         tpl.addEventListener('change', () => {
-            const t = TABLE_TEMPLATES[tpl.value];
+            const t = isTpl(tpl.value) ? TABLE_TEMPLATES[tpl.value] : null;
             tplHint.textContent = t ? t.hint : '';
         });
         const applyTpl = () => {
-            const k = tpl.value, t = TABLE_TEMPLATES[k];
+            const k = tpl.value, t = isTpl(k) ? TABLE_TEMPLATES[k] : null;
             if (!t) { tpl.focus(); return; }
             const filled = st.rows.some((r) => r.some((v) => String(v || '').trim() !== ''));
             if (filled && !window.confirm('Ganti kolom dan isi tabel ini dengan template "' + t.label + '"? Isi tabel yang sekarang akan dihapus.')) return;
@@ -516,7 +522,7 @@
             pastePanel);
 
         el = shell('table', body, {
-            get: () => ({ type: 'table', heading: st.heading, note: st.note, template: st.template, numbered: st.numbered, cols: st.cols, rows: st.rows }),
+            get: () => ({ type: 'table', heading: st.heading, note: st.note, template: tplMatches(st.template, st.cols) ? st.template : '', numbered: st.numbered, cols: st.cols, rows: st.rows }),
             summary: () => (st.heading ? st.heading + ' · ' : '') + st.rows.length + ' baris × ' + st.cols.length + ' kolom',
             badge: () => {
                 const n = { number: 0, link: 0 };
@@ -524,7 +530,7 @@
                 const p = [];
                 if (n.number) p.push('Angka' + (n.number > 1 ? ' ×' + n.number : ''));
                 if (n.link) p.push('Tautan' + (n.link > 1 ? ' ×' + n.link : ''));
-                return (st.template ? TABLE_TEMPLATES[st.template].label : 'Tabel bebas') + (p.length ? ' · ' + p.join(', ') : '');
+                return (tplMatches(st.template, st.cols) ? TABLE_TEMPLATES[st.template].label : 'Tabel bebas') + (p.length ? ' · ' + p.join(', ') : '');
             }
         });
         render();
@@ -737,7 +743,8 @@
             get: () => ({ type: 'simtepa', url: st.url.trim(), heading: st.heading, view: st.view, groups: st.groups, show_fungsional: st.showF, show_pelaksana: st.showP, bg: st.bg, bg_src: st.bgSrc, bg_key: bgFile.files.length ? st.bgKey : '',
                 add_fungsional: st.addF.split('\n').map((x) => x.trim()).filter(Boolean), to_pelaksana: st.toP.split('\n').map((x) => x.trim()).filter(Boolean),
                 manual: st.manual.filter((m) => m.jabatan.trim()).map((m) => ({ group: m.group, group_label: m.group === 'lain' ? m.group_label.trim() : '', jabatan: m.jabatan.trim(), nama: m.nama.trim(), pangkat: m.pangkat.trim() })) }),
-            summary: () => (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan struktur') + (st.heading ? ' · ' + st.heading : '')
+            summary: () => (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan struktur') + (st.heading ? ' · ' + st.heading : ''),
+            badge: () => 'Tampilan: ' + (st.view === 'kartu' ? 'Kartu pegawai' : 'Bagan')
         });
         check();
         el._focus = () => url.focus();
