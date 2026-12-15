@@ -84,6 +84,8 @@
     function shell(type, body, api) {
         const t = cfg.types[type];
         const sum = h('span', { class: 'pb-sum text-secondary small text-truncate' });
+        // lencana kecil: tampilan / jenis kolom yang sedang dipakai blok ini (mis. "Tabel", "Angka / Rupiah ×4")
+        const badge = h('span', { class: 'pb-badge badge rounded-pill', hidden: true });
         const bodyWrap = h('div', { class: 'pb-body' }, body);
         const handle = h('button', { type: 'button', class: 'btn btn-sm pb-handle', title: 'Seret untuk memindah (atau pakai panah)', 'aria-label': 'Pindahkan blok ' + t.label }, icon('bi-grip-vertical'));
         const collapse = iconBtn('bi-chevron-up', 'Ciutkan/bentangkan', () => {
@@ -103,6 +105,7 @@
             h('div', { class: 'pb-head' },
                 handle,
                 h('span', { class: 'pb-type' }, icon(t.icon), ' ', h('strong', { text: t.label })),
+                badge,
                 sum,
                 h('div', { class: 'pb-tools' },
                     iconBtn('bi-arrow-up', 'Naikkan', () => move(el, -1)),
@@ -112,7 +115,12 @@
                     collapse,
                     iconBtn('bi-trash', 'Hapus blok', () => remove(el), 'btn-outline-danger'))),
             bodyWrap);
-        const refreshSum = () => { sum.textContent = api.summary ? api.summary() : ''; };
+        const refreshSum = () => {
+            sum.textContent = api.summary ? api.summary() : '';
+            const b = api.badge ? api.badge() : '';
+            badge.textContent = b; badge.hidden = !b;
+            badge.title = b ? 'Sedang dipakai: ' + b : '';
+        };
         el._pb = api;
         el._refresh = refreshSum;
 
@@ -215,10 +223,59 @@
         return rows.map((r) => r.map((v) => v.trim()));
     }
 
+    // Template tabel siap pakai (kolom + baris awal). Nama template hanya untuk lencana di editor.
+    const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const thisYear = () => new Date().getFullYear();
+    const TABLE_TEMPLATES = {
+        keuangan: {
+            label: 'Rekap keuangan perkara bulanan',
+            hint: 'Kolom: Bulan, Saldo Awal, Masuk, Keluar, Saldo Akhir (Angka) · 12 bulan sudah terisi.',
+            heading: () => 'Rekap Laporan Keuangan Perkara ' + thisYear(), note: 'Dalam rupiah', numbered: true,
+            cols: [{ label: 'Bulan', kind: 'text' }, { label: 'Saldo Awal', kind: 'number' }, { label: 'Masuk', kind: 'number' }, { label: 'Keluar', kind: 'number' }, { label: 'Saldo Akhir', kind: 'number' }],
+            rows: () => BULAN.map((b) => [b])
+        },
+        anggaran: {
+            label: 'Realisasi anggaran (pagu & realisasi)',
+            hint: 'Kolom: Uraian, Pagu, Realisasi, Sisa (Angka). Isi baris uraian sesuai DIPA.',
+            heading: () => 'Realisasi Anggaran ' + thisYear(), note: 'Dalam rupiah', numbered: true,
+            cols: [{ label: 'Uraian', kind: 'text' }, { label: 'Pagu', kind: 'number' }, { label: 'Realisasi', kind: 'number' }, { label: 'Sisa', kind: 'number' }],
+            rows: () => [['Belanja Pegawai'], ['Belanja Barang'], ['Belanja Modal']]
+        },
+        perkara: {
+            label: 'Rekap perkara bulanan',
+            hint: 'Kolom: Bulan, Sisa Bulan Lalu, Diterima, Diputus, Sisa (Angka) · 12 bulan sudah terisi.',
+            heading: () => 'Rekap Perkara ' + thisYear(), note: '', numbered: true,
+            cols: [{ label: 'Bulan', kind: 'text' }, { label: 'Sisa Bulan Lalu', kind: 'number' }, { label: 'Diterima', kind: 'number' }, { label: 'Diputus', kind: 'number' }, { label: 'Sisa', kind: 'number' }],
+            rows: () => BULAN.map((b) => [b])
+        },
+        bulanan: {
+            label: 'Dokumen per bulan',
+            hint: 'Kolom: Bulan, Dokumen (tombol Lihat) · 12 bulan sudah terisi, tinggal tempel tautan.',
+            heading: () => '', note: '', numbered: true,
+            cols: [{ label: 'Bulan', kind: 'text' }, { label: 'Dokumen', kind: 'link', button: 'Lihat' }],
+            rows: () => BULAN.map((b) => [b])
+        },
+        tahunan: {
+            label: 'Dokumen per tahun',
+            hint: 'Kolom: Tahun, Uraian, Dokumen (tombol Lihat) · 5 tahun terakhir sudah terisi.',
+            heading: () => '', note: '', numbered: true,
+            cols: [{ label: 'Tahun', kind: 'text' }, { label: 'Uraian', kind: 'text' }, { label: 'Dokumen', kind: 'link', button: 'Lihat' }],
+            rows: () => [0, 1, 2, 3, 4].map((i) => [String(thisYear() - i)])
+        },
+        daftar: {
+            label: 'Daftar dokumen',
+            hint: 'Kolom: Uraian, Dokumen (tombol Lihat).',
+            heading: () => '', note: '', numbered: true,
+            cols: [{ label: 'Uraian', kind: 'text' }, { label: 'Dokumen', kind: 'link', button: 'Lihat' }],
+            rows: () => [[''], [''], ['']]
+        }
+    };
+
     function tableBlock(d) {
         const st = {
             heading: d.heading || '',
             note: d.note || '',
+            template: TABLE_TEMPLATES[d.template] ? d.template : '',
             numbered: d.numbered !== undefined ? !!d.numbered : true,
             cols: (d.cols && d.cols.length ? d.cols : [{ label: 'Uraian', kind: 'text' }, { label: 'Dokumen', kind: 'link', button: 'Lihat' }])
                 .map((c) => ({ label: c.label || '', kind: c.kind === 'link' || c.kind === 'number' ? c.kind : 'text', button: c.button || 'Lihat', open: c.open || 'popup', newtab: c.newtab !== false })),
@@ -394,6 +451,7 @@
                 const w = Math.min(MAX_COLS, Math.max(...(head ? [head] : []).concat(data).map((r) => r.length)));
                 // buang kolom "No" bila penomoran otomatis aktif
                 let skip = head && st.numbered && /^no\.?$/i.test(head[0] || '') ? 1 : 0;
+                st.template = '';
                 st.cols = Array.from({ length: w - skip }, (_, i) => ({ label: head ? (head[i + skip] || '') : 'Kolom ' + (i + 1), kind: 'text', button: 'Lihat' }));
                 st.rows = data.map((r) => r.slice(skip, w));
             } else {
@@ -408,7 +466,39 @@
             say('Data tabel ditempel: ' + st.rows.length + ' baris');
         }
 
+        // template tabel siap pakai
+        const tpl = h('select', { class: 'form-select form-select-sm', 'aria-label': 'Pakai template tabel' },
+            h('option', { value: '' }, 'Pilih template…'),
+            ...Object.entries(TABLE_TEMPLATES).map(([k, v]) => h('option', { value: k }, v.label)));
+        const tplHint = h('div', { class: 'form-text' });
+        tpl.addEventListener('change', () => {
+            const t = TABLE_TEMPLATES[tpl.value];
+            tplHint.textContent = t ? t.hint : '';
+        });
+        const applyTpl = () => {
+            const k = tpl.value, t = TABLE_TEMPLATES[k];
+            if (!t) { tpl.focus(); return; }
+            const filled = st.rows.some((r) => r.some((v) => String(v || '').trim() !== ''));
+            if (filled && !window.confirm('Ganti kolom dan isi tabel ini dengan template "' + t.label + '"? Isi tabel yang sekarang akan dihapus.')) return;
+            st.template = k;
+            st.cols = t.cols.map((c) => ({ label: c.label, kind: c.kind, button: c.button || 'Lihat', open: 'popup', newtab: true }));
+            st.rows = t.rows().map((r) => { const x = [...r]; while (x.length < st.cols.length) x.push(''); return x; });
+            st.numbered = t.numbered;
+            numbered.checked = t.numbered;
+            if (!st.note && t.note) { st.note = t.note; note.value = t.note; }
+            if (!st.heading && t.heading) { st.heading = t.heading(); heading.value = st.heading; }
+            tpl.value = ''; tplHint.textContent = '';
+            dirty = true; render([0, Math.min(1, st.cols.length - 1)]);
+            say('Template "' + t.label + '" dipakai — tinggal isi angka/tautannya');
+        };
+        const tplBar = h('div', { class: 'pb-tpl d-flex flex-wrap align-items-center gap-2 mb-2 p-2 rounded' },
+            h('span', { class: 'small fw-semibold text-pa-primary' }, icon('bi-grid-3x3-gap'), ' Template tabel'),
+            h('div', { class: 'flex-grow-1', style: 'max-width: 22rem' }, tpl),
+            h('button', { type: 'button', class: 'btn btn-sm btn-outline-success', onclick: applyTpl }, 'Pakai template'),
+            h('div', { class: 'w-100' }, tplHint));
+
         const body = h('div', {},
+            tplBar,
             h('div', { class: 'row g-2 align-items-end mb-2' },
                 h('div', { class: 'col-md-5' }, field('Judul tabel (opsional)', heading)),
                 h('div', { class: 'col-md-4' }, field('Keterangan kecil di bawah judul (opsional)', note)),
@@ -426,8 +516,16 @@
             pastePanel);
 
         el = shell('table', body, {
-            get: () => ({ type: 'table', heading: st.heading, note: st.note, numbered: st.numbered, cols: st.cols, rows: st.rows }),
-            summary: () => (st.heading ? st.heading + ' · ' : '') + st.rows.length + ' baris × ' + st.cols.length + ' kolom'
+            get: () => ({ type: 'table', heading: st.heading, note: st.note, template: st.template, numbered: st.numbered, cols: st.cols, rows: st.rows }),
+            summary: () => (st.heading ? st.heading + ' · ' : '') + st.rows.length + ' baris × ' + st.cols.length + ' kolom',
+            badge: () => {
+                const n = { number: 0, link: 0 };
+                st.cols.forEach((c) => { if (n[c.kind] !== undefined) n[c.kind]++; });
+                const p = [];
+                if (n.number) p.push('Angka' + (n.number > 1 ? ' ×' + n.number : ''));
+                if (n.link) p.push('Tautan' + (n.link > 1 ? ' ×' + n.link : ''));
+                return (st.template ? TABLE_TEMPLATES[st.template].label : 'Tabel bebas') + (p.length ? ' · ' + p.join(', ') : '');
+            }
         });
         render();
         el._focus = () => heading.focus();
@@ -661,7 +759,7 @@
         const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, value: st.heading });
         const open = select({ popup: 'Tampilkan di halaman ini (popup)', tab: 'Buka di tab baru', same: 'Pindah ke halaman tujuan' }, st.open);
         const layout = select({ cards: 'Kartu per bulan', table: 'Tabel (bulan ke bawah)' }, st.layout);
-        layout.addEventListener('change', () => { st.layout = layout.value; dirty = true; });
+        layout.addEventListener('change', () => { st.layout = layout.value; dirty = true; el._refresh(); });
         const rowsBox = h('div', { class: 'pb-monthly-rows' });
         const count = h('span', { class: 'badge text-bg-light border' });
         const setPh = () => { heading.placeholder = 'Kosongkan = "Arsip Terjadwal ' + st.year + '"'; };
@@ -727,7 +825,8 @@
         render();
         const el = shell('monthly', body, {
             get: () => ({ type: 'monthly', year: st.year, heading: st.heading, open: st.open, layout: st.layout, rows: st.rows }),
-            summary: () => (st.heading || 'Arsip Terjadwal') + ' ' + st.year + (st.rows.some((r) => r.label) ? ' · ' + st.rows.map((r) => r.label).filter(Boolean).join(', ') : '')
+            summary: () => (st.heading || 'Arsip Terjadwal') + ' ' + st.year + (st.rows.some((r) => r.label) ? ' · ' + st.rows.map((r) => r.label).filter(Boolean).join(', ') : ''),
+            badge: () => (st.layout === 'table' ? 'Tampilan: Tabel' : 'Tampilan: Kartu')
         });
         el._focus = () => { const f = rowsBox.querySelector('input'); f && f.focus(); };
         return el;

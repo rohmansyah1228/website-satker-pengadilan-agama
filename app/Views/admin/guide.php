@@ -212,6 +212,8 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <ol>
         <li>Isi <strong>Judul tabel</strong> beserta tahun (mis. <em>DIPA Tahun 2026</em>); centang <strong>Nomor urut otomatis</strong> bila perlu.</li>
         <li>Atur kolom: <strong>Teks</strong>, <strong>Angka / Rupiah</strong> (angka otomatis dirapikan menjadi 32.676.000, rata kanan; salah ketik seperti 26.762.5000 ditolak saat menyimpan), atau <strong>Tombol tautan</strong> (label tombol, cara buka, tampil/tidak tombol Buka di tab baru).</li>
+        <li><strong>Template tabel</strong>: pilih template (mis. <em>Rekap keuangan perkara bulanan</em>, <em>Realisasi anggaran</em>, <em>Rekap perkara bulanan</em>, <em>Dokumen per bulan/tahun</em>) lalu klik <em>Pakai template</em> — kolom dan baris awal (mis. Januari–Desember) langsung tersusun, tinggal isi angka atau tautannya.</li>
+        <li>Di judul setiap blok tampil <strong>label</strong> yang sedang dipakai, mis. <em>Tampilan: Tabel</em> pada Arsip Bulanan atau <em>Rekap keuangan perkara bulanan · Angka ×4</em> pada Tabel.</li>
         <li><strong>Keterangan</strong> di bawah judul tabel bisa diisi, mis. "Dalam rupiah", sehingga akhiran ",-" di tiap angka tidak perlu ditulis.</li>
         <li><strong>+ Baris</strong>, <strong>+ Kolom</strong>, atau <strong>Tempel dari Excel</strong> untuk banyak baris sekaligus.</li>
     </ol>

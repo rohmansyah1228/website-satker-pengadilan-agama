@@ -124,6 +124,8 @@ html.gb-sizing, html.gb-sizing * { cursor: nwse-resize !important; }
 .pb-handle:active { cursor: grabbing; }
 .pb-type { white-space: nowrap; color: var(--pa-primary); }
 .pb-sum { flex: 1; min-width: 0; }
+.pb-badge { background: #e7f1ec; color: #0b5d40; border: 1px solid #c9ddd3; font-weight: 600; font-size: .72rem; white-space: nowrap; }
+.pb-tpl { background: #f6faf8; border: 1px dashed #cfdcd6; }
 .pb-tools { display: flex; gap: .25rem; margin-left: auto; flex-shrink: 0; }
 .pb-body { padding: .8rem; }
 .pb-collapsed .pb-body { display: none; }

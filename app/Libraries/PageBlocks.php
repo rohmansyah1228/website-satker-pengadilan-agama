@@ -140,6 +140,8 @@ class PageBlocks
                             'type'     => 'table',
                             'heading'  => $this->str($b['heading'] ?? '', 200),
                             'note'     => $this->str($b['note'] ?? '', 200),
+                            // nama template asal (hanya untuk label di editor)
+                            'template' => preg_match('/^[a-z]{1,20}$/', (string) (is_string($b['template'] ?? null) ? $b['template'] : '')) ? $b['template'] : '',
                             'numbered' => ! empty($b['numbered']),
                             'cols'     => $cols,
                             'rows'     => $rows,
