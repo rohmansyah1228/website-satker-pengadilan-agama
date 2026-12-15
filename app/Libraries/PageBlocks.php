@@ -98,7 +98,7 @@ class PageBlocks
                     case 'table':
                         $cols = [];
                         foreach (array_slice((array) ($b['cols'] ?? []), 0, self::MAX_COLS) as $c) {
-                            $kind   = ($c['kind'] ?? '') === 'link' ? 'link' : 'text';
+                            $kind   = in_array($c['kind'] ?? '', ['link', 'number'], true) ? $c['kind'] : 'text';
                             $col    = [
                                 'label'  => $this->str($c['label'] ?? '', 120),
                                 'kind'   => $kind,
@@ -114,13 +114,21 @@ class PageBlocks
                             break;
                         }
                         $rows = [];
-                        foreach (array_slice((array) ($b['rows'] ?? []), 0, self::MAX_ROWS) as $r) {
+                        foreach (array_slice((array) ($b['rows'] ?? []), 0, self::MAX_ROWS) as $ri => $r) {
                             $r   = array_values((array) $r);
                             $row = [];
                             foreach ($cols as $ci => $c) {
                                 $v = $this->str($r[$ci] ?? '', $c['kind'] === 'link' ? 2000 : 1000);
                                 if ($c['kind'] === 'link' && $v !== '' && self::cleanUrl($v) === null) {
                                     $errors[] = "{$n} (tabel), kolom “{$c['label']}”: tautan “" . mb_strimwidth($v, 0, 60, '…') . '” tidak valid. Gunakan alamat lengkap, mis. https://drive.google.com/…';
+                                }
+                                if ($c['kind'] === 'number' && $v !== '') {
+                                    $num = self::formatNumber($v);
+                                    if ($num === null) {
+                                        $errors[] = "{$n} (tabel), kolom “{$c['label']}” baris " . ($ri + 1) . ': angka “' . mb_strimwidth($v, 0, 40, '…') . '” tidak valid. Periksa titik dan jumlah angka nol, mis. 26.762.500';
+                                    } else {
+                                        $v = $num;
+                                    }
                                 }
                                 $row[] = $c['kind'] === 'link' ? (self::cleanUrl($v) ?? '') : $v;
                             }
@@ -131,6 +139,7 @@ class PageBlocks
                         $out[] = [
                             'type'     => 'table',
                             'heading'  => $this->str($b['heading'] ?? '', 200),
+                            'note'     => $this->str($b['note'] ?? '', 200),
                             'numbered' => ! empty($b['numbered']),
                             'cols'     => $cols,
                             'rows'     => $rows,
@@ -395,7 +404,7 @@ class PageBlocks
                 foreach ($b['rows'] as $r) {
                     $cells = [];
                     foreach ($b['cols'] as $ci => $c) {
-                        if ($c['kind'] === 'text' && ($r[$ci] ?? '') !== '') {
+                        if ($c['kind'] !== 'link' && ($r[$ci] ?? '') !== '') {
                             $cells[] = esc($r[$ci]);
                         }
                     }
@@ -553,6 +562,41 @@ class PageBlocks
     }
 
     /** Hanya http(s) atau jalur lokal "/…". "www.contoh.go.id" dilengkapi https://. */
+    /**
+     * Rapikan isi kolom "Angka / Rupiah" menjadi format Indonesia (titik ribuan, koma desimal).
+     * Diterima: 32676000 · 32.676.000 · 32.676.000,- · 31.044.500, · Rp 32.676.000,00 · -1.500 · (1.500) · 12,5
+     * Ditolak (null) agar salah ketik ketahuan: 26.762.5000 · 1.23.456 · 1,234,567 · teks lain.
+     * "-" atau "—" sendirian dibiarkan (tanda kosong).
+     */
+    public static function formatNumber(string $v): ?string
+    {
+        $s = trim(str_replace("\u{00A0}", ' ', $v));
+        if ($s === '-' || $s === '—' || $s === '–') {
+            return '—';
+        }
+        $neg = false;
+        if (preg_match('/^\((.*)\)$/u', $s, $m)) {
+            $neg = true;
+            $s   = trim($m[1]);
+        }
+        if (str_starts_with($s, '-') || str_starts_with($s, '−')) {
+            $neg = true;
+            $s   = ltrim(mb_substr($s, 1));
+        }
+        $s = preg_replace('/^rp\.?\s*/i', '', $s);
+        $s = preg_replace('/\s+/', '', $s);
+        $s = preg_replace('/(,-+|,—|\.-+|,)$/u', '', $s);
+        if (! preg_match('/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,4}))?$/', $s, $m)) {
+            return null;
+        }
+        $int = ltrim(str_replace('.', '', $m[1]), '0');
+        $int = $int === '' ? '0' : $int;
+        $dec = rtrim($m[2] ?? '', '0');
+        $out = strrev(implode('.', str_split(strrev($int), 3))) . ($dec !== '' ? ',' . $dec : '');
+
+        return ($neg && ($int !== '0' || $dec !== '') ? '-' : '') . $out;
+    }
+
     public static function cleanUrl(string $u): ?string
     {
         $u = trim($u);

@@ -131,6 +131,8 @@ html.gb-sizing, html.gb-sizing * { cursor: nwse-resize !important; }
 .pb-grid { min-width: 560px; }
 .pb-grid th { background: #eef6f2; vertical-align: top; min-width: 170px; }
 .pb-grid th.pb-col-link { background: #fff6e6; }
+.pb-grid th.pb-col-num { background: #eaf1fb; }
+.pb-grid td .pb-num { font-variant-numeric: tabular-nums; }
 .pb-grid td { padding: .2rem; vertical-align: top; }
 .pb-grid td textarea { resize: vertical; min-height: 31px; field-sizing: content; max-height: 10rem; }
 .pb-grid .pb-rownum { min-width: 2.2rem; width: 2.2rem; text-align: center; color: #6b7280; font-size: .8rem; background: #f8faf9; }

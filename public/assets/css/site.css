@@ -447,6 +447,7 @@ body.high-contrast .form-control { background: #000 !important; color: #ff0 !imp
 .page-table tbody tr:nth-child(even) td { background: #f6faf8; }
 .page-table td, .page-table th { padding: .7rem .9rem; }
 .page-table__no { width: 3.5rem; }
+.page-table__num { font-variant-numeric: tabular-nums; }
 .page-link-btn { min-width: 5.5rem; }
 .page-figure { margin-left: auto; margin-right: auto; }
 .page-figure--start { margin-left: 0; }

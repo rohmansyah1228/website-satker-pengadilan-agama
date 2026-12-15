@@ -218,9 +218,10 @@
     function tableBlock(d) {
         const st = {
             heading: d.heading || '',
+            note: d.note || '',
             numbered: d.numbered !== undefined ? !!d.numbered : true,
             cols: (d.cols && d.cols.length ? d.cols : [{ label: 'Uraian', kind: 'text' }, { label: 'Dokumen', kind: 'link', button: 'Lihat' }])
-                .map((c) => ({ label: c.label || '', kind: c.kind === 'link' ? 'link' : 'text', button: c.button || 'Lihat', open: c.open || 'popup', newtab: c.newtab !== false })),
+                .map((c) => ({ label: c.label || '', kind: c.kind === 'link' || c.kind === 'number' ? c.kind : 'text', button: c.button || 'Lihat', open: c.open || 'popup', newtab: c.newtab !== false })),
             rows: (d.rows && d.rows.length ? d.rows : [['', ''], ['', '']]).map((r) => [...r])
         };
         let el = null;
@@ -228,6 +229,7 @@
         fit();
 
         const heading = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, placeholder: 'mis. Profil Pejabat & Pegawai', value: st.heading, oninput: (e) => { st.heading = e.target.value; dirty = true; el._refresh(); } });
+        const note = h('input', { type: 'text', class: 'form-control form-control-sm', maxlength: 200, placeholder: 'mis. Dalam rupiah', value: st.note, oninput: (e) => { st.note = e.target.value; dirty = true; } });
         const numbered = h('input', { type: 'checkbox', class: 'form-check-input', id: 'pbn' + nid(), checked: st.numbered, onchange: (e) => { st.numbered = e.target.checked; dirty = true; } });
         const gridWrap = h('div', { class: 'pb-grid-wrap' });
 
@@ -236,6 +238,31 @@
             inp.classList.toggle('is-invalid', v !== '' && !isUrl(v));
             const pv = v && isUrl(v) ? preview(/^www\./i.test(v) ? 'https://' + v : v) : null;
             inp.title = v === '' ? '' : (pv ? pv.kind + ' — dibuka sebagai pratinjau (popup)' : (isUrl(v) ? 'Tautan biasa' : 'Tautan harus diawali https://'));
+        }
+
+        // sama dengan PageBlocks::formatNumber() di server; null = tidak valid
+        function fmtNum(v) {
+            let s = String(v).replace(/\u00a0/g, ' ').trim();
+            if (/^[-—–]$/.test(s)) return '—';
+            let neg = false, m;
+            if ((m = s.match(/^\((.*)\)$/))) { neg = true; s = m[1].trim(); }
+            if (/^[-−]/.test(s)) { neg = true; s = s.slice(1).trim(); }
+            s = s.replace(/^rp\.?\s*/i, '').replace(/\s+/g, '').replace(/(,-+|,—|\.-+|,)$/, '');
+            if (!(m = s.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,4}))?$/))) return null;
+            const int = m[1].replace(/\./g, '').replace(/^0+/, '') || '0';
+            const dec = (m[2] || '').replace(/0+$/, '');
+            const out = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '');
+            return (neg && (int !== '0' || dec) ? '-' : '') + out;
+        }
+        // rapikan isi kolom angka yang valid (yang salah dibiarkan apa adanya & ditandai merah)
+        function tidyNumCol(ci) {
+            st.rows.forEach((r) => { const v = (r[ci] || '').trim(); const f = v === '' ? null : fmtNum(v); if (f !== null) r[ci] = f; });
+        }
+        function markNum(inp) {
+            const v = inp.value.trim();
+            const ok = v === '' || fmtNum(v) !== null;
+            inp.classList.toggle('is-invalid', !ok);
+            inp.title = ok ? '' : 'Angka tidak valid — periksa titik dan jumlah angka nol, mis. 26.762.500';
         }
 
         function pasteInto(r0, c0, text) {
@@ -255,6 +282,10 @@
             st.cols.forEach((c, ci) => {
                 const vals = st.rows.map((r) => (r[ci] || '').trim()).filter(Boolean);
                 if (c.kind === 'text' && vals.length && vals.every((v) => /^(https?:\/\/|\/(?!\/))\S+$/i.test(v))) { c.kind = 'link'; c.button = c.button || 'Lihat'; }
+                // kolom uang dari Excel (mis. 4.601.000,- atau 37563500) → Angka / Rupiah; tahun (2026) tetap teks
+                // (cukup 80% sel berupa angka, agar salah ketik seperti 26.762.5000 tetap ketahuan dan ditandai merah)
+                else if (c.kind === 'text' && vals.length >= 2 && vals.filter((v) => fmtNum(v) !== null).length >= Math.ceil(vals.length * 0.8) && vals.some((v) => /[.,]|\d{5}/.test(v)) && vals.some((v) => /\d/.test(v))) c.kind = 'number';
+                if (c.kind === 'number') tidyNumCol(ci);
             });
         }
 
@@ -264,9 +295,9 @@
                 h('th', { class: 'pb-rownum', scope: 'col' }, '#'),
                 st.cols.map((c, ci) => {
                     const lab = h('input', { type: 'text', class: 'form-control form-control-sm fw-semibold', value: c.label, placeholder: 'Judul kolom', 'aria-label': 'Judul kolom ' + (ci + 1), oninput: (e) => { c.label = e.target.value; dirty = true; } });
-                    const kind = select({ text: 'Teks', link: 'Tombol tautan' }, c.kind);
+                    const kind = select({ text: 'Teks', number: 'Angka / Rupiah', link: 'Tombol tautan' }, c.kind);
                     kind.setAttribute('aria-label', 'Jenis kolom ' + (ci + 1));
-                    kind.addEventListener('change', () => { c.kind = kind.value; dirty = true; render(); });
+                    kind.addEventListener('change', () => { c.kind = kind.value; if (c.kind === 'number') tidyNumCol(ci); dirty = true; render(); });
                     const btn = c.kind === 'link' ? h('input', { type: 'text', class: 'form-control form-control-sm', value: c.button, maxlength: 30, placeholder: 'Lihat', 'aria-label': 'Tulisan tombol kolom ' + (ci + 1), title: 'Tulisan pada tombol', oninput: (e) => { c.button = e.target.value; dirty = true; } }) : null;
                     let openOpts = null;
                     if (c.kind === 'link') {
@@ -281,7 +312,7 @@
                         open.addEventListener('change', () => { c.open = open.value; ntWrap.hidden = c.open !== 'popup'; dirty = true; });
                         openOpts = h('div', { class: 'd-flex flex-column gap-1' }, open, ntWrap);
                     }
-                    return h('th', { scope: 'col', class: c.kind === 'link' ? 'pb-col-link' : '' },
+                    return h('th', { scope: 'col', class: c.kind === 'link' ? 'pb-col-link' : (c.kind === 'number' ? 'pb-col-num' : '') },
                         h('div', { class: 'pb-colhead' }, lab, h('div', { class: 'd-flex gap-1' }, kind, btn), openOpts,
                             h('div', { class: 'pb-coltools' },
                                 iconBtn('bi-arrow-left', 'Geser kolom ke kiri', () => { if (ci > 0) { swapCol(ci, ci - 1); } }),
@@ -301,18 +332,21 @@
                     st.cols.map((c, ci) => {
                         const inp = c.kind === 'link'
                             ? h('input', { type: 'text', inputmode: 'url', class: 'form-control form-control-sm font-monospace pb-url', value: r[ci] || '', placeholder: 'https://drive.google.com/…', spellcheck: 'false' })
-                            : h('textarea', { class: 'form-control form-control-sm', rows: 1, placeholder: '' });
-                        if (c.kind !== 'link') inp.value = r[ci] || '';
+                            : (c.kind === 'number'
+                                ? h('input', { type: 'text', inputmode: 'decimal', class: 'form-control form-control-sm text-end pb-num', value: r[ci] || '', spellcheck: 'false' })
+                                : h('textarea', { class: 'form-control form-control-sm', rows: 1, placeholder: '' }));
+                        if (c.kind === 'text') inp.value = r[ci] || '';
                         inp.setAttribute('aria-label', (c.label || 'Kolom ' + (ci + 1)) + ', baris ' + (ri + 1));
                         inp.dataset.r = ri; inp.dataset.c = ci;
-                        inp.addEventListener('input', () => { r[ci] = inp.value; dirty = true; if (c.kind === 'link') markUrl(inp); });
+                        inp.addEventListener('input', () => { r[ci] = inp.value; dirty = true; if (c.kind === 'link') markUrl(inp); if (c.kind === 'number') markNum(inp); });
+                        if (c.kind === 'number') inp.addEventListener('blur', () => { const f = fmtNum(inp.value); if (f !== null && inp.value.trim() !== '' && f !== inp.value) { inp.value = r[ci] = f; dirty = true; } markNum(inp); });
                         inp.addEventListener('paste', (e) => {
                             const t = (e.clipboardData || window.clipboardData).getData('text');
                             if (/[\t\n]/.test(t.trim())) { e.preventDefault(); pasteInto(ri, ci, t); }
                         });
                         inp.addEventListener('keydown', (e) => {
-                            if (e.key === 'Enter' && !e.shiftKey && (c.kind === 'link' || !e.altKey)) {
-                                if (c.kind === 'link' || e.ctrlKey) {
+                            if (e.key === 'Enter' && !e.shiftKey && (c.kind !== 'text' || !e.altKey)) {
+                                if (c.kind !== 'text' || e.ctrlKey) {
                                     e.preventDefault();
                                     if (ri === st.rows.length - 1) { st.rows.push(st.cols.map(() => '')); dirty = true; render([ri + 1, ci]); }
                                     else gridWrap.querySelector('[data-r="' + (ri + 1) + '"][data-c="' + ci + '"]').focus();
@@ -320,6 +354,7 @@
                             }
                         });
                         if (c.kind === 'link') markUrl(inp);
+                        if (c.kind === 'number') markNum(inp);
                         return h('td', {}, inp);
                     }),
                     h('td', { class: 'pb-rowtools' },
@@ -371,8 +406,9 @@
 
         const body = h('div', {},
             h('div', { class: 'row g-2 align-items-end mb-2' },
-                h('div', { class: 'col-md-8' }, field('Judul tabel (opsional)', heading)),
-                h('div', { class: 'col-md-4' }, h('div', { class: 'form-check mb-2' }, numbered, h('label', { class: 'form-check-label small', for: numbered.id, text: 'Nomor urut otomatis (No.)' })))),
+                h('div', { class: 'col-md-5' }, field('Judul tabel (opsional)', heading)),
+                h('div', { class: 'col-md-4' }, field('Keterangan kecil di bawah judul (opsional)', note)),
+                h('div', { class: 'col-md-3' }, h('div', { class: 'form-check mb-2' }, numbered, h('label', { class: 'form-check-label small', for: numbered.id, text: 'Nomor urut otomatis (No.)' })))),
             gridWrap,
             h('div', { class: 'd-flex flex-wrap gap-2 mt-2' },
                 h('button', { type: 'button', class: 'btn btn-sm btn-outline-success', onclick: () => { st.rows.push(st.cols.map(() => '')); dirty = true; render([st.rows.length - 1, 0]); } }, icon('bi-plus-lg'), ' Baris'),
@@ -382,11 +418,11 @@
                     const ths = gridWrap.querySelectorAll('thead th input'); ths.length && ths[ths.length - 2] && ths[ths.length - 2].focus();
                 } }, icon('bi-plus-lg'), ' Kolom'),
                 h('button', { type: 'button', class: 'btn btn-sm btn-outline-secondary', onclick: () => { pastePanel.hidden = !pastePanel.hidden; if (!pastePanel.hidden) pasteArea.focus(); } }, icon('bi-clipboard-plus'), ' Tempel dari Excel'),
-                h('span', { class: 'form-text ms-auto' }, 'Kolom "Tombol tautan": isi dengan tautan Google Drive/Docs atau halaman lain. Atur cara membukanya di judul kolom.')),
+                h('span', { class: 'form-text ms-auto' }, 'Kolom "Angka / Rupiah": tulis 32676000 atau 32.676.000,- — otomatis dirapikan & rata kanan. Kolom "Tombol tautan": isi tautan Google Drive/Docs atau halaman lain.')),
             pastePanel);
 
         el = shell('table', body, {
-            get: () => ({ type: 'table', heading: st.heading, numbered: st.numbered, cols: st.cols, rows: st.rows }),
+            get: () => ({ type: 'table', heading: st.heading, note: st.note, numbered: st.numbered, cols: st.cols, rows: st.rows }),
             summary: () => (st.heading ? st.heading + ' · ' : '') + st.rows.length + ' baris × ' + st.cols.length + ' kolom'
         });
         render();

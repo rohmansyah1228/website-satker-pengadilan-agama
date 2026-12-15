@@ -1,12 +1,13 @@
 <?php use App\Libraries\PageBlocks; ?>
 <div class="page-block mb-4">
-    <?php if ($b['heading'] !== ''): ?><h2 class="h5 fw-bold text-pa-primary mb-3"><?= esc($b['heading']) ?></h2><?php endif ?>
+    <?php if ($b['heading'] !== ''): ?><h2 class="h5 fw-bold text-pa-primary <?= ($b['note'] ?? '') !== '' ? 'mb-1' : 'mb-3' ?>"><?= esc($b['heading']) ?></h2><?php endif ?>
+    <?php if (($b['note'] ?? '') !== ''): ?><p class="small text-secondary mb-2 page-table-note"><?= esc($b['note']) ?></p><?php endif ?>
     <div class="table-responsive page-table-wrap">
         <table class="table table-hover align-middle mb-0 page-table">
             <thead>
                 <tr>
                     <?php if ($b['numbered']): ?><th scope="col" class="text-center page-table__no">No.</th><?php endif ?>
-                    <?php foreach ($b['cols'] as $c): ?><th scope="col"<?= $c['kind'] === 'link' ? ' class="text-center"' : '' ?>><?= esc($c['label']) ?></th><?php endforeach ?>
+                    <?php foreach ($b['cols'] as $c): ?><th scope="col"<?= $c['kind'] === 'link' ? ' class="text-center"' : ($c['kind'] === 'number' ? ' class="text-end"' : '') ?>><?= esc($c['label']) ?></th><?php endforeach ?>
                 </tr>
             </thead>
             <tbody>
@@ -34,6 +35,8 @@
                                         </a>
                                     <?php endif ?>
                                 </td>
+                            <?php elseif ($c['kind'] === 'number'): ?>
+                                <td class="text-end text-nowrap page-table__num"><?= esc($v) ?></td>
                             <?php else: ?>
                                 <td><?= nl2br(esc($v)) ?></td>
                             <?php endif ?>

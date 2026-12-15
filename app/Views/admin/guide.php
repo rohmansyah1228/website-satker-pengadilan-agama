@@ -211,7 +211,8 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <h3>Blok Tabel (untuk daftar dokumen Google Drive)</h3>
     <ol>
         <li>Isi <strong>Judul tabel</strong> beserta tahun (mis. <em>DIPA Tahun 2026</em>); centang <strong>Nomor urut otomatis</strong> bila perlu.</li>
-        <li>Atur kolom: <strong>Teks</strong> atau <strong>Tombol tautan</strong> (label tombol, cara buka, tampil/tidak tombol Buka di tab baru).</li>
+        <li>Atur kolom: <strong>Teks</strong>, <strong>Angka / Rupiah</strong> (angka otomatis dirapikan menjadi 32.676.000, rata kanan; salah ketik seperti 26.762.5000 ditolak saat menyimpan), atau <strong>Tombol tautan</strong> (label tombol, cara buka, tampil/tidak tombol Buka di tab baru).</li>
+        <li><strong>Keterangan</strong> di bawah judul tabel bisa diisi, mis. "Dalam rupiah", sehingga akhiran ",-" di tiap angka tidak perlu ditulis.</li>
         <li><strong>+ Baris</strong>, <strong>+ Kolom</strong>, atau <strong>Tempel dari Excel</strong> untuk banyak baris sekaligus.</li>
     </ol>
     <h3 id="arsip-bulanan">Blok Arsip Bulanan (laporan per bulan dalam satu tahun)</h3>
