@@ -1022,6 +1022,8 @@ li[data-agenda].agenda-target { outline: 3px solid var(--pa-secondary, #f5a623);
 .agenda-cal.is-today { border-color: var(--pa-secondary, #f5a623); }
 .agenda-cal.is-past .agenda-cal__m { background: #6c757d; }
 .agenda-cal.is-past .agenda-cal__d { color: #495057; }
+.agenda-cal--sm { width: 3.2rem; }
+.agenda-cal--sm .agenda-cal__d { font-size: 1.3rem; padding: .15rem 0 .3rem; }
 .agenda-month-head { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pa-primary, #0a5c36); margin: 1.25rem 0 .6rem; display: flex; align-items: center; gap: .6rem; }
 .agenda-month-head::after { content: ''; flex: 1; height: 1px; background: #d5e3dc; }
 .agenda-cards > .agenda-month-head:first-child { margin-top: 0; }

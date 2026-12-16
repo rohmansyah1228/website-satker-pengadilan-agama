@@ -21,9 +21,9 @@ $agPage = Agenda::page();
                 $now = $r['date'] <= $today && $end >= $today;
                 $u   = Agenda::itemUrl($r, $agPage); ?>
                 <li class="d-flex gap-3 py-2 border-bottom<?= $u !== '' ? ' position-relative agenda-item' : '' ?>">
-                    <div class="text-center flex-shrink-0 rounded-2 px-2 py-1 <?= $now ? 'bg-pa-secondary text-dark' : 'bg-pa-primary text-white' ?>" style="min-width:3.2rem" aria-hidden="true">
-                        <div class="fw-bold fs-5 lh-1"><?= (int) substr($r['date'], 8, 2) ?></div>
-                        <div class="small text-uppercase"><?= esc(mb_substr(bulan_id((int) substr($r['date'], 5, 2)), 0, 3)) ?></div>
+                    <div class="agenda-cal agenda-cal--sm<?= $now ? ' is-today' : ($end < $today ? ' is-past' : '') ?>" aria-hidden="true">
+                        <span class="agenda-cal__m"><?= esc(mb_substr(bulan_id((int) substr($r['date'], 5, 2)), 0, 3)) ?></span>
+                        <span class="agenda-cal__d"><?= (int) substr($r['date'], 8, 2) ?></span>
                     </div>
                     <div class="min-w-0">
                         <span class="visually-hidden"><?= esc(Agenda::dateLabel($r)) ?>: </span>
