@@ -24,7 +24,7 @@ class HomeBlocks extends BaseConfig
     /** Ukuran awal (lebar kolom dari 12, tinggi baris) saat tampilan baru ditambahkan. */
     public array $sizes = [
         'slider' => [12, 1], 'shortcuts' => [12, 1], 'videos' => [12, 1], 'survey' => [12, 1], 'stats' => [12, 1],
-        'announcements' => [6, 1], 'feed' => [6, 1], 'news' => [6, 1], 'hearings' => [8, 1], 'documents' => [6, 1], 'greetings' => [12, 1], 'achievements' => [12, 1], 'agenda' => [6, 1],
+        'announcements' => [6, 1], 'feed' => [6, 1], 'news' => [6, 1], 'hearings' => [8, 1], 'documents' => [6, 1], 'greetings' => [12, 1], 'banners' => [4, 1], 'achievements' => [12, 1], 'agenda' => [6, 1],
         'html' => [8, 1], 'image' => [4, 1], 'card' => [4, 1], 'search' => [4, 1], 'hours' => [4, 1],
     ];
 
@@ -132,7 +132,7 @@ class HomeBlocks extends BaseConfig
                 ],
             ],
             'greetings' => [
-                'Ucapan & Belasungkawa', 'bi-card-image', 'Dua kolom berdampingan: Ucapan Selamat & Belasungkawa, masing-masing memutar banner terbaru (carousel). Isi dikelola di Publikasi → Ucapan & Belasungkawa.',
+                'Ucapan & Belasungkawa', 'bi-card-image', 'Dua kolom berdampingan: Ucapan Selamat & Belasungkawa, masing-masing memutar banner terbaru (carousel). Isi dikelola di Publikasi → Ucapan & Banner.',
                 'top' => true, 'child' => true, 'fields' => [
                     'limit' => ['Banner per kolom (yang terbaru)', 'number', 'required|integer|greater_than[0]|less_than[11]', 'default' => 3, 'help' => '1–10. Mis. 3 = memutar 3 banner terbaru di tiap kolom.'],
                     'show'  => ['Kolom yang ditampilkan', 'select', 'required|in_list[both,selamat,belasungkawa]', 'default' => 'both', 'options' => [
@@ -140,6 +140,15 @@ class HomeBlocks extends BaseConfig
                         'selamat'      => 'Ucapan Selamat saja',
                         'belasungkawa' => 'Belasungkawa saja',
                     ]],
+                ],
+            ],
+            'banners' => [
+                'Banner Bergilir', 'bi-collection', 'Banner berkelompok yang Anda buat sendiri (mis. Pengumuman, Pengumuman Pengadaan), memutar banner terbaru dari satu kelompok. Isi dikelola di Publikasi → Ucapan & Banner (Jenis: Banner lain).',
+                'top' => true, 'child' => true, 'fields' => [
+                    'group'    => ['Kelompok banner', 'select', 'required|max_length[60]', 'source' => 'greeting_groups', 'default' => '',
+                        'help' => 'Nama kelompok dari Publikasi → Ucapan & Banner. Judul blok sebaiknya sama dengan nama kelompok, mis. "Pengumuman Pengadaan".'],
+                    'limit'    => ['Jumlah banner diputar (yang terbaru)', 'number', 'required|integer|greater_than[0]|less_than[11]', 'default' => 3, 'help' => '1–10.'],
+                    'interval' => ['Ganti banner setiap', 'select', 'required|in_list[0,4,6,8,10,15]', 'default' => '6', 'options' => ['4' => '4 detik', '6' => '6 detik (bawaan)', '8' => '8 detik', '10' => '10 detik', '15' => '15 detik', '0' => 'Tidak berganti otomatis']],
                 ],
             ],
             'achievements' => [

@@ -8,7 +8,7 @@ use CodeIgniter\Database\Migration;
  * Ucapan Selamat & Belasungkawa.
  * Banner/poster yang tampil bergantian (carousel) di Beranda, 2 kolom
  * bersebelahan: Ucapan Selamat & Belasungkawa, masing-masing memutar
- * entri terbaru. Dikelola di Publikasi → Ucapan & Belasungkawa.
+ * entri terbaru. Dikelola di Publikasi → Ucapan & Banner.
  */
 class Greetings extends Migration
 {

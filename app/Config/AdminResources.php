@@ -117,17 +117,19 @@ class AdminResources extends BaseConfig
             ],
 
             'ucapan' => [
-                'table' => 'greetings', 'title' => 'Ucapan & Belasungkawa', 'singular' => 'Ucapan', 'icon' => 'bi-card-image',
+                'table' => 'greetings', 'title' => 'Ucapan & Banner', 'singular' => 'Banner', 'icon' => 'bi-card-image',
                 'group' => 'Publikasi', 'roles' => ['humas'], 'order' => ['published_at', 'DESC'], 'timestamps' => true,
-                'list'  => ['image' => 'Banner', 'kind' => 'Jenis', 'title' => 'Judul', 'published_at' => 'Tanggal', 'is_active' => 'Tampil'],
-                'search' => ['title'], 'filter' => ['kind' => ['selamat' => 'Ucapan Selamat', 'belasungkawa' => 'Belasungkawa']],
-                'hint'  => 'Banner ucapan selamat (mis. hari besar) dan belasungkawa. Di Beranda tampil 2 kolom bersebelahan yang memutar banner terbaru (atur jumlahnya di Tampilan Beranda → blok "Ucapan & Belasungkawa"). Gambar otomatis dikompres ke WebP.',
+                'list'  => ['image' => 'Banner', 'kind' => 'Jenis', 'grp' => 'Kelompok', 'title' => 'Judul', 'published_at' => 'Tanggal', 'is_active' => 'Tampil'],
+                'search' => ['title', 'grp'], 'filter' => ['kind' => ['selamat' => 'Ucapan Selamat', 'belasungkawa' => 'Belasungkawa', 'lain' => 'Banner lain (berkelompok)']],
+                'hint'  => 'Banner ucapan selamat, belasungkawa, dan banner lain yang Anda kelompokkan sendiri (mis. "Pengumuman", "Pengumuman Pengadaan"). Ucapan & Belasungkawa tampil di blok "Ucapan & Belasungkawa"; banner lain tampil di blok "Banner Bergilir" yang memilih kelompoknya (Tampilan Beranda). Gambar otomatis dikompres ke WebP.',
                 'fields' => [
-                    'kind'         => ['Jenis', 'select', 'required|in_list[selamat,belasungkawa]', 'options' => ['selamat' => 'Ucapan Selamat', 'belasungkawa' => 'Belasungkawa']],
-                    'title'        => ['Judul / Keterangan', 'text', 'permit_empty|max_length[255]', 'help' => 'mis. "Hari Guru Nasional 2026" atau nama yang berduka. Dipakai sebagai teks alternatif bila kosong.'],
-                    'image'        => ['Banner', 'image', 'permit_empty', 'width' => 1000, 'help' => 'Poster/banner ucapan. PNG/JPG/WebP, sebaiknya rasio sekitar 1:1 atau potret.'],
+                    'kind'         => ['Jenis', 'select', 'required|in_list[selamat,belasungkawa,lain]', 'options' => ['selamat' => 'Ucapan Selamat', 'belasungkawa' => 'Belasungkawa', 'lain' => 'Banner lain (berkelompok)']],
+                    'grp'          => ['Nama Kelompok (khusus Banner lain)', 'text', 'permit_empty|max_length[60]', 'datalist' => ['greetings', 'grp'],
+                        'help' => 'Mis. "Pengumuman" atau "Pengumuman Pengadaan". Banner dengan nama kelompok yang sama diputar bergantian di satu blok "Banner Bergilir". Bila diisi, Jenis otomatis menjadi Banner lain.'],
+                    'title'        => ['Judul / Keterangan', 'text', 'permit_empty|max_length[255]', 'help' => 'mis. "Hari Guru Nasional 2026", nama yang berduka, atau judul pengumuman. Dipakai sebagai teks alternatif bila kosong.'],
+                    'image'        => ['Banner', 'image', 'permit_empty', 'width' => 1000, 'help' => 'Poster/banner. PNG/JPG/WebP, sebaiknya rasio sekitar 1:1 atau potret.'],
                     'image_alt'    => ['Teks Alternatif Gambar', 'text', 'permit_empty|max_length[255]'],
-                    'link_url'     => ['Tautan (opsional)', 'url', 'permit_empty|max_length[255]', 'help' => 'Bila diisi, banner dapat diklik menuju tautan ini.'],
+                    'link_url'     => ['Tautan (opsional)', 'url', 'permit_empty|max_length[255]', 'help' => 'Bila diisi, banner dapat diklik menuju tautan ini (mis. halaman/berkas pengumuman lengkap).'],
                     'published_at' => ['Tanggal', 'date', 'permit_empty|valid_date[Y-m-d]', 'help' => 'Menentukan urutan "terbaru". Kosongkan = otomatis hari ini saat disimpan.'],
                     'sort'         => ['Urutan', 'number', 'permit_empty|integer'],
                     'is_active'    => ['Tampilkan', 'checkbox', 'permit_empty'],
@@ -370,8 +372,8 @@ class AdminResources extends BaseConfig
             ],
             'ucapan' => [
                 'main'  => ['' => ['title', 'link_url']],
-                'side'  => ['Banner' => ['image', 'image_alt'], 'Tampilan' => ['kind', 'published_at', 'sort', 'is_active']],
-                'intro' => 'Unggah banner ucapan selamat atau belasungkawa. Di Beranda tampil bergantian (carousel) pada blok "Ucapan & Belasungkawa".',
+                'side'  => ['Banner' => ['image', 'image_alt'], 'Tampilan' => ['kind', 'grp', 'published_at', 'sort', 'is_active']],
+                'intro' => 'Unggah banner ucapan selamat, belasungkawa, atau banner lain berkelompok (mis. Pengumuman). Ucapan & Belasungkawa tampil di blok "Ucapan & Belasungkawa"; banner lain tampil di blok "Banner Bergilir" sesuai kelompoknya.',
             ],
             'prestasi' => [
                 'main'  => ['' => ['title', 'issuer', 'description']],

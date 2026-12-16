@@ -3,15 +3,21 @@
  * Blok "Ucapan & Belasungkawa": dua kolom berdampingan, masing-masing
  * memutar banner terbaru (Bootstrap carousel). Data dari HomeBlocks::data().
  * @var array $data  ['selamat'=>[], 'belasungkawa'=>[]]
+ * @var array|null $cols      (opsional) [kunci => [judul kolom, banner[]]]
+ * @var int|null   $interval  (opsional) jeda ganti banner (ms), 0 = tidak otomatis
  * @var array $b     blok + settings
  */
-$show = $b['settings']['show'] ?? 'both';
-$cols = [];
-if ($show !== 'belasungkawa') {
-    $cols['selamat'] = ['Ucapan Selamat', $data['selamat'] ?? []];
-}
-if ($show !== 'selamat') {
-    $cols['belasungkawa'] = ['Belasungkawa', $data['belasungkawa'] ?? []];
+// $cols & $interval dapat disiapkan oleh blok lain (mis. "Banner Bergilir") yang memakai tampilan ini
+$interval = isset($interval) ? (int) $interval : 6000;
+if (! isset($cols)) {
+    $show = $b['settings']['show'] ?? 'both';
+    $cols = [];
+    if ($show !== 'belasungkawa') {
+        $cols['selamat'] = ['Ucapan Selamat', $data['selamat'] ?? []];
+    }
+    if ($show !== 'selamat') {
+        $cols['belasungkawa'] = ['Belasungkawa', $data['belasungkawa'] ?? []];
+    }
 }
 // buang kolom yang kosong; bila semua kosong, jangan render apa-apa
 $cols = array_filter($cols, static fn ($c) => ! empty($c[1]));
@@ -43,7 +49,7 @@ if (! $cssDone):
         <div class="<?= $colCls ?> greet-col">
           <div class="greet-inner">
             <?php if ($showHead): ?><div class="greet-head"><?= esc($heading) ?></div><?php endif ?>
-            <div id="<?= $cid ?>" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000"
+            <div id="<?= $cid ?>" class="carousel slide" data-bs-ride="<?= $interval > 0 ? 'carousel' : 'false' ?>" data-bs-interval="<?= $interval > 0 ? $interval : 'false' ?>"
                  aria-roledescription="carousel" aria-label="<?= esc($heading, 'attr') ?>">
                 <?php if (count($items) > 1): ?>
                     <div class="carousel-indicators greet-dots">

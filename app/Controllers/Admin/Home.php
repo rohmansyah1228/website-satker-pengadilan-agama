@@ -201,6 +201,16 @@ class Home extends AdminController
                 }
                 $out[$k] = ['' => 'Pintasan Layanan Utama (tanpa kelompok)'] + array_combine($groups, $groups);
             }
+            if (($f['source'] ?? '') === 'greeting_groups') {
+                $groups = [];
+                try {
+                    $groups = array_values(array_filter(array_column($this->db->table('greetings')->select('grp')->distinct()
+                        ->where('kind', 'lain')->where('grp IS NOT NULL')->orderBy('grp')->get()->getResultArray(), 'grp')));
+                } catch (\Throwable $e) {
+                    // kolom grp belum ada (pembaruan database belum dijalankan)
+                }
+                $out[$k] = ['' => $groups ? '— pilih kelompok —' : '— belum ada kelompok: buat dulu di Publikasi → Ucapan & Banner —'] + ($groups ? array_combine($groups, $groups) : []);
+            }
             if (($f['source'] ?? '') === 'doc_types') {
                 $out[$k] = ['' => 'Semua jenis'] + array_column($this->db->table('doc_types')->select('id, name')->orderBy('sort')->get()->getResultArray(), 'name', 'id');
             }

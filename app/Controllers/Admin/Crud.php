@@ -56,7 +56,7 @@ class Crud extends AdminController
 
         if ($q !== '' && ! empty($r['search'])) {
             $b->groupStart();
-            foreach ($r['search'] as $i => $col) {
+            foreach (array_values(array_filter($r['search'], fn ($c) => $this->db->fieldExists($c, $r['table']))) as $i => $col) {
                 $i === 0 ? $b->like($col, like_text($q)) : $b->orLike($col, like_text($q));
             }
             $b->groupEnd();
@@ -270,6 +270,9 @@ class Crud extends AdminController
         $r      = $this->res;
         $table  = $r['table'];
         $post   = $this->request->getPost();
+        if ($table === 'greetings' && trim((string) ($post['grp'] ?? '')) !== '') {
+            $post['kind'] = 'lain'; // nama kelompok diisi → banner lain (Jenis boleh tidak dipilih)
+        }
         $old    = $id ? $this->find($id) : [];
         $locked = $id && ! empty($r['locked']) && ! empty($old[$r['locked']]);
         $rules  = [];
@@ -372,6 +375,21 @@ class Crud extends AdminController
         }
 
         // ---- aturan khusus per modul ----
+        if ($table === 'greetings' && array_key_exists('grp', $data) && ! $this->db->fieldExists('grp', 'greetings')) {
+            unset($data['grp']); // pembaruan database belum dijalankan
+        }
+        if ($table === 'greetings' && array_key_exists('grp', $data)) {
+            // banner berkelompok: nama kelompok diisi → jenis "lain"; jenis "lain" wajib punya kelompok
+            $data['grp'] = trim(preg_replace('/\s+/u', ' ', (string) $data['grp']));
+            if ($data['grp'] !== '') {
+                $data['kind'] = 'lain';
+            } elseif (($data['kind'] ?? '') === 'lain') {
+                return $this->form(array_merge($old, $post), $id, ['grp' => 'Isi Nama Kelompok untuk Banner lain, mis. "Pengumuman".']);
+            }
+            if ($data['kind'] !== 'lain') {
+                $data['grp'] = null;
+            }
+        }
         if ($table === 'documents' && empty($data['file_id']) && empty($old['file_id']) && empty($data['external_url'])) {
             return $this->form(array_merge($old, $post), $id, ['file_id' => 'Unggah berkas PDF atau isi tautan luar.']);
         }

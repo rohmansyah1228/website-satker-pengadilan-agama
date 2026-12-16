@@ -226,6 +226,16 @@ class HomeBlocks
                     ->orderBy('awarded_at', 'DESC')->orderBy('sort')->orderBy('id', 'DESC')
                     ->get(max(1, min(30, (int) ($s['limit'] ?? 6))))->getResultArray()];
 
+            case 'banners':
+                $grp = trim((string) ($s['group'] ?? ''));
+                if ($grp === '' || ! $db->tableExists('greetings') || ! $db->fieldExists('grp', 'greetings')) {
+                    return ['items' => []];
+                }
+
+                return ['items' => $db->table('greetings')->where('is_active', 1)->where('kind', 'lain')->where('grp', $grp)
+                    ->orderBy('published_at', 'DESC')->orderBy('sort')->orderBy('id', 'DESC')
+                    ->get(max(1, min(10, (int) ($s['limit'] ?? 3))))->getResultArray()];
+
             case 'greetings':
                 if (! $db->tableExists('greetings')) {
                     return ['selamat' => [], 'belasungkawa' => []];
