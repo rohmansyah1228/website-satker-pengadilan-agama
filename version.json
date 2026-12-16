@@ -1,9 +1,39 @@
 {
-  "build": 59,
-  "version": "2026-12-15",
+  "build": 60,
+  "version": "2026-12-16",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 60,
+      "name": "2.3.4",
+      "version": "2026-12-16",
+      "notes": "Menu baru Banner Lain-lain: banner berkategori (Pengumuman, Pengumuman Pengadaan, dll.) dengan Kelola Kategori dan blok beranda Banner Bergilir; Agenda Kegiatan: judul di Beranda dipotong seperti berita dan dapat diklik (menuju agenda yang disorot), halaman Agenda ditata ulang (tanggal bergaya kalender, label Hari ini/Akan datang, per bulan, kolom kosong disembunyikan); perbaikan tampilan kontras tinggi.",
+      "files": [
+        "app/Config/AdminResources.php",
+        "app/Config/HomeBlocks.php",
+        "app/Config/Routes.php",
+        "app/Controllers/Admin/AdminController.php",
+        "app/Controllers/Admin/Crud.php",
+        "app/Controllers/Admin/Home.php",
+        "app/Controllers/Admin/OptionLists.php",
+        "app/Controllers/Search.php",
+        "app/Database/Migrations/2026-12-16-000032_Banners.php",
+        "app/Helpers/site_helper.php",
+        "app/Libraries/Agenda.php",
+        "app/Libraries/HomeBlocks.php",
+        "app/Libraries/SecurityScan.php",
+        "app/Views/admin/_field.php",
+        "app/Views/admin/guide.php",
+        "app/Views/layouts/admin.php",
+        "app/Views/site/blocks/agenda.php",
+        "app/Views/site/blocks/banners.php",
+        "app/Views/site/blocks/greetings.php",
+        "app/Views/site/modules/agenda.php",
+        "public/assets/css/site.css",
+        "public/assets/js/site.js"
+      ]
+    },
     {
       "build": 59,
       "name": "2.3.3",
@@ -1011,5 +1041,5 @@
       ]
     }
   ],
-  "name": "2.3.3"
+  "name": "2.3.4"
 }
