@@ -67,6 +67,23 @@ class Agenda
         return tanggal_id($a) . ' – ' . tanggal_id($b);
     }
 
+    /**
+     * Tujuan klik satu agenda: tautan agenda itu bila diisi, selain itu halaman Agenda Kegiatan
+     * pada bulan agenda tersebut (#agenda-{id} → digulir & disorot). '' bila tidak ada tujuan.
+     */
+    public static function itemUrl(array $r, ?array $page): string
+    {
+        if (trim((string) ($r['link'] ?? '')) !== '') {
+            return link_url((string) $r['link']);
+        }
+        if (! $page) {
+            return '';
+        }
+
+        return site_url($page['section'] . '/' . $page['slug']) . '?' . http_build_query(['tahun' => (int) substr((string) $r['date'], 0, 4), 'bulan' => (int) substr((string) $r['date'], 5, 2)])
+            . '#agenda-' . (int) $r['id'];
+    }
+
     /** Halaman publik yang menampilkan agenda (terbit), atau null. */
     public static function page(): ?array
     {

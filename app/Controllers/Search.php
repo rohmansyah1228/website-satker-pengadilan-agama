@@ -47,7 +47,7 @@ class Search extends BaseController
                 foreach ($db->table('agendas')->where('is_active', 1)->groupStart()->like('title', like_text($q))->orLike('place', like_text($q))->orLike('attendees', like_text($q))->orLike('organizer', like_text($q))->groupEnd()
                     ->orderBy('date', 'DESC')->get(10)->getResultArray() as $a) {
                     $results[] = ['type' => 'Agenda', 'title' => $a['title'],
-                        'url' => site_url($agPage['section'] . '/' . $agPage['slug']) . '?' . http_build_query(['tahun' => (int) substr($a['date'], 0, 4), 'bulan' => (int) substr($a['date'], 5, 2)]),
+                        'url' => \App\Libraries\Agenda::itemUrl(array_merge($a, ['link' => '']), $agPage),
                         'snippet' => \App\Libraries\Agenda::dateLabel($a) . (trim((string) $a['place']) !== '' ? ' — ' . $a['place'] : '')];
                 }
             }

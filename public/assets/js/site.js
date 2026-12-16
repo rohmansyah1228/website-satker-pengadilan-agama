@@ -678,4 +678,18 @@
             }, { threshold: 0.3 }).observe(box);
         });
     })();
+
+    // Halaman Agenda Kegiatan: #agenda-{id} (dari Beranda / pencarian) → gulir ke agenda itu & sorot sebentar.
+    // Kartu (HP) dan baris tabel (layar lebar) sama-sama ber-data-agenda; dipilih yang sedang terlihat.
+    (function () {
+        var m = /^#agenda-(\d+)$/.exec(location.hash);
+        if (!m) return;
+        var el = Array.prototype.filter.call(document.querySelectorAll('[data-agenda="' + m[1] + '"]'), function (x) { return x.offsetParent !== null; })[0];
+        if (!el) return;
+        el.classList.add('agenda-target');
+        el.setAttribute('tabindex', '-1');
+        var go = function () { el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); };
+        if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+        setTimeout(function () { el.classList.remove('agenda-target'); }, 6000);
+    })();
 })();
