@@ -106,6 +106,8 @@ $routes->group($admin, ['namespace' => 'App\Controllers\Admin'], static function
         $routes->post('data/berita/(:num)/arsip', 'PostArchive::toggle/$1');
         $routes->get('data/pegawai/kelompok', 'OptionLists::index/pegawai');
         $routes->post('data/pegawai/kelompok', 'OptionLists::save/pegawai');
+        $routes->get('data/banner/kategori', 'OptionLists::index/banner');
+        $routes->post('data/banner/kategori', 'OptionLists::save/banner');
         $routes->get('data/pengaduan/jenis', 'OptionLists::index/pengaduan');
         $routes->post('data/pengaduan/jenis', 'OptionLists::save/pengaduan');
         $routes->get('data/(:segment)', 'Crud::index/$1');

@@ -434,6 +434,14 @@ if (! function_exists('complaint_kinds')) {
     }
 }
 
+if (! function_exists('banner_categories')) {
+    /** Kategori Banner Lain-lain (kunci => nama) sesuai urutan; diatur di Banner Lain-lain → Kelola Kategori. */
+    function banner_categories(): array
+    {
+        return option_list('banner_categories', ['pengumuman' => 'Pengumuman', 'pengadaan' => 'Pengumuman Pengadaan'], 20);
+    }
+}
+
 if (! function_exists('news_archiving')) {
     /** Tombol "Arsipkan" berita aktif (Pengaturan → Tampilan) dan kolomnya sudah ada di database. */
     function news_archiving(): bool

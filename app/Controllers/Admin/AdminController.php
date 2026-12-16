@@ -35,6 +35,15 @@ abstract class AdminController extends BaseController
         return view('admin/' . $view, $data);
     }
 
+    /** Menu yang memerlukan tabel baru: bila pembaruan database belum dijalankan, arahkan ke Dashboard dengan keterangan. */
+    protected function requireTable(string $table): void
+    {
+        if (! $this->db->tableExists($table)) {
+            throw new \CodeIgniter\HTTP\Exceptions\RedirectException(redirect()->to(admin_url())
+                ->with('error', 'Menu ini memerlukan pembaruan database. Jalankan "Pembaruan Database" di Dashboard (Super Admin), lalu buka kembali menu ini.'));
+        }
+    }
+
     /** Hentikan bila pengguna tidak memiliki peran yang dibutuhkan. */
     protected function authorize(array $roles, bool $superOnly = false): void
     {

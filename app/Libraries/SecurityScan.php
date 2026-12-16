@@ -369,6 +369,7 @@ class SecurityScan
             'sliders'       => [['badge', 'title', 'subtitle', 'button_url', 'button2_url'], 'data/slider/{id}', 'Slider'],
             'shortcuts'     => [['title', 'description', 'url'], 'data/pintasan/{id}', 'Pintasan'],
             'greetings'     => [['title', 'link_url'], 'data/ucapan/{id}', 'Ucapan'],
+            'banners'       => [['title', 'link_url'], 'data/banner/{id}', 'Banner Lain-lain'],
             'achievements'  => [['title', 'issuer', 'description'], 'data/prestasi/{id}', 'Galeri Prestasi'],
             'agendas'       => [['title', 'place', 'notes', 'link'], 'data/agenda/{id}', 'Agenda Kegiatan'],
             'videos'        => [['title', 'url', 'description'], 'data/video/{id}', 'Galeri Video'],

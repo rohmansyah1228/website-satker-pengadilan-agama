@@ -8,6 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Daftar pilihan yang dapat diatur admin: ubah nama, tambah, hapus (bila tidak dipakai), dan urutan.
  *  - data/pegawai/kelompok  → kelompok pegawai (employees.grp)
  *  - data/pengaduan/jenis   → jenis data pengawasan (complaints.kind)
+ *  - data/banner/kategori    → kategori Banner Lain-lain (banners.cat)
  */
 class OptionLists extends AdminController
 {
@@ -19,6 +20,14 @@ class OptionLists extends AdminController
             'intro' => 'Kelompok dipakai untuk mengelompokkan pegawai di halaman Profil Pejabat dan Pegawai. Urutan di bawah ini = urutan tampil di website.',
             'placeholder' => 'mis. Hakim Ad Hoc',
             'note' => 'Urutan pegawai di dalam satu kelompok diatur lewat isian Urutan pada data masing-masing pegawai.',
+        ],
+        'banner' => [
+            'path' => 'data/banner/kategori', 'setting' => 'banner_categories', 'fn' => 'banner_categories',
+            'table' => 'banners', 'col' => 'cat', 'max' => 20, 'locked' => [],
+            'title' => 'Kelola Kategori Banner', 'noun' => 'kategori', 'unit' => 'banner', 'icon' => 'bi-tags',
+            'intro' => 'Setiap kategori dapat ditampilkan sebagai satu kotak "Banner Bergilir" di Beranda (Tampilan Beranda → Tambah Tampilan → Banner Bergilir), mis. Pengumuman, Pengumuman Pengadaan, Informasi Layanan.',
+            'placeholder' => 'mis. Informasi Layanan',
+            'note' => 'Kategori yang masih berisi banner tidak dapat dihapus; pindahkan dulu bannernya ke kategori lain. Mengganti nama kategori tidak memindahkan banner.',
         ],
         'pengaduan' => [
             'path' => 'data/pengaduan/jenis', 'setting' => 'complaint_kinds', 'fn' => 'complaint_kinds',
@@ -41,6 +50,7 @@ class OptionLists extends AdminController
         $this->key = $key;
         $this->def = self::LISTS[$key];
         $this->authorize(config('AdminResources')->resources[$key]['roles'] ?? []);
+        $this->requireTable($this->def['table']);
     }
 
     private function items(): array

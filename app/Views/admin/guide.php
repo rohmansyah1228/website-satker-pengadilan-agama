@@ -13,7 +13,7 @@ $toc = [
     'slider'      => ['9', 'Slider Beranda', 'bi-images'],
     'pintasan'    => ['10', 'Pintasan Layanan', 'bi-grid-3x3-gap'],
     'video'       => ['11', 'Galeri Video', 'bi-camera-video'],
-    'ucapan'      => ['12', 'Ucapan & Banner', 'bi-card-image'],
+    'ucapan'      => ['12', 'Ucapan, Belasungkawa & Banner Lain-lain', 'bi-card-image'],
     'data'        => ['13', 'Dokumen & Data Layanan', 'bi-folder2-open'],
     'pengaturan'  => ['14', 'Pengaturan Situs', 'bi-gear'],
     'pengunjung'  => ['15', 'Fitur untuk Pengunjung', 'bi-universal-access'],
@@ -327,8 +327,8 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
             <tr><td>Pintasan Layanan (per kelompok, 3 gaya)</td><td>Publikasi → Pintasan Layanan</td></tr>
             <tr><td>Galeri Video</td><td>Publikasi → Galeri Video</td></tr>
             <tr><td>Galeri Prestasi</td><td>Publikasi → Galeri Prestasi</td></tr>
-            <tr><td>Ucapan & Belasungkawa (carousel banner terbaru)</td><td>Publikasi → Ucapan & Banner</td></tr>
-            <tr><td>Banner Bergilir (kelompok sendiri, mis. Pengumuman Pengadaan)</td><td>Publikasi → Ucapan & Banner (Jenis: Banner lain)</td></tr>
+            <tr><td>Ucapan & Belasungkawa (carousel banner terbaru)</td><td>Publikasi → Ucapan & Belasungkawa</td></tr>
+            <tr><td>Banner Bergilir (per kategori, mis. Pengumuman Pengadaan)</td><td>Publikasi → Banner Lain-lain</td></tr>
             <tr><td>Pengumuman & Panggilan Ghaib</td><td>Panggilan Ghaib + berita Pengumuman/Serta Merta</td></tr>
             <tr><td>Berita & Publikasi</td><td>Berita (bisa per kategori)</td></tr>
             <tr><td>Jadwal Sidang Hari Ini · Dokumen Terbaru · Statistik Perkara</td><td>Menu data terkait</td></tr>
@@ -457,12 +457,12 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
 </section>
 
 <section id="ucapan" class="guide-sec card">
-    <h2>12. Ucapan & Banner</h2>
-    <p>Banner <strong>ucapan selamat</strong> (hari besar, ucapan sukses, purnabakti), <strong>belasungkawa</strong>, dan <strong>banner lain yang Anda kelompokkan sendiri</strong> (mis. <em>Pengumuman</em>, <em>Pengumuman Pengadaan</em>) tampil di Beranda sebagai carousel: banner terbaru bergantian otomatis.</p>
+    <h2>12. Ucapan, Belasungkawa & Banner Lain-lain</h2>
+    <p>Banner <strong>ucapan selamat</strong> (hari besar, ucapan sukses, purnabakti) dan <strong>belasungkawa</strong> tampil di Beranda sebagai carousel: banner terbaru bergantian otomatis setiap 6 detik.</p>
     <h3>Menambah banner</h3>
     <ol>
-        <li><em>Publikasi → Ucapan &amp; Banner → Tambah</em>.</li>
-        <li>Pilih <strong>Jenis</strong>: <em>Ucapan Selamat</em> atau <em>Belasungkawa</em>. Untuk banner lain, cukup isi <strong>Nama Kelompok</strong> (lihat di bawah).</li>
+        <li><em>Publikasi → Ucapan &amp; Belasungkawa → Tambah</em>.</li>
+        <li>Pilih <strong>Jenis</strong>: <em>Ucapan Selamat</em> atau <em>Belasungkawa</em>.</li>
         <li>Unggah <strong>Banner</strong> (wajib). Poster persegi (1:1, mis. 1080 × 1080 px seperti untuk Instagram) paling pas; gambar otomatis dikompres ke WebP.</li>
         <li>Isi <strong>Judul / Keterangan</strong>, mis. <em>Hari Guru Nasional 2026</em> atau nama yang berduka. Judul tidak tampil di bawah banner, tetapi dibacakan untuk pengguna pembaca layar.</li>
         <li><strong>Tanggal</strong> menentukan urutan "terbaru" (kosong = hari ini). <strong>Tautan</strong> opsional: banner dapat diklik menuju berita terkait.</li>
@@ -478,16 +478,16 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <p>Agar seperti contoh di bawah, buat <strong>dua tampilan</strong> berdampingan selebar 6 kolom: satu berjudul <em>Ucapan Selamat</em> (Ucapan Selamat saja, aksen hijau) dan satu berjudul <em>Belasungkawa</em> (Belasungkawa saja, aksen oranye). Judul kotak menjadi satu-satunya judul; kotak tanpa banner menampilkan keterangan singkat.</p>
     <?= $img('12-ucapan-beranda.jpg', 'Beranda: kotak Ucapan Selamat (carousel 2 banner) dan Belasungkawa berdampingan.') ?>
     <?= $tip('Belasungkawa sebaiknya dinonaktifkan atau diberi tanggal lama setelah masa berkabung, agar ucapan selamat terbaru yang tampil.') ?>
-    <h3 id="banner-bergilir">Banner lain berkelompok (mis. Pengumuman Pengadaan)</h3>
-    <p>Untuk kotak banner selain ucapan dan belasungkawa, misalnya <em>Pengumuman</em> atau <em>Pengumuman Pengadaan</em>, yang dapat berisi beberapa banner bergantian:</p>
+    <?= $go('data/ucapan', 'Buka Ucapan & Belasungkawa') ?>
+    <h3 id="banner-lain">Banner Lain-lain (Pengumuman, Pengumuman Pengadaan, dll.)</h3>
+    <p>Untuk kotak banner selain ucapan dan belasungkawa, mis. <em>Pengumuman</em> atau <em>Pengumuman Pengadaan</em>, yang dapat berisi beberapa banner bergantian, pakai menu <em>Publikasi → Banner Lain-lain</em>.</p>
     <ol>
-        <li><em>Publikasi → Ucapan &amp; Banner → Tambah</em>, isi <strong>Nama Kelompok</strong>, mis. <em>Pengumuman Pengadaan</em>. Jenis otomatis menjadi <em>Banner lain</em>. Banner berikutnya cukup memilih nama kelompok yang sama dari saran yang muncul.</li>
-        <li>Unggah banner, isi judul dan tanggal, lalu simpan. Banner dengan tanggal terbaru tampil lebih dulu.</li>
-        <li><em>Tampilan Beranda → Tambah Tampilan → Banner Bergilir</em>. Pilih <strong>Kelompok banner</strong>, judul kotak boleh dikosongkan (otomatis memakai nama kelompok), jumlah banner yang diputar, dan jeda pergantian.</li>
-        <li>Atur letaknya di grid, mis. selebar 4 kolom di samping Ucapan Selamat dan Belasungkawa.</li>
+        <li><strong>Kategori</strong>: klik <em>Kelola Kategori</em> di halaman Banner Lain-lain. Kategori bawaan <em>Pengumuman</em> dan <em>Pengumuman Pengadaan</em>; tambah kategori baru, ganti nama, atau atur urutannya di sana. Kategori yang masih berisi banner tidak dapat dihapus.</li>
+        <li><strong>Banner</strong>: klik <em>Tambah Banner</em>, pilih <strong>Kategori</strong>, unggah banner, isi judul dan tanggal (banner bertanggal terbaru tampil lebih dulu), lalu simpan.</li>
+        <li><strong>Beranda</strong>: <em>Tampilan Beranda → Tambah Tampilan → Banner Bergilir</em>, pilih <strong>Kategori banner</strong>, jumlah banner yang diputar, dan jeda pergantian. Judul kotak boleh dikosongkan: otomatis memakai nama kategori. Atur letaknya di grid, mis. selebar 4 kolom di samping Ucapan Selamat dan Belasungkawa.</li>
     </ol>
-    <?= $tip('Satu kelompok = satu kotak di Beranda. Buat kelompok berbeda (mis. "Pengumuman" dan "Pengumuman Pengadaan") bila ingin kotak terpisah. Bila judul kotak dikosongkan, nama kelompok otomatis dipakai sebagai judul.') ?>
-    <?= $go('data/ucapan', 'Buka Ucapan & Banner') ?>
+    <?= $tip('Satu kategori = satu kotak di Beranda. Untuk kotak terpisah, buat kategori berbeda lalu tambahkan satu blok Banner Bergilir untuk tiap kategori.') ?>
+    <?= $go('data/banner', 'Buka Banner Lain-lain') ?>
 </section>
 
 <section id="data" class="guide-sec card">

@@ -201,18 +201,8 @@ class Home extends AdminController
                 }
                 $out[$k] = ['' => 'Pintasan Layanan Utama (tanpa kelompok)'] + array_combine($groups, $groups);
             }
-            if (($f['source'] ?? '') === 'greeting_groups') {
-                $groups = [];
-                try {
-                    if (! $this->db->fieldExists('grp', 'greetings')) {
-                        throw new \RuntimeException('kolom grp belum ada');
-                    }
-                    $groups = array_values(array_filter(array_column($this->db->table('greetings')->select('grp')->distinct()
-                        ->where('kind', 'lain')->where('grp IS NOT NULL')->orderBy('grp')->get()->getResultArray(), 'grp')));
-                } catch (\Throwable $e) {
-                    // kolom grp belum ada (pembaruan database belum dijalankan)
-                }
-                $out[$k] = ['' => $groups ? '— pilih kelompok —' : '— belum ada kelompok: buat dulu di Publikasi → Ucapan & Banner —'] + ($groups ? array_combine($groups, $groups) : []);
+            if (($f['source'] ?? '') === 'banner_categories') {
+                $out[$k] = ['' => '— pilih kategori —'] + banner_categories();
             }
             if (($f['source'] ?? '') === 'doc_types') {
                 $out[$k] = ['' => 'Semua jenis'] + array_column($this->db->table('doc_types')->select('id, name')->orderBy('sort')->get()->getResultArray(), 'name', 'id');
@@ -226,9 +216,9 @@ class Home extends AdminController
     {
         $type    = $this->types[$r['type']];
         $lookups = $this->lookups($r['type']);
-        $grp     = (string) ($r['settings']['group'] ?? '');
-        if ($r['type'] === 'banners' && $grp !== '' && isset($lookups['group']) && ! isset($lookups['group'][$grp])) {
-            $lookups['group'][$grp] = $grp . ' (belum ada banner di kelompok ini)'; // pilihan tersimpan tidak hilang diam-diam
+        $cat     = (string) ($r['settings']['category'] ?? '');
+        if ($r['type'] === 'banners' && $cat !== '' && isset($lookups['category']) && ! isset($lookups['category'][$cat])) {
+            $lookups['category'][$cat] = '(kategori sudah dihapus: ' . $cat . ') — kotak ini tidak tampil di Beranda'; // pilihan tersimpan tidak hilang diam-diam
         }
 
         return $this->view('home/form', [
@@ -342,10 +332,10 @@ class Home extends AdminController
             }
         }
         if ($type === 'banners') {
-            // judul kotak kosong / masih bawaan → pakai nama kelompok (mis. "Pengumuman Pengadaan")
+            // judul kotak kosong / masih bawaan → pakai nama kategori (mis. "Pengumuman Pengadaan")
             $t = trim((string) ($post['title'] ?? ''));
             if ($t === '' || $t === $this->types['banners'][0]) {
-                $post['title'] = (string) ($settings['group'] ?? '');
+                $post['title'] = banner_categories()[$settings['category'] ?? ''] ?? '';
             }
         }
         if ($type === 'image' && empty($settings['image'])) {

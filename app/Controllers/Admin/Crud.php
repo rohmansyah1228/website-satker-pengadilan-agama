@@ -20,6 +20,7 @@ class Crud extends AdminController
         $this->key = $key;
         $this->res = $all[$key];
         $this->authorize($this->res['roles']);
+        $this->requireTable($this->res['table']);
     }
 
     /** Alamat kembali (mis. dari halaman Ubah Halaman) — hanya alamat panel admin sendiri. */
@@ -56,7 +57,7 @@ class Crud extends AdminController
 
         if ($q !== '' && ! empty($r['search'])) {
             $b->groupStart();
-            foreach (array_values(array_filter($r['search'], fn ($c) => $this->db->fieldExists($c, $r['table']))) as $i => $col) {
+            foreach ($r['search'] as $i => $col) {
                 $i === 0 ? $b->like($col, like_text($q)) : $b->orLike($col, like_text($q));
             }
             $b->groupEnd();
@@ -188,7 +189,7 @@ class Crud extends AdminController
         if ($table === 'posts') {
             return [['label' => 'Berita & Publikasi', 'url' => site_url('berita')]];
         }
-        if (in_array($table, ['sliders', 'shortcuts', 'greetings'], true)) {
+        if (in_array($table, ['sliders', 'shortcuts', 'greetings', 'banners'], true)) {
             return [['label' => 'Beranda', 'url' => site_url('/')]];
         }
         if ($table === 'achievements') {
@@ -270,9 +271,6 @@ class Crud extends AdminController
         $r      = $this->res;
         $table  = $r['table'];
         $post   = $this->request->getPost();
-        if ($table === 'greetings' && trim((string) ($post['grp'] ?? '')) !== '') {
-            $post['kind'] = 'lain'; // nama kelompok diisi → banner lain (Jenis boleh tidak dipilih)
-        }
         $old    = $id ? $this->find($id) : [];
         $locked = $id && ! empty($r['locked']) && ! empty($old[$r['locked']]);
         $rules  = [];
@@ -375,27 +373,6 @@ class Crud extends AdminController
         }
 
         // ---- aturan khusus per modul ----
-        if ($table === 'greetings' && array_key_exists('grp', $data) && ! $this->db->fieldExists('grp', 'greetings')) {
-            unset($data['grp']); // pembaruan database belum dijalankan
-        }
-        if ($table === 'greetings' && array_key_exists('grp', $data)) {
-            // banner berkelompok: nama kelompok diisi → jenis "lain"; jenis "lain" wajib punya kelompok
-            $data['grp'] = trim(preg_replace('/\s+/u', ' ', (string) $data['grp']));
-            if ($data['grp'] !== '') {
-                $data['kind'] = 'lain';
-                // ejaan kelompok yang sudah ada dipakai ulang ("pengumuman" → "Pengumuman") agar tidak terpecah
-                $same = $this->db->table($table)->select('grp')->where('LOWER(grp)', mb_strtolower($data['grp']))
-                    ->where('id !=', (int) $id)->orderBy('id')->get(1)->getRowArray();
-                if ($same) {
-                    $data['grp'] = $same['grp'];
-                }
-            } elseif (($data['kind'] ?? '') === 'lain') {
-                return $this->form(array_merge($old, $post), $id, ['grp' => 'Isi Nama Kelompok untuk Banner lain, mis. "Pengumuman".']);
-            }
-            if ($data['kind'] !== 'lain') {
-                $data['grp'] = null;
-            }
-        }
         if ($table === 'documents' && empty($data['file_id']) && empty($old['file_id']) && empty($data['external_url'])) {
             return $this->form(array_merge($old, $post), $id, ['file_id' => 'Unggah berkas PDF atau isi tautan luar.']);
         }
@@ -411,7 +388,7 @@ class Crud extends AdminController
                 $data['awarded_at'] = date('Y-m-d');
             }
         }
-        if ($table === 'greetings') {
+        if ($table === 'greetings' || $table === 'banners') {
             if (empty($data['image']) && empty($old['image'])) {
                 return $this->form(array_merge($old, $post), $id, ['image' => 'Banner wajib diunggah.']);
             }

@@ -143,10 +143,10 @@ class HomeBlocks extends BaseConfig
                 ],
             ],
             'banners' => [
-                'Banner Bergilir', 'bi-collection', 'Banner berkelompok yang Anda buat sendiri (mis. Pengumuman, Pengumuman Pengadaan), memutar banner terbaru dari satu kelompok. Isi dikelola di Publikasi → Ucapan & Banner (Jenis: Banner lain).',
+                'Banner Bergilir', 'bi-collection', 'Memutar banner terbaru dari satu kategori Banner Lain-lain (mis. Pengumuman, Pengumuman Pengadaan). Isi dan kategori dikelola di Publikasi → Banner Lain-lain.',
                 'top' => true, 'child' => true, 'fields' => [
-                    'group'    => ['Kelompok banner', 'select', 'required|max_length[60]', 'source' => 'greeting_groups', 'default' => '',
-                        'help' => 'Nama kelompok dari Publikasi → Ucapan & Banner. Judul blok sebaiknya sama dengan nama kelompok, mis. "Pengumuman Pengadaan".'],
+                    'category' => ['Kategori banner', 'select', 'required|alpha_dash|max_length[20]', 'source' => 'banner_categories', 'default' => '',
+                        'help' => 'Kategori dari Publikasi → Banner Lain-lain (tambah kategori lewat tombol Kelola Kategori). Judul kotak boleh dikosongkan: otomatis memakai nama kategori.'],
                     'limit'    => ['Jumlah banner diputar (yang terbaru)', 'number', 'required|integer|greater_than[0]|less_than[11]', 'default' => 3, 'help' => '1–10.'],
                     'interval' => ['Ganti banner setiap', 'select', 'required|in_list[0,4,6,8,10,15]', 'default' => '6', 'options' => ['4' => '4 detik', '6' => '6 detik (bawaan)', '8' => '8 detik', '10' => '10 detik', '15' => '15 detik', '0' => 'Tidak berganti otomatis']],
                 ],

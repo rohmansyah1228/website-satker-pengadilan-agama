@@ -15,11 +15,16 @@ class HomeBlocks
         }
         $out = [];
         $publicCats = $activeOnly ? public_post_categories() : [];
+        $bannerCats = $activeOnly ? banner_categories() : [];
         foreach ($b->get()->getResultArray() as $r) {
             $r['settings'] = json_decode((string) $r['settings'], true) ?: [];
             // blok berita khusus kanal yang dinonaktifkan (mis. Artikel) tidak ditampilkan di Beranda
             $cat = (string) ($r['settings']['category'] ?? '');
             if ($activeOnly && $r['type'] === 'news' && $cat !== '' && ! isset($publicCats[$cat])) {
+                continue;
+            }
+            // blok Banner Bergilir yang kategorinya sudah dihapus tidak ditampilkan di Beranda
+            if ($activeOnly && $r['type'] === 'banners' && ! isset($bannerCats[$cat])) {
                 continue;
             }
             $r['children'] = [];
@@ -227,12 +232,12 @@ class HomeBlocks
                     ->get(max(1, min(30, (int) ($s['limit'] ?? 6))))->getResultArray()];
 
             case 'banners':
-                $grp = trim((string) ($s['group'] ?? ''));
-                if ($grp === '' || ! $db->tableExists('greetings') || ! $db->fieldExists('grp', 'greetings')) {
+                $cat = (string) ($s['category'] ?? '');
+                if ($cat === '' || ! $db->tableExists('banners')) {
                     return ['items' => []];
                 }
 
-                return ['items' => $db->table('greetings')->where('is_active', 1)->where('kind', 'lain')->where('grp', $grp)
+                return ['items' => $db->table('banners')->where('is_active', 1)->where('cat', $cat)
                     ->orderBy('published_at', 'DESC')->orderBy('sort')->orderBy('id', 'DESC')
                     ->get(max(1, min(10, (int) ($s['limit'] ?? 3))))->getResultArray()];
 
