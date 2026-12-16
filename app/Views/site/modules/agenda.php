@@ -102,7 +102,7 @@ $period = ($month ? bulan_id($month) . ' ' : 'Tahun ') . $year;
                         <?php if (isset($cols['jam']) && trim((string) $r['time']) !== ''): ?><span class="text-nowrap"><i class="bi bi-clock ms-2 me-1" aria-hidden="true"></i><?= esc($r['time']) ?></span><?php endif ?>
                         <?= $badge($s) ?>
                     </div>
-                    <h3 class="agenda-card__title"><?= esc(judul_berita($r['title'])) ?></h3>
+                    <<?= $group ? 'h4' : 'h3' ?> class="agenda-card__title"><?= esc(judul_berita($r['title'])) ?></<?= $group ? 'h4' : 'h3' ?>>
                     <?php foreach (['tempat' => 'bi-geo-alt', 'hadir' => 'bi-people', 'penyelenggara' => 'bi-building'] as $c => $ic): if (! isset($cols[$c]) || trim((string) $r[Agenda::COLS[$c][0]]) === '') continue; ?>
                         <div class="agenda-card__meta"><i class="bi <?= $ic ?>" aria-hidden="true"></i><span><span class="visually-hidden"><?= Agenda::COLS[$c][1] ?>: </span><?= esc($r[Agenda::COLS[$c][0]]) ?></span></div>
                     <?php endforeach ?>

@@ -32,9 +32,20 @@ $agPage = Agenda::page();
                         <?php else: ?><span<?= $tt ?> class="fw-semibold<?= $clamp ?>"><?= esc($jt) ?></span><?php endif ?>
                         <small class="text-secondary agenda-meta">
                             <?php if ($now): ?><span class="badge bg-pa-secondary text-dark me-1">Hari ini</span><?php endif ?>
-                            <?php if ($end !== $r['date']): ?><?= esc(Agenda::dateLabel($r)) ?><?php endif ?>
-                            <?php if (trim((string) $r['time']) !== ''): ?><?= $end !== $r['date'] ? ' · ' : '' ?><i class="bi bi-clock" aria-hidden="true"></i> <?= esc($r['time']) ?><?php endif ?>
-                            <?php if (trim((string) $r['place']) !== ''): ?> · <i class="bi bi-geo-alt" aria-hidden="true"></i> <?= esc($r['place']) ?><?php endif ?>
+                            <?php
+                            // keterangan disambung " · " hanya di antara bagian yang ada (agenda tanpa jam tidak diawali "·")
+                            $meta = [];
+                            if ($end !== $r['date']) {
+                                $meta[] = esc(Agenda::dateLabel($r));
+                            }
+                            if (trim((string) $r['time']) !== '') {
+                                $meta[] = '<i class="bi bi-clock" aria-hidden="true"></i> ' . esc($r['time']);
+                            }
+                            if (trim((string) $r['place']) !== '') {
+                                $meta[] = '<i class="bi bi-geo-alt" aria-hidden="true"></i> ' . esc($r['place']);
+                            }
+                            echo implode(' · ', $meta);
+                            ?>
                         </small>
                     </div>
                 </li>

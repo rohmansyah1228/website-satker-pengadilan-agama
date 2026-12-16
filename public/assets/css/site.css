@@ -1009,6 +1009,7 @@ img.zoomable, .carousel-item.zoomable { cursor: zoom-in; }
 [data-agenda].agenda-target, [data-agenda].agenda-target > td { background: #fff6d6 !important; transition: background .6s; }
 li[data-agenda].agenda-target { outline: 3px solid var(--pa-secondary, #f5a623); outline-offset: 2px; }
 /* Halaman Agenda Kegiatan */
+.agenda-card__title, .agenda-card__meta, .agenda-card__notes, .agenda-table__title, .agenda-table__meta, .agenda-title, .agenda-meta { overflow-wrap: anywhere; }
 .btn-outline-pa-primary { color: var(--pa-primary, #0a5c36); border-color: var(--pa-primary, #0a5c36); background: #fff; }
 .btn-outline-pa-primary:hover, .btn-outline-pa-primary:focus-visible { color: #fff; background: var(--pa-primary, #0a5c36); border-color: var(--pa-primary, #0a5c36); }
 .agenda-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
@@ -1048,6 +1049,11 @@ li[data-agenda].agenda-target { outline: 3px solid var(--pa-secondary, #f5a623);
 .agenda-table__title { font-weight: 600; color: #1f2d27; line-height: 1.4; min-width: 12rem; }
 .agenda-table__meta { font-size: .88rem; color: #495057; }
 .agenda-table__month th { background: #eef5f1 !important; color: var(--pa-primary, #0a5c36); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .45rem .9rem; }
+body.high-contrast .agenda-cal, body.high-contrast .agenda-card, body.high-contrast .agenda-empty, body.high-contrast .agenda-table-wrap { background: #000 !important; border-color: #ffff00 !important; }
+body.high-contrast .agenda-cal__m { background: #ffff00 !important; color: #000 !important; }
+body.high-contrast .agenda-cal__d, body.high-contrast .agenda-cal__y { color: #ffff00 !important; }
+body.high-contrast .btn-outline-pa-primary { background: #000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }
+body.high-contrast .agenda-row--today, body.high-contrast .agenda-card--today, body.high-contrast [data-agenda].agenda-target { background: #000 !important; outline: 2px solid #ffff00; }
 @media print { .agenda-table thead th { background: #fff !important; color: #000; } .agenda-table-wrap { box-shadow: none; } }
 @media print { .agenda-title.is-clamped, .agenda-meta { display: block; -webkit-line-clamp: unset; overflow: visible; } }
 @media print { .post-card__title.is-clamped a { display: inline; -webkit-line-clamp: unset; overflow: visible; } }
