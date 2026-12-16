@@ -113,7 +113,7 @@ class Home extends AdminController
         [$w, $h] = config('HomeBlocks')->sizes[$type] ?? [12, 1];
 
         return $this->form([
-            'type' => $type, 'title' => $this->types[$type][0], 'subtitle' => '', 'settings' => $defaults,
+            'type' => $type, 'title' => $type === 'banners' ? '' : $this->types[$type][0], 'subtitle' => '', 'settings' => $defaults,
             'grid_x' => 1, 'grid_y' => $this->nextRow(), 'grid_w' => $w, 'grid_h' => $h,
             'bg' => 'white', 'accent' => 'primary', 'is_active' => 1,
         ], null);
@@ -204,6 +204,9 @@ class Home extends AdminController
             if (($f['source'] ?? '') === 'greeting_groups') {
                 $groups = [];
                 try {
+                    if (! $this->db->fieldExists('grp', 'greetings')) {
+                        throw new \RuntimeException('kolom grp belum ada');
+                    }
                     $groups = array_values(array_filter(array_column($this->db->table('greetings')->select('grp')->distinct()
                         ->where('kind', 'lain')->where('grp IS NOT NULL')->orderBy('grp')->get()->getResultArray(), 'grp')));
                 } catch (\Throwable $e) {
@@ -221,11 +224,16 @@ class Home extends AdminController
 
     private function form(array $r, ?int $id, array $errors = [])
     {
-        $type = $this->types[$r['type']];
+        $type    = $this->types[$r['type']];
+        $lookups = $this->lookups($r['type']);
+        $grp     = (string) ($r['settings']['group'] ?? '');
+        if ($r['type'] === 'banners' && $grp !== '' && isset($lookups['group']) && ! isset($lookups['group'][$grp])) {
+            $lookups['group'][$grp] = $grp . ' (belum ada banner di kelompok ini)'; // pilihan tersimpan tidak hilang diam-diam
+        }
 
         return $this->view('home/form', [
             'title' => ($id ? 'Ubah ' : 'Tambah ') . $type[0], 'r' => $r, 'id' => $id, 'type' => $type,
-            'cfg' => config('HomeBlocks'), 'errors' => $errors, 'lookups' => $this->lookups($r['type']),
+            'cfg' => config('HomeBlocks'), 'errors' => $errors, 'lookups' => $lookups,
             'richtext' => (bool) array_filter($type['fields'], static fn ($f) => $f[1] === 'richtext'),
         ]);
     }
@@ -331,6 +339,13 @@ class Home extends AdminController
                     if ($f[1] === 'url' && ! url_scheme_ok($settings[$k])) {
                         return $this->form($current, $id, ['settings_' . $k => 'Tautan harus diawali https://, http://, atau alamat internal "/…".']);
                     }
+            }
+        }
+        if ($type === 'banners') {
+            // judul kotak kosong / masih bawaan → pakai nama kelompok (mis. "Pengumuman Pengadaan")
+            $t = trim((string) ($post['title'] ?? ''));
+            if ($t === '' || $t === $this->types['banners'][0]) {
+                $post['title'] = (string) ($settings['group'] ?? '');
             }
         }
         if ($type === 'image' && empty($settings['image'])) {

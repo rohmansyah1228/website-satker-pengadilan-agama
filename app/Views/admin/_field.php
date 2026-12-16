@@ -116,6 +116,9 @@ $showWhen  = ! empty($f['show_when']) ? ' data-show-when="' . esc($f['show_when'
                 } elseif (is_array($f['datalist'] ?? null) && count($f['datalist']) === 2) { // saran dari isian sebelumnya: [tabel, kolom]
                     [$dlT, $dlC] = $f['datalist'];
                     try {
+                        if (! db_connect()->fieldExists($dlC, $dlT)) {
+                            throw new \RuntimeException('kolom belum ada'); // pembaruan database belum dijalankan
+                        }
                         $dl = array_values(array_filter(array_column(db_connect()->table($dlT)->select($dlC)->distinct()->where("{$dlC} IS NOT NULL")
                             ->where("{$dlC} !=", '')->orderBy($dlC)->get(200)->getResultArray(), $dlC)));
                     } catch (\Throwable $e) {

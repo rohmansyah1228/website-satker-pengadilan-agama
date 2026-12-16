@@ -483,10 +483,10 @@ $site = esc(setting('site_name', 'Pengadilan Agama'));
     <ol>
         <li><em>Publikasi → Ucapan &amp; Banner → Tambah</em>, isi <strong>Nama Kelompok</strong>, mis. <em>Pengumuman Pengadaan</em>. Jenis otomatis menjadi <em>Banner lain</em>. Banner berikutnya cukup memilih nama kelompok yang sama dari saran yang muncul.</li>
         <li>Unggah banner, isi judul dan tanggal, lalu simpan. Banner dengan tanggal terbaru tampil lebih dulu.</li>
-        <li><em>Tampilan Beranda → Tambah Tampilan → Banner Bergilir</em>. Pilih <strong>Kelompok banner</strong>, isi <strong>Judul</strong> kotak (mis. <em>Pengumuman Pengadaan</em>), jumlah banner yang diputar, dan jeda pergantian.</li>
+        <li><em>Tampilan Beranda → Tambah Tampilan → Banner Bergilir</em>. Pilih <strong>Kelompok banner</strong>, judul kotak boleh dikosongkan (otomatis memakai nama kelompok), jumlah banner yang diputar, dan jeda pergantian.</li>
         <li>Atur letaknya di grid, mis. selebar 4 kolom di samping Ucapan Selamat dan Belasungkawa.</li>
     </ol>
-    <?= $tip('Satu kelompok = satu kotak di Beranda. Buat kelompok berbeda (mis. "Pengumuman" dan "Pengumuman Pengadaan") bila ingin kotak terpisah. Bila judul kotak dikosongkan, nama kelompok dipakai sebagai judul.') ?>
+    <?= $tip('Satu kelompok = satu kotak di Beranda. Buat kelompok berbeda (mis. "Pengumuman" dan "Pengumuman Pengadaan") bila ingin kotak terpisah. Bila judul kotak dikosongkan, nama kelompok otomatis dipakai sebagai judul.') ?>
     <?= $go('data/ucapan', 'Buka Ucapan & Banner') ?>
 </section>
 

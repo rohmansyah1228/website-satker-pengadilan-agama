@@ -383,6 +383,12 @@ class Crud extends AdminController
             $data['grp'] = trim(preg_replace('/\s+/u', ' ', (string) $data['grp']));
             if ($data['grp'] !== '') {
                 $data['kind'] = 'lain';
+                // ejaan kelompok yang sudah ada dipakai ulang ("pengumuman" → "Pengumuman") agar tidak terpecah
+                $same = $this->db->table($table)->select('grp')->where('LOWER(grp)', mb_strtolower($data['grp']))
+                    ->where('id !=', (int) $id)->orderBy('id')->get(1)->getRowArray();
+                if ($same) {
+                    $data['grp'] = $same['grp'];
+                }
             } elseif (($data['kind'] ?? '') === 'lain') {
                 return $this->form(array_merge($old, $post), $id, ['grp' => 'Isi Nama Kelompok untuk Banner lain, mis. "Pengumuman".']);
             }
