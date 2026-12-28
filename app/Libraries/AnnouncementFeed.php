@@ -384,24 +384,48 @@ class AnnouncementFeed
         return ['title' => mb_substr($title, 0, 300), 'url' => $url, 'date' => $ts ? date('Y-m-d H:i:s', $ts) : null];
     }
 
+    /** Alamat IP server MA yang dulu muncul di tautan halaman pengumuman MA (http, tanpa nama domain). */
+    public const MA_HOST_IP = ['103.116.108.150'];
+
     /**
-     * Tautan pengumuman MA berpola lama "/id/pengumuman/7789/judul" sudah tidak bisa dibuka;
-     * situs MA kini memakai "/id/pengumuman/judul". Pola lama masih dipakai sebagian RSS
-     * (mis. RSS pengumuman PT Yogyakarta) dan oleh arsip yang tersimpan sebelum perubahan itu.
+     * Rapikan tautan pengumuman MA yang tidak bisa dibuka lagi:
+     * - "/id/pengumuman/7789/judul" (pola lama, masih dipakai sebagian RSS mis. PT Yogyakarta) → "/id/pengumuman/judul"
+     * - "http://103.116.108.150/pengumuman/judul" (alamat IP server MA, arsip lama) → "https://www.mahkamahagung.go.id/id/pengumuman/judul"
+     * - "http://…mahkamahagung.go.id/…" → https
+     * Tautan dari situs lain tidak diubah.
      */
     public static function normalUrl(string $url): string
     {
-        return preg_replace('#^(https?://(?:www\.)?mahkamahagung\.go\.id/(?:id|en)/pengumuman/)\d+/(?=[^/?\#]+)#i', '$1', $url) ?? $url;
+        $p = parse_url($url);
+        if (! is_array($p) || empty($p['host']) || empty($p['scheme'])) {
+            return $url;
+        }
+        $host = strtolower($p['host']);
+        $ip   = in_array($host, self::MA_HOST_IP, true);
+        if (! $ip && ! in_array($host, ['mahkamahagung.go.id', 'www.mahkamahagung.go.id'], true)) {
+            return $url;
+        }
+        $path = $p['path'] ?? '';
+        if ($path === '' || $path === '/') {
+            return $url;
+        }
+        if (preg_match('#^/pengumuman/[^/]#i', $path)) {
+            $path = '/id' . $path; // situs MA kini memakai awalan bahasa
+        }
+        $path = preg_replace('#^/(id|en)/pengumuman/\d+/(?=[^/]+)#i', '/$1/pengumuman/', $path) ?? $path;
+
+        return 'https://' . ($ip ? 'www.mahkamahagung.go.id' : $host) . $path
+            . (isset($p['query']) ? '?' . $p['query'] : '') . (isset($p['fragment']) ? '#' . $p['fragment'] : '');
     }
 
     /** Sekali saja: rapikan tautan pengumuman yang tersimpan dengan pola lama (gabungkan bila ternyata kembar). */
     private function fixStoredUrls(): void
     {
-        if (setting('feed_url_fix', '') === '1') {
+        if (setting('feed_url_fix', '') === '2') {
             return;
         }
         $db   = db_connect();
-        $rows = $db->table('external_notices')->select('id, url')->like('url', 'mahkamahagung.go.id/')->like('url', '/pengumuman/')->get()->getResultArray();
+        $rows = $db->table('external_notices')->select('id, url')->get()->getResultArray(); // semua (tautan lama bisa berupa alamat IP)
         foreach ($rows as $r) {
             $baru = self::normalUrl($r['url']);
             if ($baru === $r['url']) {
@@ -414,7 +438,7 @@ class AnnouncementFeed
                 $db->table('external_notices')->where('id', $r['id'])->update(['url' => mb_substr($baru, 0, 700), 'url_hash' => $hash]);
             }
         }
-        service('siteSettings')->set(['feed_url_fix' => '1']);
+        service('siteSettings')->set(['feed_url_fix' => '2']);
     }
 
     /** Tanggal berbahasa Indonesia/Inggris atau angka di dalam teks → Y-m-d. */
