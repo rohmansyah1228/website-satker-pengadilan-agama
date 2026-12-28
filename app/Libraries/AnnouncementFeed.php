@@ -63,7 +63,7 @@ class AnnouncementFeed
 
         return array_map(static fn ($r) => [
             'source' => $r['source'], 'label' => $labels[$r['source']] ?? $r['source'],
-            'title'  => $r['title'], 'url' => $r['url'], 'date' => $r['published_at'],
+            'title'  => $r['title'], 'url' => self::normalUrl($r['url']), 'date' => $r['published_at'],
         ], $rows);
     }
 
@@ -131,6 +131,11 @@ class AnnouncementFeed
             throw new \RuntimeException('Jalankan pembaruan database di Dashboard terlebih dahulu.');
         }
         @set_time_limit(300);
+        try {
+            $this->fixStoredUrls();
+        } catch (\Throwable $e) {
+            log_message('error', 'Perbaikan tautan pengumuman lama gagal: ' . $e->getMessage());
+        }
         $state  = $this->state();
         $errors = [];
         $added  = [];
@@ -370,13 +375,46 @@ class AnnouncementFeed
     {
         $title = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         $title = preg_replace('/\s*\|\s*\(\d{1,2}\/\d{1,2}(\/\d{2,4})?\)\s*$/', '', $title); // "… | (19/11)"
-        $url   = trim($url);
+        $url   = self::normalUrl(trim($url));
         if ($title === '' || ! preg_match('#^https?://#i', $url)) {
             return null;
         }
         $ts = $date ? strtotime($date) : false;
 
         return ['title' => mb_substr($title, 0, 300), 'url' => $url, 'date' => $ts ? date('Y-m-d H:i:s', $ts) : null];
+    }
+
+    /**
+     * Tautan pengumuman MA berpola lama "/id/pengumuman/7789/judul" sudah tidak bisa dibuka;
+     * situs MA kini memakai "/id/pengumuman/judul". Pola lama masih dipakai sebagian RSS
+     * (mis. RSS pengumuman PT Yogyakarta) dan oleh arsip yang tersimpan sebelum perubahan itu.
+     */
+    public static function normalUrl(string $url): string
+    {
+        return preg_replace('#^(https?://(?:www\.)?mahkamahagung\.go\.id/(?:id|en)/pengumuman/)\d+/(?=[^/?\#]+)#i', '$1', $url) ?? $url;
+    }
+
+    /** Sekali saja: rapikan tautan pengumuman yang tersimpan dengan pola lama (gabungkan bila ternyata kembar). */
+    private function fixStoredUrls(): void
+    {
+        if (setting('feed_url_fix', '') === '1') {
+            return;
+        }
+        $db   = db_connect();
+        $rows = $db->table('external_notices')->select('id, url')->like('url', 'mahkamahagung.go.id/')->like('url', '/pengumuman/')->get()->getResultArray();
+        foreach ($rows as $r) {
+            $baru = self::normalUrl($r['url']);
+            if ($baru === $r['url']) {
+                continue;
+            }
+            $hash = sha1($baru);
+            if ($db->table('external_notices')->where('url_hash', $hash)->where('id !=', $r['id'])->countAllResults()) {
+                $db->table('external_notices')->where('id', $r['id'])->delete(); // sudah ada versi bertautan baru
+            } else {
+                $db->table('external_notices')->where('id', $r['id'])->update(['url' => mb_substr($baru, 0, 700), 'url_hash' => $hash]);
+            }
+        }
+        service('siteSettings')->set(['feed_url_fix' => '1']);
     }
 
     /** Tanggal berbahasa Indonesia/Inggris atau angka di dalam teks → Y-m-d. */
