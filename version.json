@@ -1,9 +1,18 @@
 {
-  "build": 60,
-  "version": "2026-12-16",
+  "build": 61,
+  "version": "2026-12-28",
   "repo": "rohmansyah1228/website-satker-pengadilan-agama",
   "branch": "main",
   "releases": [
+    {
+      "build": 61,
+      "name": "2.3.5",
+      "version": "2026-12-28",
+      "notes": "Perbaikan tautan pengumuman Mahkamah Agung yang tidak bisa dibuka (tautan bernomor dari RSS dan tautan alamat IP lama otomatis dibetulkan)",
+      "files": [
+        "app/Libraries/AnnouncementFeed.php"
+      ]
+    },
     {
       "build": 60,
       "name": "2.3.4",
@@ -1041,5 +1050,5 @@
       ]
     }
   ],
-  "name": "2.3.4"
+  "name": "2.3.5"
 }
